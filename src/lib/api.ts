@@ -1,0 +1,55 @@
+import type { ActorRole, ApiErrorPayload } from '../types/domain';
+
+const API_BASE_URL = (import.meta.env.VITE_API_URL || 'http://localhost:3000/api').replace(/\/$/, '');
+export const ROLE_STORAGE_KEY = 'sortDepotRole';
+
+export class ApiError extends Error {
+  status: number;
+  code: string;
+  details: unknown[];
+
+  constructor(status: number, code: string, message: string, details: unknown[] = []) {
+    super(message);
+    this.status = status;
+    this.code = code;
+    this.details = details;
+  }
+}
+
+export interface ApiFetchOptions extends Omit<RequestInit, 'body'> {
+  body?: unknown;
+}
+
+export function getActiveRole(): ActorRole {
+  const stored = localStorage.getItem(ROLE_STORAGE_KEY);
+  return stored === 'WARGA' ? 'WARGA' : 'PENGURUS';
+}
+
+export async function apiFetch<T = unknown>(path: string, options: ApiFetchOptions = {}): Promise<T> {
+  const { body, headers, ...rest } = options;
+  const roleLabel = getActiveRole() === 'WARGA' ? 'Warga' : 'Pengurus';
+
+  const response = await fetch(`${API_BASE_URL}${path}`, {
+    ...rest,
+    headers: {
+      'X-Actor-Role': roleLabel,
+      ...(body !== undefined ? { 'Content-Type': 'application/json' } : {}),
+      ...headers,
+    },
+    ...(body !== undefined ? { body: typeof body === 'string' ? body : JSON.stringify(body) } : {}),
+  });
+
+  const payload: unknown = response.status === 204 ? null : await response.json().catch(() => null);
+
+  if (!response.ok) {
+    const errPayload = payload as ApiErrorPayload | null;
+    throw new ApiError(
+      response.status,
+      errPayload?.error?.code || 'REQUEST_FAILED',
+      errPayload?.error?.message || `Permintaan gagal (${response.status})`,
+      errPayload?.error?.details || []
+    );
+  }
+
+  return payload as T;
+}
