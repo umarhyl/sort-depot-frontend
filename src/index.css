@@ -1,3 +1,39 @@
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
+
+:root {
+  --sd-primary: #047857;
+  --sd-primary-hover: #065f46;
+  --sd-secondary: #0f172a;
+  --sd-accent: #0d9488;
+  --sd-bg: #f8fafc;
+  --sd-surface: #ffffff;
+  --sd-border: #e2e8f0;
+  --sd-text-primary: #0f172a;
+  --sd-text-secondary: #475569;
+  --sd-success: #059669;
+  --sd-warning: #d97706;
+  --sd-danger: #e11d48;
+}
+
+@layer base {
+  body {
+    font-family: 'Inter', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+    background-color: var(--sd-bg);
+    color: var(--sd-text-primary);
+  }
+
+  h1,
+  h2,
+  h3 {
+    font-family: 'Plus Jakarta Sans', 'Inter', system-ui, sans-serif;
+    letter-spacing: -0.015em;
+  }
+}
+
+@layer utilities {
+  .tabular-nums-strict {
+    font-variant-numeric: tabular-nums;
+  }
+}
