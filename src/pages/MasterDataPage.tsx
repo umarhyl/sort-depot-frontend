@@ -11,6 +11,7 @@ import {
 import type { AppOutletContext } from '../types/domain';
 import { BankSampahTab } from '../components/master/BankSampahTab';
 import { JenisSampahTab } from '../components/master/JenisSampahTab';
+import { WargaTab } from '../components/master/WargaTab';
 import { Button } from '../components/ui/Button';
 import { ToastViewport, useToast } from '../components/ui/Toast';
 
@@ -146,7 +147,10 @@ export default function MasterDataPage() {
         {activeTab === 'jenis-sampah' && (
           <JenisSampahTab notify={{ success: toast.success, error: toast.error }} />
         )}
-        {(activeTab === 'warga' || activeTab === 'kapasitas') && (
+        {activeTab === 'warga' && (
+          <WargaTab notify={{ success: toast.success, error: toast.error }} />
+        )}
+        {activeTab === 'kapasitas' && (
           <div className="rounded-xl border border-slate-200 bg-white p-8 text-center text-sm text-slate-500">
             Tab sedang disiapkan...
           </div>
