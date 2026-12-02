@@ -10,6 +10,7 @@ import {
 } from 'lucide-react';
 import type { AppOutletContext } from '../types/domain';
 import { BankSampahTab } from '../components/master/BankSampahTab';
+import { JenisSampahTab } from '../components/master/JenisSampahTab';
 import { Button } from '../components/ui/Button';
 import { ToastViewport, useToast } from '../components/ui/Toast';
 
@@ -142,7 +143,10 @@ export default function MasterDataPage() {
         {activeTab === 'bank-sampah' && (
           <BankSampahTab notify={{ success: toast.success, error: toast.error }} />
         )}
-        {activeTab !== 'bank-sampah' && (
+        {activeTab === 'jenis-sampah' && (
+          <JenisSampahTab notify={{ success: toast.success, error: toast.error }} />
+        )}
+        {(activeTab === 'warga' || activeTab === 'kapasitas') && (
           <div className="rounded-xl border border-slate-200 bg-white p-8 text-center text-sm text-slate-500">
             Tab sedang disiapkan...
           </div>
