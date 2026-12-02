@@ -298,19 +298,20 @@ export function KapasitasTab({
               />
             </div>
 
-            <Select
-              aria-label="Filter Bank Sampah"
-              value={bankFilter}
-              onChange={(e) => setBankFilter(e.target.value)}
-              className="w-52"
-            >
-              <option value="">Semua Bank Sampah</option>
-              {bankOptions.map((bank) => (
-                <option key={bank.id} value={String(bank.id)}>
-                  {bank.nama}
-                </option>
-              ))}
-            </Select>
+            <div className="w-full sm:w-52">
+              <Select
+                aria-label="Filter Bank Sampah"
+                value={bankFilter}
+                onChange={(e) => setBankFilter(e.target.value)}
+              >
+                <option value="">Semua Bank Sampah</option>
+                {bankOptions.map((bank) => (
+                  <option key={bank.id} value={String(bank.id)}>
+                    {bank.nama}
+                  </option>
+                ))}
+              </Select>
+            </div>
 
             <label className="inline-flex cursor-pointer items-center gap-2 rounded-lg border border-slate-200 bg-white px-3 py-2 text-xs font-medium text-slate-700 hover:bg-slate-50">
               <input

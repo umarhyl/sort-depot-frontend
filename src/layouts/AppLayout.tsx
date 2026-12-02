@@ -99,9 +99,14 @@ function getPageMeta(pathname: string): { title: string; subtitle: string } {
 }
 
 export default function AppLayout() {
-  const [role, setRole] = useState<ActorRole>(getActiveRole);
+  const [role, setRoleState] = useState<ActorRole>(getActiveRole);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const location = useLocation();
+
+  const setRole = (nextRole: ActorRole) => {
+    localStorage.setItem(ROLE_STORAGE_KEY, nextRole);
+    setRoleState(nextRole);
+  };
 
   useEffect(() => {
     localStorage.setItem(ROLE_STORAGE_KEY, role);

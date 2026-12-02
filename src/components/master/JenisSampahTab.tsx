@@ -197,21 +197,22 @@ export function JenisSampahTab({ notify }: { notify: MasterTabNotify }) {
             className="pl-9"
           />
         </div>
-        <div className="flex items-center gap-2.5">
-          <Select
-            aria-label="Filter kategori sampah"
-            value={kategoriFilter}
-            onChange={(e) => setKategoriFilter(e.target.value as KategoriSampah | 'ALL')}
-            className="w-44"
-          >
-            <option value="ALL">Semua Kategori</option>
-            {KATEGORI_OPTIONS.map((opt) => (
-              <option key={opt} value={opt}>
-                {formatKategoriLabel(opt)}
-              </option>
-            ))}
-          </Select>
-          <span className="text-xs text-slate-500 tabular-nums-strict">
+        <div className="flex flex-wrap items-center gap-2.5">
+          <div className="w-44">
+            <Select
+              aria-label="Filter kategori sampah"
+              value={kategoriFilter}
+              onChange={(e) => setKategoriFilter(e.target.value as KategoriSampah | 'ALL')}
+            >
+              <option value="ALL">Semua Kategori</option>
+              {KATEGORI_OPTIONS.map((opt) => (
+                <option key={opt} value={opt}>
+                  {formatKategoriLabel(opt)}
+                </option>
+              ))}
+            </Select>
+          </div>
+          <span className="whitespace-nowrap text-xs text-slate-500 tabular-nums-strict">
             {filtered.length} dari {items.length} data
           </span>
         </div>

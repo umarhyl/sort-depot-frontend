@@ -232,18 +232,19 @@ export function BankSampahTab({ notify }: { notify: MasterTabNotify }) {
             className="pl-9"
           />
         </div>
-        <div className="flex items-center gap-2.5">
-          <Select
-            aria-label="Filter status aktif bank sampah"
-            value={statusFilter}
-            onChange={(e) => setStatusFilter(e.target.value as 'ALL' | 'AKTIF' | 'NONAKTIF')}
-            className="w-40"
-          >
-            <option value="ALL">Semua Status</option>
-            <option value="AKTIF">Aktif</option>
-            <option value="NONAKTIF">Nonaktif</option>
-          </Select>
-          <span className="text-xs text-slate-500 tabular-nums-strict">
+        <div className="flex flex-wrap items-center gap-2.5">
+          <div className="w-40">
+            <Select
+              aria-label="Filter status aktif bank sampah"
+              value={statusFilter}
+              onChange={(e) => setStatusFilter(e.target.value as 'ALL' | 'AKTIF' | 'NONAKTIF')}
+            >
+              <option value="ALL">Semua Status</option>
+              <option value="AKTIF">Aktif</option>
+              <option value="NONAKTIF">Nonaktif</option>
+            </Select>
+          </div>
+          <span className="whitespace-nowrap text-xs text-slate-500 tabular-nums-strict">
             {filtered.length} dari {items.length} data
           </span>
         </div>
