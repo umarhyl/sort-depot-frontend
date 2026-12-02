@@ -1,23 +1,155 @@
-import { useOutletContext } from 'react-router';
+import type { ReactNode } from 'react';
+import { useOutletContext, useSearchParams } from 'react-router';
+import {
+  Building2,
+  Lock,
+  Recycle,
+  ShieldCheck,
+  Users,
+  Warehouse,
+} from 'lucide-react';
 import type { AppOutletContext } from '../types/domain';
+import { BankSampahTab } from '../components/master/BankSampahTab';
+import { Button } from '../components/ui/Button';
+import { ToastViewport, useToast } from '../components/ui/Toast';
+
+export type MasterTabKey = 'bank-sampah' | 'jenis-sampah' | 'warga' | 'kapasitas';
+
+interface TabDefinition {
+  key: MasterTabKey;
+  label: string;
+  description: string;
+  icon: ReactNode;
+}
+
+const tabs: TabDefinition[] = [
+  {
+    key: 'bank-sampah',
+    label: 'Bank Sampah',
+    description: 'Lokasi & status operasional',
+    icon: <Building2 className="h-4 w-4" />,
+  },
+  {
+    key: 'jenis-sampah',
+    label: 'Jenis Sampah',
+    description: 'Kategori & tarif poin/kg',
+    icon: <Recycle className="h-4 w-4" />,
+  },
+  {
+    key: 'warga',
+    label: 'Warga',
+    description: 'Penyetor & saldo poin',
+    icon: <Users className="h-4 w-4" />,
+  },
+  {
+    key: 'kapasitas',
+    label: 'Kapasitas Gudang',
+    description: 'Batas maks & pengangkutan',
+    icon: <Warehouse className="h-4 w-4" />,
+  },
+];
+
+function parseTab(raw: string | null): MasterTabKey {
+  if (raw === 'jenis-sampah' || raw === 'warga' || raw === 'kapasitas') return raw;
+  return 'bank-sampah';
+}
 
 export default function MasterDataPage() {
-  const { role } = useOutletContext<AppOutletContext>();
+  const { role, setRole } = useOutletContext<AppOutletContext>();
+  const [searchParams, setSearchParams] = useSearchParams();
+  const toast = useToast();
+
+  const activeTab = parseTab(searchParams.get('tab'));
+
+  const handleTabChange = (nextTab: MasterTabKey) => {
+    setSearchParams({ tab: nextTab }, { replace: true });
+  };
 
   if (role !== 'PENGURUS') {
     return (
-      <section className="rounded-lg border border-amber-200 bg-amber-50 p-4 text-sm text-amber-800">
-        Halaman Data Master &amp; Kapasitas hanya tersedia pada <strong>Mode Pengurus</strong>. Ganti mode di pojok kanan atas untuk mengakses.
+      <section className="mx-auto max-w-xl py-8">
+        <div className="rounded-2xl border border-amber-200 bg-white p-8 text-center shadow-card">
+          <div className="mx-auto mb-4 flex h-12 w-12 items-center justify-center rounded-xl bg-amber-50 text-amber-700 ring-1 ring-amber-200">
+            <Lock className="h-5 w-5" />
+          </div>
+          <h1 className="font-display text-lg font-bold text-slate-900">
+            Akses Khusus Mode Pengurus
+          </h1>
+          <p className="mt-2 text-sm leading-relaxed text-slate-600">
+            Halaman <strong>Data Master &amp; Kapasitas</strong> hanya dapat dikelola oleh{' '}
+            <strong>Pengurus Bank Sampah</strong>. Alihkan peran melalui Role Switcher di kanan
+            atas atau klik tombol di bawah.
+          </p>
+          <div className="mt-6 flex justify-center">
+            <Button
+              variant="primary"
+              onClick={() => setRole('PENGURUS')}
+              icon={<ShieldCheck className="h-4 w-4" />}
+            >
+              Beralih ke Mode Pengurus
+            </Button>
+          </div>
+        </div>
       </section>
     );
   }
 
   return (
-    <section className="space-y-2">
-      <h1 className="text-2xl font-bold text-slate-900">Data Master &amp; Kapasitas</h1>
-      <p className="text-sm text-slate-600">
-        Pengelolaan Bank Sampah, Jenis Sampah, Warga, batas kapasitas, dan pengangkutan gudang.
-      </p>
+    <section className="space-y-6">
+      {/* Tab Navigation */}
+      <div
+        role="tablist"
+        aria-label="Kategori Data Master"
+        className="grid grid-cols-1 gap-2.5 sm:grid-cols-2 lg:grid-cols-4"
+      >
+        {tabs.map((tab) => {
+          const isActive = activeTab === tab.key;
+          return (
+            <button
+              key={tab.key}
+              type="button"
+              role="tab"
+              aria-selected={isActive}
+              onClick={() => handleTabChange(tab.key)}
+              className={`flex items-center gap-3 rounded-xl border px-4 py-3 text-left transition-all ${
+                isActive
+                  ? 'border-brand-600 bg-brand-50/70 text-brand-900 shadow-xs ring-1 ring-brand-600/20'
+                  : 'border-slate-200/90 bg-white text-slate-600 hover:border-slate-300 hover:bg-slate-50'
+              }`}
+            >
+              <div
+                className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-lg ${
+                  isActive
+                    ? 'bg-brand-700 text-white'
+                    : 'bg-slate-100 text-slate-500'
+                }`}
+              >
+                {tab.icon}
+              </div>
+              <div className="min-w-0">
+                <p className={`truncate text-sm font-semibold ${isActive ? 'text-brand-900' : 'text-slate-900'}`}>
+                  {tab.label}
+                </p>
+                <p className="truncate text-[11px] text-slate-500">{tab.description}</p>
+              </div>
+            </button>
+          );
+        })}
+      </div>
+
+      {/* Tab Panel */}
+      <div role="tabpanel">
+        {activeTab === 'bank-sampah' && (
+          <BankSampahTab notify={{ success: toast.success, error: toast.error }} />
+        )}
+        {activeTab !== 'bank-sampah' && (
+          <div className="rounded-xl border border-slate-200 bg-white p-8 text-center text-sm text-slate-500">
+            Tab sedang disiapkan...
+          </div>
+        )}
+      </div>
+
+      <ToastViewport toasts={toast.toasts} onDismiss={toast.dismiss} />
     </section>
   );
 }
