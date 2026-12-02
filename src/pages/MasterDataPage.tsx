@@ -1,18 +1,20 @@
-import type { ReactNode } from 'react';
+import { useState, type ReactNode } from 'react';
 import { useOutletContext, useSearchParams } from 'react-router';
 import {
   Building2,
   Lock,
   Recycle,
   ShieldCheck,
+  Truck,
   Users,
   Warehouse,
 } from 'lucide-react';
-import type { AppOutletContext } from '../types/domain';
+import type { AppOutletContext, KapasitasBankSampah } from '../types/domain';
 import { BankSampahTab } from '../components/master/BankSampahTab';
 import { JenisSampahTab } from '../components/master/JenisSampahTab';
 import { WargaTab } from '../components/master/WargaTab';
 import { KapasitasTab } from '../components/master/KapasitasTab';
+import { AngkutModal } from '../components/master/AngkutModal';
 import { Button } from '../components/ui/Button';
 import { ToastViewport, useToast } from '../components/ui/Toast';
 
@@ -60,6 +62,8 @@ function parseTab(raw: string | null): MasterTabKey {
 export default function MasterDataPage() {
   const { role, setRole } = useOutletContext<AppOutletContext>();
   const [searchParams, setSearchParams] = useSearchParams();
+  const [angkutSlot, setAngkutSlot] = useState<KapasitasBankSampah | null>(null);
+  const [kapasitasRefreshKey, setKapasitasRefreshKey] = useState(0);
   const toast = useToast();
 
   const activeTab = parseTab(searchParams.get('tab'));
@@ -152,9 +156,35 @@ export default function MasterDataPage() {
           <WargaTab notify={{ success: toast.success, error: toast.error }} />
         )}
         {activeTab === 'kapasitas' && (
-          <KapasitasTab notify={{ success: toast.success, error: toast.error }} />
+          <KapasitasTab
+            notify={{ success: toast.success, error: toast.error }}
+            refreshSignal={kapasitasRefreshKey}
+            renderTransportAction={(slot) => (
+              <Button
+                variant={slot.persenTerisi >= 80 ? 'warning' : 'primary'}
+                size="sm"
+                disabled={slot.terisiKg <= 0}
+                onClick={() => setAngkutSlot(slot)}
+                icon={<Truck className="h-3.5 w-3.5" />}
+                title={
+                  slot.terisiKg <= 0
+                    ? 'Gudang sudah kosong (0 kg)'
+                    : 'Catat pengangkutan ke pengepul'
+                }
+              >
+                Angkut
+              </Button>
+            )}
+          />
         )}
       </div>
+
+      <AngkutModal
+        slot={angkutSlot}
+        onClose={() => setAngkutSlot(null)}
+        onSuccess={() => setKapasitasRefreshKey((prev) => prev + 1)}
+        notify={{ success: toast.success, error: toast.error }}
+      />
 
       <ToastViewport toasts={toast.toasts} onDismiss={toast.dismiss} />
     </section>
