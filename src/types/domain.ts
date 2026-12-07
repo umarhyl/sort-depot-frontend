@@ -129,3 +129,118 @@ export const STATUS_OPTIONS: readonly StatusSetoran[] = [
   'DITOLAK',
   'DIBATALKAN',
 ] as const;
+
+export const METODE_OPTIONS: readonly MetodeSetoran[] = ['ANTAR_SENDIRI', 'JEMPUT'] as const;
+
+// --- Setoran Flow (FE-02, FE-03, FE-06) ---
+
+export interface SetoranFormWargaOption {
+  id: number;
+  nama: string;
+  noTelepon: string;
+  saldoPoin: number;
+}
+
+export interface SetoranFormBankOption {
+  id: number;
+  nama: string;
+  kecamatan: string;
+}
+
+export interface SetoranFormJenisOption {
+  id: number;
+  nama: string;
+  kategori: KategoriSampah;
+  poinPerKg: number;
+  kapasitasMaksKg: number;
+  terisiKg: number;
+  sisaKg: number;
+}
+
+export interface SetoranFormOptions {
+  warga: SetoranFormWargaOption[];
+  bankSampah: SetoranFormBankOption[];
+  jenisSampah: SetoranFormJenisOption[];
+}
+
+export interface SetoranListItem {
+  id: number;
+  kodeSetoran: string;
+  status: StatusSetoran;
+  metode: MetodeSetoran;
+  jadwalTanggal: string;
+  totalBeratKg: number;
+  totalPoin: number;
+  warga: { id: number; nama: string };
+  bankSampah: { id: number; nama: string };
+  jumlahItem: number;
+  createdAt: string;
+}
+
+export interface DetailSetoranItem {
+  id: number;
+  jenisSampahId: number;
+  namaJenis: string;
+  kategori: KategoriSampah;
+  beratKg: number;
+  poinPerKgSnapshot: number;
+  subtotalPoin: number;
+  sisaKapasitasKg: number;
+}
+
+export interface LogSetoranItem {
+  id: number;
+  statusSebelumnya: StatusSetoran | null;
+  statusBaru: StatusSetoran;
+  aksi: string;
+  aktor: string;
+  keterangan: string | null;
+  createdAt: string;
+}
+
+export interface SetoranDetail {
+  id: number;
+  kodeSetoran: string;
+  status: StatusSetoran;
+  metode: MetodeSetoran;
+  jadwalTanggal: string;
+  totalBeratKg: number;
+  totalPoin: number;
+  catatan: string | null;
+  alasanStatus: string | null;
+  warga: { id: number; nama: string; noTelepon: string; saldoPoin: number };
+  bankSampah: { id: number; nama: string; kecamatan: string; aktif: boolean };
+  detailSetoran: DetailSetoranItem[];
+  logSetoran: LogSetoranItem[];
+}
+
+export interface SetoranMutationPayload {
+  wargaId: number;
+  bankSampahId: number;
+  metode: MetodeSetoran;
+  jadwalTanggal: string;
+  catatan?: string | null;
+  aktor?: 'Warga' | 'Pengurus';
+  items: Array<{ jenisSampahId: number; beratKg: number }>;
+}
+
+export interface SetoranListQuery {
+  q?: string;
+  status?: StatusSetoran | '';
+  bankSampahId?: string;
+  metode?: MetodeSetoran | '';
+  kategori?: KategoriSampah | '';
+  dateFrom?: string;
+  dateTo?: string;
+  sortBy?: 'createdAt' | 'jadwalTanggal' | 'totalBeratKg' | 'totalPoin';
+  sortOrder?: 'asc' | 'desc';
+  page?: number;
+  limit?: number;
+}
+
+export interface CapacityExceededDetail {
+  jenisSampahId: number;
+  namaJenis: string;
+  dimintaKg: number;
+  sisaKg: number;
+}
