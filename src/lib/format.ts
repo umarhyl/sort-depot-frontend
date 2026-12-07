@@ -1,4 +1,4 @@
-import type { KategoriSampah, StatusSetoran } from '../types/domain';
+import type { KategoriSampah, MetodeSetoran, StatusSetoran } from '../types/domain';
 
 // Rumus pembulatan poin identik dengan backend (src/lib/format.ts)
 export function calcSubtotalPoin(beratKg: number | string, poinPerKg: number): number {
@@ -71,4 +71,24 @@ export function formatKategoriLabel(kategori: KategoriSampah | string): string {
 
 export function formatStatusLabel(status: StatusSetoran | string): string {
   return STATUS_LABELS[status as StatusSetoran] ?? status;
+}
+
+export const METODE_LABELS: Record<MetodeSetoran, string> = {
+  ANTAR_SENDIRI: 'Antar Sendiri',
+  JEMPUT: 'Jemput Kurir',
+};
+
+export function formatMetodeLabel(metode: MetodeSetoran | string): string {
+  return METODE_LABELS[metode as MetodeSetoran] ?? metode;
+}
+
+export function formatDateOnlyId(ymd: string | null | undefined): string {
+  if (!ymd) return '-';
+  const date = new Date(`${ymd}T00:00:00`);
+  if (Number.isNaN(date.getTime())) return ymd;
+  return new Intl.DateTimeFormat('id-ID', {
+    day: '2-digit',
+    month: 'short',
+    year: 'numeric',
+  }).format(date);
 }
