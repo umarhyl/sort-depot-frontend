@@ -356,12 +356,12 @@ export function KapasitasTab({
               <table className="min-w-full divide-y divide-rule text-left text-sm">
                 <thead className="bg-inset/70 text-xs font-semibold text-ink-secondary">
                   <tr>
-                    <th className="px-5 py-3">Bank Sampah</th>
-                    <th className="px-5 py-3">Jenis Sampah</th>
-                    <th className="px-5 py-3 text-right">Terisi / Maks</th>
-                    <th className="px-5 py-3 text-right">Sisa</th>
-                    <th className="min-w-[200px] px-5 py-3">Keterisian</th>
-                    <th className="px-5 py-3 text-right">Aksi</th>
+                    <th className="px-4 py-3">Bank Sampah</th>
+                    <th className="px-3.5 py-3">Jenis Sampah</th>
+                    <th className="px-3 py-3 text-right">Terisi / Maks</th>
+                    <th className="px-3 py-3 text-right">Sisa</th>
+                    <th className="min-w-[160px] px-3.5 py-3">Keterisian</th>
+                    <th className="px-4 py-3 text-right">Aksi</th>
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-dashed divide-rule bg-surface">
@@ -376,28 +376,28 @@ export function KapasitasTab({
                             : 'hover:bg-inset/45'
                         }`}
                       >
-                        <td className="whitespace-nowrap px-5 py-3.5 font-semibold text-ink">
+                        <td className="px-4 py-3.5 font-semibold text-ink">
                           {slot.namaBank}
                         </td>
-                        <td className="whitespace-nowrap px-5 py-3.5">
+                        <td className="px-3.5 py-3.5">
                           <div className="flex flex-col items-start gap-1">
                             <span className="font-medium text-ink">{slot.namaJenis}</span>
                             <KategoriBadge kategori={slot.kategori} />
                           </div>
                         </td>
-                        <td className="whitespace-nowrap px-5 py-3.5 text-right font-mono tabular-nums-strict">
+                        <td className="whitespace-nowrap px-3 py-3.5 text-right font-mono tabular-nums-strict">
                           <span className="font-semibold text-ink">{formatKg(slot.terisiKg)}</span>
                           <span className="text-xs text-ink-muted">
                             {' '}
                             / {formatKg(slot.kapasitasMaksKg)}
                           </span>
                         </td>
-                        <td className="whitespace-nowrap px-5 py-3.5 text-right tabular-nums-strict">
+                        <td className="whitespace-nowrap px-3 py-3.5 text-right tabular-nums-strict">
                           <Badge tone={isWarning ? 'copper' : 'moss'} className="font-mono">
                             {formatKg(slot.sisaKg)}
                           </Badge>
                         </td>
-                        <td className="px-5 py-3.5">
+                        <td className="px-3.5 py-3.5">
                           <CapacityBar
                             terisiKg={slot.terisiKg}
                             kapasitasMaksKg={slot.kapasitasMaksKg}
@@ -406,7 +406,7 @@ export function KapasitasTab({
                             compact
                           />
                         </td>
-                        <td className="whitespace-nowrap px-5 py-3.5 text-right">
+                        <td className="whitespace-nowrap px-4 py-3.5 text-right">
                           <div className="inline-flex items-center justify-end gap-1.5">
                             <Button
                               variant="outline"

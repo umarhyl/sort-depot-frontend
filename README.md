@@ -185,12 +185,25 @@ Seluruh request HTTP memakai Fetch API lewat `src/lib/api.ts` (base URL `VITE_AP
 
 ## Tangkapan Layar UI Terbaru
 
-Tangkapan layar di `docs/screenshots/` saat ini masih berasal dari arsip QA awal (2 Desember 2026) sebelum perombakan UI **Kertas Kerja Depot** dan integrasi Neon selesai. Setelah menjalankan backend Neon (`:3000`) dan frontend (`:5173`), perbarui tangkapan layar terbaru berikut di folder `docs/screenshots/`:
+Seluruh tangkapan layar di bawah diambil langsung dari aplikasi yang berjalan di `http://localhost:5173` terhubung ke `sort-depot-backend` (`http://localhost:3000`) dengan data live dari **Neon PostgreSQL**.
 
-1. `01-dashboard-monitoring.png`: Pantauan Operasional (Light mode) dengan data live Neon.
-2. `02-dashboard-dark-mode.png`: Pantauan Operasional (Dark mode / Shift Malam Gudang).
-3. `03-daftar-setoran.png`: Daftar Setoran dengan filter status dan pagination.
-4. `04-form-setoran-tiket.png`: Formulir Setoran multi-item beserta Tiket Timbang (Estimasi).
-5. `05-detail-setoran-log.png`: Rincian Tiket Setoran, aksi status, dan riwayat Log Audit.
-6. `06-master-kapasitas-angkut.png`: Tab Kapasitas Gudang & modal Angkut pada `/master`.
-7. `07-mobile-responsive.png`: Tampilan seluler (`375px`) dengan bottom navigation bar.
+### 1. Pantauan Operasional (Mode Terang: Kertas Timbang)
+![Pantauan Operasional Light Mode](./docs/screenshots/01-dashboard-monitoring.png)
+
+### 2. Pantauan Operasional (Mode Gelap: Shift Malam Gudang)
+![Pantauan Operasional Dark Mode](./docs/screenshots/02-dashboard-dark-mode.png)
+
+### 3. Daftar Setoran (Filter Status, Pencarian & Pagination)
+![Daftar Setoran](./docs/screenshots/03-daftar-setoran.png)
+
+### 4. Formulir Setoran Multi-Item & Tiket Timbang (Estimasi)
+![Formulir Setoran & Tiket Timbang](./docs/screenshots/04-form-setoran-tiket.png)
+
+### 5. Rincian Tiket Setoran, Siklus Status & Riwayat Log Audit
+![Detail Setoran & Log Audit](./docs/screenshots/05-detail-setoran-log.png)
+
+### 6. Master Data: Kapasitas Gudang & Pengangkutan
+![Master Kapasitas Gudang](./docs/screenshots/06-master-kapasitas-angkut.png)
+
+### 7. Tampilan Seluler Responsif (`390x844` + Bottom Navigation)
+![Tampilan Seluler Responsif](./docs/screenshots/07-mobile-responsive.png)
