@@ -1,4 +1,11 @@
-import { Filter, RefreshCw, RotateCcw, Radio } from 'lucide-react';
+import {
+  ArrowClockwise,
+  ArrowCounterClockwise,
+  Broadcast,
+  Funnel,
+  Pause,
+  Play,
+} from '@phosphor-icons/react';
 import { Button } from '../ui/Button';
 import { Select } from '../ui/FormControls';
 import { formatDateTime, formatStatusLabel } from '../../lib/format';
@@ -21,6 +28,8 @@ interface DashboardFilterBarProps {
   refreshing: boolean;
   lastUpdatedAt: string | null;
   secondsUntilRefresh: number;
+  autoRefreshPaused: boolean;
+  onToggleAutoRefresh: () => void;
 }
 
 export function DashboardFilterBar({
@@ -34,17 +43,18 @@ export function DashboardFilterBar({
   refreshing,
   lastUpdatedAt,
   secondsUntilRefresh,
+  autoRefreshPaused,
+  onToggleAutoRefresh,
 }: DashboardFilterBarProps) {
   const hasFilter = Boolean(bankSampahId || status);
 
   return (
-    <div className="rounded-xl border border-slate-200/90 bg-white p-4 shadow-card">
-      <div className="flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
-        {/* Filter Controls */}
-        <div className="flex flex-wrap items-center gap-3">
-          <div className="flex items-center gap-1.5 text-xs font-semibold text-slate-600">
-            <Filter className="h-3.5 w-3.5 text-brand-700" aria-hidden="true" />
-            <span>Filter:</span>
+    <div className="rounded-lg border border-rule bg-surface p-4">
+      <div className="flex flex-col gap-3.5 lg:flex-row lg:items-center lg:justify-between">
+        <div className="flex flex-wrap items-center gap-2.5">
+          <div className="flex items-center gap-1.5 text-xs font-semibold text-ink-secondary">
+            <Funnel className="h-4 w-4 text-moss-text" weight="duotone" aria-hidden="true" />
+            <span>Saring:</span>
           </div>
 
           <div className="w-full sm:w-56">
@@ -83,28 +93,51 @@ export function DashboardFilterBar({
               variant="ghost"
               size="sm"
               onClick={onReset}
-              icon={<RotateCcw className="h-3.5 w-3.5" />}
+              icon={<ArrowCounterClockwise className="h-3.5 w-3.5" aria-hidden="true" />}
             >
               Reset
             </Button>
           )}
         </div>
 
-        {/* Live Telemetry & Manual Refresh */}
-        <div className="flex flex-wrap items-center justify-between gap-3 border-t border-slate-100 pt-3 lg:justify-end lg:border-t-0 lg:pt-0">
-          <div className="flex flex-wrap items-center gap-2.5 text-xs text-slate-500">
-            <span className="inline-flex items-center gap-1.5 rounded-full border border-emerald-200 bg-emerald-50 px-2.5 py-1 text-[11px] font-medium text-emerald-800">
-              <Radio
-                className={`h-3 w-3 ${refreshing ? 'animate-pulse text-emerald-600' : 'text-emerald-600'}`}
-                aria-hidden="true"
-              />
-              {refreshing ? 'Memperbarui data...' : `Auto-refresh ${secondsUntilRefresh} dtk`}
-            </span>
+        <div className="flex flex-wrap items-center justify-between gap-2.5 border-t border-dashed border-rule pt-3 lg:justify-end lg:border-t-0 lg:pt-0">
+          <div className="flex flex-wrap items-center gap-2.5 text-xs text-ink-muted">
+            <button
+              type="button"
+              onClick={onToggleAutoRefresh}
+              aria-pressed={autoRefreshPaused}
+              title={
+                autoRefreshPaused
+                  ? 'Lanjutkan pembaruan otomatis tiap 15 detik'
+                  : 'Jeda pembaruan otomatis 15 detik'
+              }
+              className={`inline-flex min-h-[44px] sm:min-h-[36px] items-center gap-1.5 rounded-md border px-3 text-xs font-semibold transition-colors ${
+                autoRefreshPaused
+                  ? 'border-rule-strong bg-inset text-ink-secondary hover:bg-surface'
+                  : 'border-moss-border bg-moss-tint text-moss-ink hover:opacity-90'
+              }`}
+            >
+              {autoRefreshPaused ? (
+                <Play className="h-3.5 w-3.5 shrink-0" weight="fill" aria-hidden="true" />
+              ) : (
+                <Broadcast className="h-3.5 w-3.5 shrink-0" weight="duotone" aria-hidden="true" />
+              )}
+              <span className="font-mono tabular-nums-strict">
+                {autoRefreshPaused
+                  ? 'Auto-refresh dijeda'
+                  : refreshing
+                    ? 'Menyinkronkan...'
+                    : `Sync ${secondsUntilRefresh} dtk`}
+              </span>
+              {!autoRefreshPaused && (
+                <Pause className="ml-0.5 h-3 w-3 shrink-0" weight="bold" aria-hidden="true" />
+              )}
+            </button>
 
-            <span className="tabular-nums-strict">
-              Pembaruan terakhir:{' '}
-              <strong className="font-medium text-slate-700">
-                {lastUpdatedAt ? formatDateTime(lastUpdatedAt) : '—'}
+            <span className="font-mono text-[11px] tabular-nums-strict">
+              Terakhir:{' '}
+              <strong className="font-semibold text-ink">
+                {lastUpdatedAt ? formatDateTime(lastUpdatedAt) : 'Belum dimuat'}
               </strong>
             </span>
           </div>
@@ -114,7 +147,7 @@ export function DashboardFilterBar({
             size="sm"
             onClick={onManualRefresh}
             loading={refreshing}
-            icon={<RefreshCw className="h-3.5 w-3.5" />}
+            icon={<ArrowClockwise className="h-3.5 w-3.5" aria-hidden="true" />}
           >
             Perbarui
           </Button>

@@ -1,5 +1,5 @@
 import { useCallback, useState } from 'react';
-import { AlertCircle, CheckCircle2, Info, X } from 'lucide-react';
+import { CheckCircle, Info, WarningCircle, X } from '@phosphor-icons/react';
 
 export type ToastType = 'success' | 'error' | 'info';
 
@@ -45,47 +45,49 @@ export function ToastViewport({
 
   return (
     <div
-      className="fixed bottom-4 right-4 z-50 flex w-full max-w-sm flex-col gap-2.5"
+      className="fixed bottom-20 right-4 z-50 flex w-[calc(100vw-2rem)] max-w-sm flex-col gap-2.5 lg:bottom-4"
       aria-live="polite"
     >
       {toasts.map((toast) => {
-        const styleMap: Record<ToastType, string> = {
-          success: 'border-emerald-200 bg-white text-slate-900',
-          error: 'border-rose-200 bg-white text-slate-900',
-          info: 'border-sky-200 bg-white text-slate-900',
+        const borderClass: Record<ToastType, string> = {
+          success: 'border-moss-border',
+          error: 'border-terracotta-border',
+          info: 'border-steel-border',
         };
         const Icon =
           toast.type === 'success'
-            ? CheckCircle2
+            ? CheckCircle
             : toast.type === 'error'
-            ? AlertCircle
-            : Info;
+              ? WarningCircle
+              : Info;
         const iconColor =
           toast.type === 'success'
-            ? 'text-emerald-600'
+            ? 'text-moss-text'
             : toast.type === 'error'
-            ? 'text-rose-600'
-            : 'text-sky-600';
+              ? 'text-terracotta-text'
+              : 'text-steel-text';
 
         return (
           <div
             key={toast.id}
-            className={`flex items-start gap-3 rounded-xl border p-3.5 shadow-modal ${styleMap[toast.type]}`}
+            className={`flex items-start gap-3 rounded-lg border bg-surface p-3.5 shadow-overlay ${borderClass[toast.type]}`}
           >
-            <Icon className={`mt-0.5 h-4 w-4 shrink-0 ${iconColor}`} />
+            <Icon className={`mt-0.5 h-4 w-4 shrink-0 ${iconColor}`} weight="fill" aria-hidden="true" />
             <div className="min-w-0 flex-1">
-              <p className="text-xs font-semibold text-slate-900">{toast.title}</p>
+              <p className="text-xs font-semibold text-ink">{toast.title}</p>
               {toast.description && (
-                <p className="mt-0.5 text-xs leading-relaxed text-slate-600">{toast.description}</p>
+                <p className="mt-0.5 text-xs leading-relaxed text-ink-secondary">
+                  {toast.description}
+                </p>
               )}
             </div>
             <button
               type="button"
               onClick={() => onDismiss(toast.id)}
-              className="rounded-md p-1 text-slate-400 hover:bg-slate-100 hover:text-slate-700"
+              className="inline-flex min-h-[36px] min-w-[36px] shrink-0 items-center justify-center rounded-md text-ink-muted hover:bg-inset hover:text-ink"
               aria-label="Tutup notifikasi"
             >
-              <X className="h-3.5 w-3.5" />
+              <X className="h-3.5 w-3.5" weight="bold" aria-hidden="true" />
             </button>
           </div>
         );

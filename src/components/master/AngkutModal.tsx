@@ -1,5 +1,5 @@
 import { useEffect, useState, type FormEvent } from 'react';
-import { AlertTriangle, CheckCircle2, Truck } from 'lucide-react';
+import { CheckCircle, Truck, Warning } from '@phosphor-icons/react';
 import { angkutKapasitas, extractApiError } from '../../lib/fe2Api';
 import { formatKg, formatPercent } from '../../lib/format';
 import type { KapasitasBankSampah } from '../../types/domain';
@@ -102,7 +102,7 @@ export function AngkutModal({ slot, onClose, onSuccess, notify }: AngkutModalPro
       open={Boolean(slot)}
       onClose={() => !submitting && onClose()}
       title="Angkut / Kosongkan Kapasitas Gudang"
-      description={`${slot.namaBank} — ${slot.namaJenis}`}
+      description={`${slot.namaBank}: ${slot.namaJenis}`}
       size="md"
       footer={
         confirmStep ? (
@@ -118,7 +118,7 @@ export function AngkutModal({ slot, onClose, onSuccess, notify }: AngkutModalPro
               variant="primary"
               onClick={() => void handleConfirmSubmit()}
               loading={submitting}
-              icon={<CheckCircle2 className="h-4 w-4" />}
+              icon={<CheckCircle className="h-4 w-4" weight="bold" aria-hidden="true" />}
             >
               Ya, Catat Pengangkutan
             </Button>
@@ -133,7 +133,7 @@ export function AngkutModal({ slot, onClose, onSuccess, notify }: AngkutModalPro
               form="angkut-form"
               variant="primary"
               disabled={slot.terisiKg <= 0}
-              icon={<Truck className="h-4 w-4" />}
+              icon={<Truck className="h-4 w-4" weight="bold" aria-hidden="true" />}
             >
               Lanjut Konfirmasi
             </Button>
@@ -142,22 +142,19 @@ export function AngkutModal({ slot, onClose, onSuccess, notify }: AngkutModalPro
       }
     >
       <div className="space-y-4">
-        {/* Current Slot Status */}
-        <div className="rounded-xl border border-slate-200 bg-slate-50 p-4">
-          <div className="mb-3 grid grid-cols-3 gap-3 text-xs tabular-nums-strict">
+        <div className="rounded-md border border-rule bg-inset/60 p-4">
+          <div className="mb-3 grid grid-cols-3 gap-3 font-mono text-xs tabular-nums-strict">
             <div>
-              <p className="text-slate-500">Terisi Saat Ini</p>
-              <p className="mt-0.5 text-sm font-bold text-slate-900">{formatKg(slot.terisiKg)}</p>
+              <p className="font-sans text-ink-muted">Terisi Kini</p>
+              <p className="mt-0.5 text-sm font-bold text-ink">{formatKg(slot.terisiKg)}</p>
             </div>
             <div>
-              <p className="text-slate-500">Kapasitas Maks</p>
-              <p className="mt-0.5 text-sm font-bold text-slate-900">
-                {formatKg(slot.kapasitasMaksKg)}
-              </p>
+              <p className="font-sans text-ink-muted">Kapasitas Maks</p>
+              <p className="mt-0.5 text-sm font-bold text-ink">{formatKg(slot.kapasitasMaksKg)}</p>
             </div>
             <div>
-              <p className="text-slate-500">Sisa Tersedia</p>
-              <p className="mt-0.5 text-sm font-bold text-brand-700">{formatKg(slot.sisaKg)}</p>
+              <p className="font-sans text-ink-muted">Sisa Tersedia</p>
+              <p className="mt-0.5 text-sm font-bold text-moss-text">{formatKg(slot.sisaKg)}</p>
             </div>
           </div>
           <CapacityBar
@@ -172,7 +169,7 @@ export function AngkutModal({ slot, onClose, onSuccess, notify }: AngkutModalPro
         {apiError && (
           <div
             role="alert"
-            className="rounded-lg border border-rose-200 bg-rose-50 px-3.5 py-2.5 text-xs font-medium text-rose-700"
+            className="rounded-md border border-terracotta-border bg-terracotta-tint px-3.5 py-2.5 text-xs font-medium text-terracotta-ink"
           >
             {apiError}
           </div>
@@ -198,14 +195,14 @@ export function AngkutModal({ slot, onClose, onSuccess, notify }: AngkutModalPro
                   setBeratAngkutKg(e.target.value);
                   setValidationError(null);
                 }}
-                placeholder={`Maksimal ${slot.terisiKg}`}
+                placeholder={`Maksimal ${slot.terisiKg} kg`}
                 hasError={Boolean(validationError)}
               />
             </FormField>
 
             {slot.terisiKg > 0 && (
               <div className="flex flex-wrap items-center gap-2">
-                <span className="text-xs text-slate-500">Isi cepat:</span>
+                <span className="text-xs font-medium text-ink-muted">Isi cepat:</span>
                 <Button
                   variant="outline"
                   size="sm"
@@ -230,33 +227,30 @@ export function AngkutModal({ slot, onClose, onSuccess, notify }: AngkutModalPro
             )}
 
             {isValidAmount && (
-              <div className="rounded-lg border border-emerald-200 bg-emerald-50/70 px-3.5 py-2.5 text-xs text-emerald-900 tabular-nums-strict">
+              <div className="rounded-md border border-moss-border bg-moss-tint px-3.5 py-2.5 font-mono text-xs text-moss-ink tabular-nums-strict">
                 Estimasi setelah diangkut: terisi menjadi{' '}
                 <strong>{formatKg(previewTerisiSetelah)}</strong> dari{' '}
-                <strong>{formatKg(slot.kapasitasMaksKg)}</strong> (perubahan final diproses oleh
-                backend).
+                <strong>{formatKg(slot.kapasitasMaksKg)}</strong>.
               </div>
             )}
           </form>
         ) : (
-          <div className="rounded-xl border border-amber-200 bg-amber-50/80 p-4">
+          <div className="rounded-md border border-copper-border bg-copper-tint p-4">
             <div className="flex items-start gap-3">
-              <div className="mt-0.5 flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-amber-100 text-amber-800">
-                <AlertTriangle className="h-4 w-4" />
+              <div
+                className="mt-0.5 flex h-8 w-8 shrink-0 items-center justify-center rounded border border-copper-border bg-surface text-copper-text"
+                aria-hidden="true"
+              >
+                <Warning className="h-4 w-4" weight="fill" />
               </div>
-              <div className="space-y-1.5 text-xs text-amber-950">
-                <p className="font-semibold">Konfirmasi Pengangkutan Sampah ke Pengepul</p>
-                <p className="leading-relaxed text-amber-900">
-                  Anda akan mengirim perintah pengangkutan sebesar{' '}
-                  <strong>{formatKg(parsedBerat)}</strong> untuk{' '}
-                  <strong>{slot.namaJenis}</strong> di <strong>{slot.namaBank}</strong> ke endpoint{' '}
-                  <code className="rounded bg-amber-100 px-1 py-0.5 font-mono text-[11px]">
-                    POST /api/kapasitas/{slot.id}/angkut
-                  </code>
-                  .
+              <div className="space-y-1.5 text-xs text-copper-ink">
+                <p className="font-bold">Konfirmasi Pengangkutan Sampah ke Pengepul</p>
+                <p className="leading-relaxed">
+                  Anda akan mencatat pengangkutan sebesar <strong>{formatKg(parsedBerat)}</strong>{' '}
+                  untuk <strong>{slot.namaJenis}</strong> di <strong>{slot.namaBank}</strong>.
                 </p>
-                <p className="text-amber-800 tabular-nums-strict">
-                  Perkiraan kapasitas terisi: <strong>{formatKg(slot.terisiKg)}</strong> →{' '}
+                <p className="font-mono tabular-nums-strict">
+                  Perkiraan terisi: <strong>{formatKg(slot.terisiKg)}</strong> menjadi{' '}
                   <strong>{formatKg(previewTerisiSetelah)}</strong>.
                 </p>
               </div>

@@ -1,5 +1,5 @@
 import { Link } from 'react-router';
-import { AlertTriangle, ArrowRight, Building2, Warehouse } from 'lucide-react';
+import { Buildings, Truck, Warehouse, Warning } from '@phosphor-icons/react';
 import { Card, CardBody, CardHeader } from '../ui/Card';
 import { Badge, KategoriBadge } from '../ui/Badge';
 import { CapacityBar } from '../ui/CapacityBar';
@@ -44,36 +44,41 @@ export function CapacityMonitor({ items, role }: CapacityMonitorProps) {
     }
   }
 
-  const groups = Array.from(groupedMap.values()).map((group) => ({
-    ...group,
-    slots: [...group.slots].sort((a, b) => b.persenTerisi - a.persenTerisi),
-  }));
+  const groups = Array.from(groupedMap.values())
+    .map((group) => ({
+      ...group,
+      slots: [...group.slots].sort((a, b) => b.persenTerisi - a.persenTerisi),
+    }))
+    .sort((a, b) => b.warningCount - a.warningCount);
 
   return (
     <div className="space-y-4">
       {warningItems.length > 0 && (
         <div
           role="alert"
-          className="flex flex-wrap items-start justify-between gap-4 rounded-xl border border-amber-200 bg-amber-50/90 px-5 py-4"
+          className="flex flex-wrap items-start justify-between gap-4 rounded-lg border border-copper-border bg-copper-tint px-4 py-3.5 sm:px-5"
         >
           <div className="flex items-start gap-3">
-            <div className="mt-0.5 flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-amber-100 text-amber-800">
-              <AlertTriangle className="h-4 w-4" />
+            <div
+              className="mt-0.5 flex h-8 w-8 shrink-0 items-center justify-center rounded-md border border-copper-border bg-surface text-copper-text"
+              aria-hidden="true"
+            >
+              <Warning className="h-4 w-4" weight="fill" />
             </div>
             <div className="space-y-1">
-              <p className="text-sm font-semibold text-amber-950">
-                Peringatan Keterisian Gudang ({warningItems.length} slot mencapai ≥80%)
+              <p className="font-display text-sm font-bold text-copper-ink">
+                {warningItems.length} slot gudang mendekati batas tampung (&gt;=80%)
               </p>
-              <p className="text-xs leading-relaxed text-amber-800">
-                Segera jadwalkan pengangkutan pengepul untuk mencegah penolakan verifikasi setoran:{' '}
+              <p className="text-xs leading-relaxed text-copper-ink">
+                Jadwalkan pengangkutan pengepul agar verifikasi setoran tidak gagal:{' '}
                 {warningItems
                   .slice(0, 3)
                   .map(
                     (slot) =>
                       `${slot.namaJenis} di ${slot.namaBank} (${formatPercent(slot.persenTerisi)}, sisa ${formatKg(slot.sisaKg)})`
                   )
-                  .join(' • ')}
-                {warningItems.length > 3 ? ` dan ${warningItems.length - 3} slot lainnya.` : '.'}
+                  .join('; ')}
+                {warningItems.length > 3 ? `, dan ${warningItems.length - 3} slot lainnya.` : '.'}
               </p>
             </div>
           </div>
@@ -81,10 +86,10 @@ export function CapacityMonitor({ items, role }: CapacityMonitorProps) {
           {role === 'PENGURUS' && (
             <Link
               to="/master?tab=kapasitas"
-              className="inline-flex items-center gap-1.5 rounded-lg border border-amber-300 bg-white px-3 py-1.5 text-xs font-semibold text-amber-900 shadow-xs transition-colors hover:bg-amber-100"
+              className="inline-flex min-h-[44px] sm:min-h-[36px] items-center gap-1.5 rounded-md border border-copper bg-copper px-3.5 text-xs font-semibold text-white transition-colors hover:bg-copper-hover"
             >
-              Kelola &amp; Angkut Gudang
-              <ArrowRight className="h-3.5 w-3.5" />
+              <Truck className="h-4 w-4" weight="bold" aria-hidden="true" />
+              Catat Pengangkutan
             </Link>
           )}
         </div>
@@ -92,16 +97,16 @@ export function CapacityMonitor({ items, role }: CapacityMonitorProps) {
 
       <Card>
         <CardHeader
-          title="Keterisian Kapasitas Gudang per Bank Sampah"
-          description="Pantau pemakaian slot setiap jenis sampah. Peringatan aktif otomatis pada keterisian ≥80%."
+          title="Slot gudang mana yang mendekati batas?"
+          description="Diurutkan dari keterisian tertinggi per bank sampah. Peringatan aktif saat terisi >=80%."
           action={
             role === 'PENGURUS' ? (
               <Link
                 to="/master?tab=kapasitas"
-                className="inline-flex items-center gap-1.5 text-xs font-semibold text-brand-700 hover:text-brand-800 hover:underline"
+                className="inline-flex min-h-[36px] items-center gap-1.5 rounded-md border border-rule-strong bg-surface px-3 text-xs font-semibold text-ink transition-colors hover:bg-inset"
               >
-                Atur Kapasitas &amp; Angkut
-                <ArrowRight className="h-3.5 w-3.5" />
+                <Warehouse className="h-3.5 w-3.5 text-moss-text" weight="duotone" aria-hidden="true" />
+                Kelola Kapasitas
               </Link>
             ) : undefined
           }
@@ -109,12 +114,12 @@ export function CapacityMonitor({ items, role }: CapacityMonitorProps) {
         <CardBody>
           {groups.length === 0 ? (
             <EmptyState
-              icon={<Warehouse className="h-5 w-5" />}
-              title="Data kapasitas gudang belum tersedia"
-              description="Belum ada slot kapasitas yang terdaftar untuk filter bank sampah yang dipilih."
+              icon={<Warehouse className="h-5 w-5" weight="duotone" />}
+              title="Belum ada slot kapasitas pada filter ini"
+              description="Pilih bank sampah lain atau tambahkan slot kapasitas pada menu Master & Gudang."
             />
           ) : (
-            <div className="space-y-6">
+            <div className="space-y-5">
               {groups.map((group) => {
                 const avgUtil =
                   group.totalMaks > 0
@@ -123,26 +128,32 @@ export function CapacityMonitor({ items, role }: CapacityMonitorProps) {
                 return (
                   <div
                     key={group.bankSampahId}
-                    className="rounded-xl border border-slate-200/90 bg-slate-50/50 p-4"
+                    className="rounded-lg border border-rule bg-inset/45 p-4"
                   >
-                    <div className="mb-3.5 flex flex-wrap items-center justify-between gap-2 border-b border-slate-200/70 pb-3">
+                    <div className="mb-3.5 flex flex-wrap items-center justify-between gap-2 border-b border-dashed border-rule pb-3">
                       <div className="flex items-center gap-2.5">
-                        <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-white text-brand-700 ring-1 ring-slate-200">
-                          <Building2 className="h-4 w-4" />
+                        <div
+                          className="flex h-8 w-8 shrink-0 items-center justify-center rounded-md border border-rule bg-surface text-moss-text"
+                          aria-hidden="true"
+                        >
+                          <Buildings className="h-4 w-4" weight="duotone" />
                         </div>
                         <div>
-                          <h3 className="text-sm font-semibold text-slate-900">{group.namaBank}</h3>
-                          <p className="text-[11px] text-slate-500 tabular-nums-strict">
-                            Total terisi {formatKg(group.totalTerisi)} dari {formatKg(group.totalMaks)} ({formatPercent(avgUtil)})
+                          <h3 className="font-display text-sm font-bold text-ink">
+                            {group.namaBank}
+                          </h3>
+                          <p className="font-mono text-[11px] text-ink-muted tabular-nums-strict">
+                            Terisi {formatKg(group.totalTerisi)} dari {formatKg(group.totalMaks)} (
+                            {formatPercent(avgUtil)})
                           </p>
                         </div>
                       </div>
 
-                      <div className="flex items-center gap-2">
-                        <Badge tone="slate">{group.slots.length} jenis sampah</Badge>
+                      <div className="flex flex-wrap items-center gap-2">
+                        <Badge tone="neutral">{group.slots.length} jenis</Badge>
                         {group.warningCount > 0 && (
-                          <Badge tone="amber" dot>
-                            {group.warningCount} slot ≥80%
+                          <Badge tone="copper" dot>
+                            {group.warningCount} slot &gt;=80%
                           </Badge>
                         )}
                       </div>
@@ -155,16 +166,16 @@ export function CapacityMonitor({ items, role }: CapacityMonitorProps) {
                         return (
                           <div
                             key={slot.id}
-                            className={`rounded-lg border bg-white p-3.5 transition-colors ${
+                            className={`rounded-md border bg-surface p-3.5 ${
                               isCritical
-                                ? 'border-rose-300 ring-1 ring-rose-100'
+                                ? 'border-terracotta-border'
                                 : isWarning
-                                ? 'border-amber-300 ring-1 ring-amber-100'
-                                : 'border-slate-200/80'
+                                  ? 'border-copper-border'
+                                  : 'border-rule'
                             }`}
                           >
                             <div className="mb-2.5 flex items-start justify-between gap-2">
-                              <p className="text-xs font-semibold text-slate-900 leading-snug">
+                              <p className="text-xs font-bold leading-snug text-ink">
                                 {slot.namaJenis}
                               </p>
                               <KategoriBadge kategori={slot.kategori} />

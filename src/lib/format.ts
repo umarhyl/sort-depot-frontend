@@ -24,9 +24,9 @@ export function formatPercent(value: number | string | null | undefined): string
 }
 
 export function formatDateTime(isoString: string | Date | null | undefined): string {
-  if (!isoString) return '—';
+  if (!isoString) return '-';
   const date = isoString instanceof Date ? isoString : new Date(isoString);
-  if (Number.isNaN(date.getTime())) return '—';
+  if (Number.isNaN(date.getTime())) return '-';
   return new Intl.DateTimeFormat('id-ID', {
     day: '2-digit',
     month: 'short',
@@ -38,9 +38,9 @@ export function formatDateTime(isoString: string | Date | null | undefined): str
 }
 
 export function formatTimeOnly(isoString: string | Date | null | undefined): string {
-  if (!isoString) return '—';
+  if (!isoString) return '-';
   const date = isoString instanceof Date ? isoString : new Date(isoString);
-  if (Number.isNaN(date.getTime())) return '—';
+  if (Number.isNaN(date.getTime())) return '-';
   return new Intl.DateTimeFormat('id-ID', {
     hour: '2-digit',
     minute: '2-digit',

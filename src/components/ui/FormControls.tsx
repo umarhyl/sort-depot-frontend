@@ -1,4 +1,5 @@
 import type { InputHTMLAttributes, ReactNode, SelectHTMLAttributes, TextareaHTMLAttributes } from 'react';
+import { WarningCircle } from '@phosphor-icons/react';
 
 interface FormFieldProps {
   label: string;
@@ -12,22 +13,29 @@ interface FormFieldProps {
 export function FormField({ label, htmlFor, required, hint, error, children }: FormFieldProps) {
   return (
     <div className="space-y-1.5">
-      <label htmlFor={htmlFor} className="block text-xs font-semibold text-slate-700">
+      <label htmlFor={htmlFor} className="block text-xs font-semibold text-ink-secondary">
         {label}
-        {required && <span className="ml-0.5 text-rose-600">*</span>}
+        {required && (
+          <span className="ml-1 text-terracotta-text" aria-hidden="true">
+            *
+          </span>
+        )}
       </label>
       {children}
       {error ? (
-        <p className="text-xs font-medium text-rose-600">{error}</p>
+        <p role="alert" className="flex items-start gap-1.5 text-xs font-medium text-terracotta-text">
+          <WarningCircle className="mt-0.5 h-3.5 w-3.5 shrink-0" weight="fill" aria-hidden="true" />
+          <span>{error}</span>
+        </p>
       ) : hint ? (
-        <p className="text-xs text-slate-500">{hint}</p>
+        <p className="text-xs text-ink-muted">{hint}</p>
       ) : null}
     </div>
   );
 }
 
 const baseInputClasses =
-  'w-full rounded-lg border bg-white px-3 py-2 text-sm text-slate-900 placeholder:text-slate-400 transition-colors focus:outline-none focus:ring-2 focus:ring-brand-600/20 focus:border-brand-600 disabled:bg-slate-50 disabled:text-slate-500';
+  'min-h-[44px] sm:min-h-[40px] w-full rounded-md border bg-surface px-3 py-2 text-sm text-ink placeholder:text-ink-muted transition-colors duration-150 hover:border-ink-muted disabled:bg-inset disabled:text-ink-muted';
 
 interface InputProps extends InputHTMLAttributes<HTMLInputElement> {
   hasError?: boolean;
@@ -36,8 +44,9 @@ interface InputProps extends InputHTMLAttributes<HTMLInputElement> {
 export function Input({ hasError, className = '', ...props }: InputProps) {
   return (
     <input
+      aria-invalid={hasError || undefined}
       className={`${baseInputClasses} ${
-        hasError ? 'border-rose-400 focus:border-rose-500 focus:ring-rose-500/20' : 'border-slate-200'
+        hasError ? 'border-terracotta' : 'border-rule-strong'
       } ${className}`}
       {...props}
     />
@@ -51,8 +60,9 @@ interface SelectProps extends SelectHTMLAttributes<HTMLSelectElement> {
 export function Select({ hasError, className = '', children, ...props }: SelectProps) {
   return (
     <select
+      aria-invalid={hasError || undefined}
       className={`${baseInputClasses} ${
-        hasError ? 'border-rose-400 focus:border-rose-500 focus:ring-rose-500/20' : 'border-slate-200'
+        hasError ? 'border-terracotta' : 'border-rule-strong'
       } ${className}`}
       {...props}
     >
@@ -68,8 +78,9 @@ interface TextareaProps extends TextareaHTMLAttributes<HTMLTextAreaElement> {
 export function Textarea({ hasError, className = '', ...props }: TextareaProps) {
   return (
     <textarea
-      className={`${baseInputClasses} min-h-[84px] resize-y ${
-        hasError ? 'border-rose-400 focus:border-rose-500 focus:ring-rose-500/20' : 'border-slate-200'
+      aria-invalid={hasError || undefined}
+      className={`${baseInputClasses} min-h-[88px] resize-y ${
+        hasError ? 'border-terracotta' : 'border-rule-strong'
       } ${className}`}
       {...props}
     />

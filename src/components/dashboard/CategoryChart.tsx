@@ -9,12 +9,12 @@ interface CategoryChartProps {
 }
 
 const barColorByKategori: Record<KategoriSampah, string> = {
-  PLASTIK: 'bg-sky-500',
-  KERTAS: 'bg-amber-500',
-  LOGAM: 'bg-slate-600',
-  KACA: 'bg-teal-500',
-  MINYAK_JELANTAH: 'bg-rose-500',
-  ELEKTRONIK: 'bg-indigo-500',
+  PLASTIK: 'bg-steel',
+  KERTAS: 'bg-copper',
+  LOGAM: 'bg-ink-secondary',
+  KACA: 'bg-moss',
+  MINYAK_JELANTAH: 'bg-terracotta',
+  ELEKTRONIK: 'bg-ink-muted',
 };
 
 export function CategoryChart({ items }: CategoryChartProps) {
@@ -25,14 +25,14 @@ export function CategoryChart({ items }: CategoryChartProps) {
   return (
     <Card className="flex flex-col">
       <CardHeader
-        title="Rekap Berat per Kategori Sampah"
-        description="Akumulasi bobot (kg) dan total poin berdasarkan kategori"
+        title="Kategori sampah mana yang paling berat?"
+        description="Perbandingan akumulasi kilogram dan poin dari seluruh setoran terfilter."
       />
       <CardBody className="flex-1">
         {sorted.length === 0 || totalBerat === 0 ? (
           <EmptyState
-            title="Belum ada data kategori sampah"
-            description="Data berat per kategori akan muncul otomatis setelah ada setoran yang cocok dengan filter."
+            title="Belum ada berat sampah tercatat"
+            description="Data berat per kategori muncul otomatis setelah ada setoran yang cocok dengan filter."
           />
         ) : (
           <div className="space-y-4">
@@ -44,21 +44,21 @@ export function CategoryChart({ items }: CategoryChartProps) {
                   <div className="flex flex-wrap items-center justify-between gap-2">
                     <div className="flex items-center gap-2">
                       <KategoriBadge kategori={row.kategori} />
-                      <span className="text-[11px] font-medium text-slate-400 tabular-nums-strict">
-                        {formatPercent(sharePct)} dari total
+                      <span className="font-mono text-xs text-ink-muted tabular-nums-strict">
+                        {formatPercent(sharePct)}
                       </span>
                     </div>
-                    <div className="flex items-baseline gap-2.5 tabular-nums-strict">
-                      <span className="text-sm font-semibold text-slate-900">
+                    <div className="flex items-baseline gap-2.5 font-mono tabular-nums-strict">
+                      <span className="text-sm font-semibold text-ink">
                         {formatKg(row.totalBeratKg)}
                       </span>
-                      <span className="text-xs text-slate-500">{formatPoin(row.totalPoin)}</span>
+                      <span className="text-xs text-ink-muted">{formatPoin(row.totalPoin)}</span>
                     </div>
                   </div>
-                  <div className="h-2 w-full overflow-hidden rounded-full bg-slate-100">
+                  <div className="h-2.5 w-full overflow-hidden rounded-sm border border-rule bg-inset">
                     <div
-                      className={`h-full rounded-full transition-all duration-300 ${
-                        barColorByKategori[row.kategori] ?? 'bg-brand-600'
+                      className={`h-full transition-[width] duration-200 ${
+                        barColorByKategori[row.kategori] ?? 'bg-moss'
                       }`}
                       style={{ width: `${widthPct}%` }}
                     />

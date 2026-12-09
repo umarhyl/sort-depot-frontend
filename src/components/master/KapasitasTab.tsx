@@ -1,12 +1,12 @@
 import { useCallback, useEffect, useMemo, useState, type FormEvent } from 'react';
 import {
-  AlertTriangle,
-  Pencil,
+  ArrowClockwise,
+  MagnifyingGlass,
+  PencilSimple,
   Plus,
-  RefreshCw,
-  Search,
   Warehouse,
-} from 'lucide-react';
+  Warning,
+} from '@phosphor-icons/react';
 import {
   createKapasitas,
   extractApiError,
@@ -16,11 +16,7 @@ import {
   updateKapasitas,
 } from '../../lib/fe2Api';
 import { formatKg, formatNumber, formatPercent } from '../../lib/format';
-import type {
-  BankSampah,
-  JenisSampah,
-  KapasitasBankSampah,
-} from '../../types/domain';
+import type { BankSampah, JenisSampah, KapasitasBankSampah } from '../../types/domain';
 import type { MasterTabNotify } from './BankSampahTab';
 import { Badge, KategoriBadge } from '../ui/Badge';
 import { Button } from '../ui/Button';
@@ -55,18 +51,18 @@ export function KapasitasTab({
   const [onlyWarning, setOnlyWarning] = useState(false);
   const [search, setSearch] = useState('');
 
-  // Create Modal
   const [createOpen, setCreateOpen] = useState(false);
   const [createForm, setCreateForm] = useState<CreateCapForm>({
     bankSampahId: '',
     jenisSampahId: '',
     kapasitasMaksKg: '',
   });
-  const [createErrors, setCreateErrors] = useState<Partial<Record<keyof CreateCapForm, string>>>({});
+  const [createErrors, setCreateErrors] = useState<Partial<Record<keyof CreateCapForm, string>>>(
+    {}
+  );
   const [createSubmitError, setCreateSubmitError] = useState<string | null>(null);
   const [creating, setCreating] = useState(false);
 
-  // Edit Maks Modal
   const [editTarget, setEditTarget] = useState<KapasitasBankSampah | null>(null);
   const [editMaksKg, setEditMaksKg] = useState('');
   const [editError, setEditError] = useState<string | null>(null);
@@ -223,33 +219,30 @@ export function KapasitasTab({
 
   return (
     <div className="space-y-4">
-      {/* Compact Capacity KPI Strip */}
       {!error && !loading && items.length > 0 && (
-        <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
-          <div className="rounded-xl border border-slate-200/90 bg-white px-4 py-3.5 shadow-card">
-            <p className="text-xs font-medium text-slate-500">Total Slot Terdaftar</p>
-            <p className="mt-1 font-display text-xl font-bold text-slate-900 tabular-nums-strict">
+        <div className="grid grid-cols-1 divide-y divide-dashed divide-rule rounded-lg border border-rule bg-surface sm:grid-cols-3 sm:divide-x sm:divide-y-0">
+          <div className="px-5 py-4">
+            <p className="text-xs font-semibold text-ink-muted">Total Slot Terdaftar</p>
+            <p className="mt-1 font-mono text-xl font-bold text-ink tabular-nums-strict">
               {formatNumber(items.length, 0)} slot
             </p>
           </div>
-          <div className="rounded-xl border border-slate-200/90 bg-white px-4 py-3.5 shadow-card">
-            <p className="text-xs font-medium text-slate-500">Total Terisi / Kapasitas</p>
-            <p className="mt-1 font-display text-xl font-bold text-slate-900 tabular-nums-strict">
+          <div className="px-5 py-4">
+            <p className="text-xs font-semibold text-ink-muted">Total Terisi / Kapasitas</p>
+            <p className="mt-1 font-mono text-xl font-bold text-ink tabular-nums-strict">
               {formatKg(totalTerisiAll)}{' '}
-              <span className="text-sm font-normal text-slate-500">/ {formatKg(totalMaksAll)}</span>
+              <span className="text-sm font-normal text-ink-muted">/ {formatKg(totalMaksAll)}</span>
             </p>
           </div>
           <div
-            className={`rounded-xl border px-4 py-3.5 shadow-card ${
-              warningCount > 0
-                ? 'border-amber-200 bg-amber-50/70'
-                : 'border-emerald-200 bg-emerald-50/60'
+            className={`px-5 py-4 ${
+              warningCount > 0 ? 'bg-copper-tint/70' : 'bg-moss-tint/60'
             }`}
           >
-            <p className="text-xs font-medium text-slate-600">Status Peringatan (≥80%)</p>
+            <p className="text-xs font-semibold text-ink-secondary">Status Peringatan (&gt;=80%)</p>
             <p
               className={`mt-1 font-display text-xl font-bold tabular-nums-strict ${
-                warningCount > 0 ? 'text-amber-900' : 'text-emerald-800'
+                warningCount > 0 ? 'text-copper-ink' : 'text-moss-ink'
               }`}
             >
               {warningCount > 0 ? `${warningCount} slot perlu angkut` : 'Semua slot aman'}
@@ -258,10 +251,10 @@ export function KapasitasTab({
         </div>
       )}
 
-      <Card>
+      <Card className="overflow-hidden">
         <CardHeader
           title="Kapasitas Gudang & Pengangkutan"
-          description="Atur batas kapasitas maksimum per bank & jenis sampah, serta catat pengangkutan ke pengepul untuk mengurangi terisiKg."
+          description="Atur batas kapasitas maksimum per bank dan catat pengangkutan ke pengepul untuk mengosongkan slot."
           action={
             <>
               <Button
@@ -269,7 +262,7 @@ export function KapasitasTab({
                 size="sm"
                 onClick={() => void loadData()}
                 loading={loading}
-                icon={<RefreshCw className="h-3.5 w-3.5" />}
+                icon={<ArrowClockwise className="h-3.5 w-3.5" aria-hidden="true" />}
               >
                 Muat Ulang
               </Button>
@@ -277,7 +270,7 @@ export function KapasitasTab({
                 variant="primary"
                 size="sm"
                 onClick={openCreate}
-                icon={<Plus className="h-3.5 w-3.5" />}
+                icon={<Plus className="h-3.5 w-3.5" weight="bold" aria-hidden="true" />}
               >
                 Tambah Slot Kapasitas
               </Button>
@@ -285,15 +278,18 @@ export function KapasitasTab({
           }
         />
 
-        {/* Filters */}
-        <div className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-100 bg-slate-50/60 px-5 py-3">
+        <div className="flex flex-wrap items-center justify-between gap-3 border-b border-rule bg-inset/50 px-4 py-3 sm:px-5">
           <div className="flex flex-wrap items-center gap-2.5">
             <div className="relative w-full sm:w-56">
-              <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" />
+              <MagnifyingGlass
+                className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-ink-muted"
+                aria-hidden="true"
+              />
               <Input
+                aria-label="Cari bank atau jenis sampah"
                 value={search}
                 onChange={(e) => setSearch(e.target.value)}
-                placeholder="Cari bank atau jenis..."
+                placeholder="Cari bank atau jenis sampah"
                 className="pl-9"
               />
             </div>
@@ -313,20 +309,20 @@ export function KapasitasTab({
               </Select>
             </div>
 
-            <label className="inline-flex cursor-pointer items-center gap-2 rounded-lg border border-slate-200 bg-white px-3 py-2 text-xs font-medium text-slate-700 hover:bg-slate-50">
+            <label className="inline-flex min-h-[44px] sm:min-h-[40px] items-center gap-2 rounded-md border border-rule-strong bg-surface px-3 text-xs font-semibold text-ink hover:bg-inset">
               <input
                 type="checkbox"
                 checked={onlyWarning}
                 onChange={(e) => setOnlyWarning(e.target.checked)}
-                className="h-3.5 w-3.5 rounded border-slate-300 text-amber-600 focus:ring-amber-500"
+                className="h-4 w-4 accent-[#9A4208]"
               />
-              <AlertTriangle className="h-3.5 w-3.5 text-amber-600" />
-              Hanya ≥80%
+              <Warning className="h-3.5 w-3.5 text-copper-text" weight="fill" aria-hidden="true" />
+              Hanya &gt;=80%
             </label>
           </div>
 
-          <span className="text-xs text-slate-500 tabular-nums-strict">
-            Menampilkan {filtered.length} dari {items.length} slot
+          <span className="font-mono text-xs text-ink-muted tabular-nums-strict">
+            {filtered.length}/{items.length} slot
           </span>
         </div>
 
@@ -341,95 +337,135 @@ export function KapasitasTab({
             />
           </CardBody>
         ) : loading ? (
-          <TableSkeleton rows={6} columns={6} />
+          <TableSkeleton rows={6} columns={6} label="Memuat data kapasitas gudang..." />
         ) : filtered.length === 0 ? (
           <EmptyState
-            icon={<Warehouse className="h-5 w-5" />}
-            title={items.length === 0 ? 'Belum ada data Kapasitas Gudang' : 'Tidak ada slot yang cocok'}
+            icon={<Warehouse className="h-5 w-5" weight="duotone" />}
+            title={
+              items.length === 0 ? 'Belum ada data Kapasitas Gudang' : 'Tidak ada slot yang cocok'
+            }
             description={
               items.length === 0
                 ? 'Tambahkan konfigurasi kapasitas agar bank sampah dapat menerima jenis sampah terkait.'
-                : 'Coba matikan filter peringatan ≥80% atau ubah bank sampah yang dipilih.'
+                : 'Matikan filter peringatan >=80% atau ubah bank sampah yang dipilih.'
             }
           />
         ) : (
-          <div className="overflow-x-auto">
-            <table className="min-w-full divide-y divide-slate-200/80 text-left text-sm">
-              <thead className="bg-slate-50/70 text-xs font-semibold uppercase tracking-wider text-slate-500">
-                <tr>
-                  <th className="px-5 py-3">Bank Sampah</th>
-                  <th className="px-5 py-3">Jenis Sampah</th>
-                  <th className="px-5 py-3 text-right">Terisi / Maks</th>
-                  <th className="px-5 py-3 text-right">Sisa</th>
-                  <th className="min-w-[200px] px-5 py-3">Keterisian</th>
-                  <th className="px-5 py-3 text-right">Aksi</th>
-                </tr>
-              </thead>
-              <tbody className="divide-y divide-slate-100 bg-white">
-                {filtered.map((slot) => {
-                  const isWarning = slot.persenTerisi >= 80;
-                  return (
-                    <tr
-                      key={slot.id}
-                      className={`transition-colors ${
-                        isWarning ? 'bg-amber-50/35 hover:bg-amber-50/60' : 'hover:bg-slate-50/70'
-                      }`}
-                    >
-                      <td className="whitespace-nowrap px-5 py-3.5 font-semibold text-slate-900">
-                        {slot.namaBank}
-                      </td>
-                      <td className="whitespace-nowrap px-5 py-3.5">
-                        <div className="flex flex-col items-start gap-1">
-                          <span className="font-medium text-slate-800">{slot.namaJenis}</span>
-                          <KategoriBadge kategori={slot.kategori} />
-                        </div>
-                      </td>
-                      <td className="whitespace-nowrap px-5 py-3.5 text-right tabular-nums-strict">
-                        <span className="font-semibold text-slate-900">
-                          {formatKg(slot.terisiKg)}
-                        </span>
-                        <span className="text-xs text-slate-500">
-                          {' '}
-                          / {formatKg(slot.kapasitasMaksKg)}
-                        </span>
-                      </td>
-                      <td className="whitespace-nowrap px-5 py-3.5 text-right tabular-nums-strict">
-                        <Badge tone={isWarning ? 'amber' : 'emerald'}>
-                          {formatKg(slot.sisaKg)}
-                        </Badge>
-                      </td>
-                      <td className="px-5 py-3.5">
-                        <CapacityBar
-                          terisiKg={slot.terisiKg}
-                          kapasitasMaksKg={slot.kapasitasMaksKg}
-                          persenTerisi={slot.persenTerisi}
-                          showNumbers={false}
-                          compact
-                        />
-                      </td>
-                      <td className="whitespace-nowrap px-5 py-3.5 text-right">
-                        <div className="inline-flex items-center justify-end gap-1.5">
-                          <Button
-                            variant="outline"
-                            size="sm"
-                            onClick={() => openEdit(slot)}
-                            icon={<Pencil className="h-3.5 w-3.5" />}
-                          >
-                            Atur Maks
-                          </Button>
-                          {renderTransportAction?.(slot, () => void loadData())}
-                        </div>
-                      </td>
-                    </tr>
-                  );
-                })}
-              </tbody>
-            </table>
-          </div>
+          <>
+            <div className="hidden overflow-x-auto md:block">
+              <table className="min-w-full divide-y divide-rule text-left text-sm">
+                <thead className="bg-inset/70 text-xs font-semibold text-ink-secondary">
+                  <tr>
+                    <th className="px-5 py-3">Bank Sampah</th>
+                    <th className="px-5 py-3">Jenis Sampah</th>
+                    <th className="px-5 py-3 text-right">Terisi / Maks</th>
+                    <th className="px-5 py-3 text-right">Sisa</th>
+                    <th className="min-w-[200px] px-5 py-3">Keterisian</th>
+                    <th className="px-5 py-3 text-right">Aksi</th>
+                  </tr>
+                </thead>
+                <tbody className="divide-y divide-dashed divide-rule bg-surface">
+                  {filtered.map((slot) => {
+                    const isWarning = slot.persenTerisi >= 80;
+                    return (
+                      <tr
+                        key={slot.id}
+                        className={`transition-colors ${
+                          isWarning
+                            ? 'bg-copper-tint/45 hover:bg-copper-tint/70'
+                            : 'hover:bg-inset/45'
+                        }`}
+                      >
+                        <td className="whitespace-nowrap px-5 py-3.5 font-semibold text-ink">
+                          {slot.namaBank}
+                        </td>
+                        <td className="whitespace-nowrap px-5 py-3.5">
+                          <div className="flex flex-col items-start gap-1">
+                            <span className="font-medium text-ink">{slot.namaJenis}</span>
+                            <KategoriBadge kategori={slot.kategori} />
+                          </div>
+                        </td>
+                        <td className="whitespace-nowrap px-5 py-3.5 text-right font-mono tabular-nums-strict">
+                          <span className="font-semibold text-ink">{formatKg(slot.terisiKg)}</span>
+                          <span className="text-xs text-ink-muted">
+                            {' '}
+                            / {formatKg(slot.kapasitasMaksKg)}
+                          </span>
+                        </td>
+                        <td className="whitespace-nowrap px-5 py-3.5 text-right tabular-nums-strict">
+                          <Badge tone={isWarning ? 'copper' : 'moss'} className="font-mono">
+                            {formatKg(slot.sisaKg)}
+                          </Badge>
+                        </td>
+                        <td className="px-5 py-3.5">
+                          <CapacityBar
+                            terisiKg={slot.terisiKg}
+                            kapasitasMaksKg={slot.kapasitasMaksKg}
+                            persenTerisi={slot.persenTerisi}
+                            showNumbers={false}
+                            compact
+                          />
+                        </td>
+                        <td className="whitespace-nowrap px-5 py-3.5 text-right">
+                          <div className="inline-flex items-center justify-end gap-1.5">
+                            <Button
+                              variant="outline"
+                              size="sm"
+                              onClick={() => openEdit(slot)}
+                              icon={<PencilSimple className="h-3.5 w-3.5" aria-hidden="true" />}
+                            >
+                              Atur Maks
+                            </Button>
+                            {renderTransportAction?.(slot, () => void loadData())}
+                          </div>
+                        </td>
+                      </tr>
+                    );
+                  })}
+                </tbody>
+              </table>
+            </div>
+
+            {/* Mobile Cards */}
+            <div className="divide-y divide-dashed divide-rule md:hidden">
+              {filtered.map((slot) => {
+                const isWarning = slot.persenTerisi >= 80;
+                return (
+                  <div
+                    key={slot.id}
+                    className={`space-y-3 p-4 ${isWarning ? 'bg-copper-tint/40' : ''}`}
+                  >
+                    <div className="flex items-start justify-between gap-2">
+                      <div>
+                        <p className="text-sm font-bold text-ink">{slot.namaJenis}</p>
+                        <p className="text-xs text-ink-muted">{slot.namaBank}</p>
+                      </div>
+                      <KategoriBadge kategori={slot.kategori} />
+                    </div>
+                    <CapacityBar
+                      terisiKg={slot.terisiKg}
+                      kapasitasMaksKg={slot.kapasitasMaksKg}
+                      persenTerisi={slot.persenTerisi}
+                    />
+                    <div className="flex flex-wrap items-center gap-2 pt-1">
+                      <Button
+                        variant="outline"
+                        size="sm"
+                        onClick={() => openEdit(slot)}
+                        icon={<PencilSimple className="h-3.5 w-3.5" aria-hidden="true" />}
+                      >
+                        Atur Maks
+                      </Button>
+                      {renderTransportAction?.(slot, () => void loadData())}
+                    </div>
+                  </div>
+                );
+              })}
+            </div>
+          </>
         )}
       </Card>
 
-      {/* Create Capacity Modal */}
       <Modal
         open={createOpen}
         onClose={() => !creating && setCreateOpen(false)}
@@ -448,7 +484,10 @@ export function KapasitasTab({
       >
         <form id="create-kapasitas-form" onSubmit={handleCreateSubmit} className="space-y-4">
           {createSubmitError && (
-            <div className="rounded-lg border border-rose-200 bg-rose-50 px-3.5 py-2.5 text-xs font-medium text-rose-700">
+            <div
+              role="alert"
+              className="rounded-md border border-terracotta-border bg-terracotta-tint px-3.5 py-2.5 text-xs font-medium text-terracotta-ink"
+            >
               {createSubmitError}
             </div>
           )}
@@ -465,7 +504,7 @@ export function KapasitasTab({
               onChange={(e) => setCreateForm((prev) => ({ ...prev, bankSampahId: e.target.value }))}
               hasError={Boolean(createErrors.bankSampahId)}
             >
-              <option value="">Pilih Bank Sampah</option>
+              <option value="">Pilih bank sampah</option>
               {banks.map((bank) => (
                 <option key={bank.id} value={String(bank.id)}>
                   {bank.nama}
@@ -489,7 +528,7 @@ export function KapasitasTab({
               }
               hasError={Boolean(createErrors.jenisSampahId)}
             >
-              <option value="">Pilih Jenis Sampah</option>
+              <option value="">Pilih jenis sampah</option>
               {jenisList.map((jenis) => (
                 <option key={jenis.id} value={String(jenis.id)}>
                   {jenis.nama} ({jenis.kategori})
@@ -513,21 +552,18 @@ export function KapasitasTab({
               onChange={(e) =>
                 setCreateForm((prev) => ({ ...prev, kapasitasMaksKg: e.target.value }))
               }
-              placeholder="Contoh: 100"
+              placeholder="Batas kapasitas dalam kg"
               hasError={Boolean(createErrors.kapasitasMaksKg)}
             />
           </FormField>
         </form>
       </Modal>
 
-      {/* Edit Max Capacity Modal */}
       <Modal
         open={Boolean(editTarget)}
         onClose={() => !updating && setEditTarget(null)}
         title="Atur Kapasitas Maksimum"
-        description={
-          editTarget ? `${editTarget.namaBank} — ${editTarget.namaJenis}` : undefined
-        }
+        description={editTarget ? `${editTarget.namaBank}: ${editTarget.namaJenis}` : undefined}
         size="sm"
         footer={
           <>
@@ -542,23 +578,21 @@ export function KapasitasTab({
       >
         {editTarget && (
           <form id="edit-kapasitas-form" onSubmit={handleEditSubmit} className="space-y-4">
-            <div className="rounded-xl border border-slate-200 bg-slate-50 p-3.5 text-xs">
-              <div className="grid grid-cols-3 gap-2 tabular-nums-strict">
+            <div className="rounded-md border border-rule bg-inset/60 p-3.5 text-xs">
+              <div className="grid grid-cols-3 gap-2 font-mono tabular-nums-strict">
                 <div>
-                  <p className="text-slate-500">Terisi Saat Ini</p>
-                  <p className="mt-0.5 font-semibold text-slate-900">
-                    {formatKg(editTarget.terisiKg)}
-                  </p>
+                  <p className="font-sans text-ink-muted">Terisi</p>
+                  <p className="mt-0.5 font-semibold text-ink">{formatKg(editTarget.terisiKg)}</p>
                 </div>
                 <div>
-                  <p className="text-slate-500">Maks Saat Ini</p>
-                  <p className="mt-0.5 font-semibold text-slate-900">
+                  <p className="font-sans text-ink-muted">Maks Kini</p>
+                  <p className="mt-0.5 font-semibold text-ink">
                     {formatKg(editTarget.kapasitasMaksKg)}
                   </p>
                 </div>
                 <div>
-                  <p className="text-slate-500">Keterisian</p>
-                  <p className="mt-0.5 font-semibold text-slate-900">
+                  <p className="font-sans text-ink-muted">Keterisian</p>
+                  <p className="mt-0.5 font-semibold text-ink">
                     {formatPercent(editTarget.persenTerisi)}
                   </p>
                 </div>
@@ -566,7 +600,10 @@ export function KapasitasTab({
             </div>
 
             {editError && (
-              <div className="rounded-lg border border-rose-200 bg-rose-50 px-3.5 py-2.5 text-xs font-medium text-rose-700">
+              <div
+                role="alert"
+                className="rounded-md border border-terracotta-border bg-terracotta-tint px-3.5 py-2.5 text-xs font-medium text-terracotta-ink"
+              >
                 {editError}
               </div>
             )}
@@ -575,7 +612,7 @@ export function KapasitasTab({
               label="Kapasitas Maksimum Baru (kg)"
               htmlFor="edit-cap-maks"
               required
-              hint={`Minimal ${formatKg(editTarget.terisiKg)} (tidak boleh lebih kecil dari berat terisi saat ini).`}
+              hint={`Minimal ${formatKg(editTarget.terisiKg)} (tidak boleh lebih kecil dari berat terisi).`}
             >
               <Input
                 id="edit-cap-maks"

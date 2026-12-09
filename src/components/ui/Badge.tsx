@@ -2,26 +2,22 @@ import type { ReactNode } from 'react';
 import type { KategoriSampah, StatusSetoran } from '../../types/domain';
 import { formatKategoriLabel, formatStatusLabel } from '../../lib/format';
 
-export type BadgeTone = 'emerald' | 'sky' | 'amber' | 'rose' | 'slate' | 'teal' | 'indigo';
+export type BadgeTone = 'moss' | 'steel' | 'copper' | 'terracotta' | 'neutral';
 
 const toneClasses: Record<BadgeTone, string> = {
-  emerald: 'bg-emerald-50 text-emerald-700 border-emerald-200',
-  sky: 'bg-sky-50 text-sky-700 border-sky-200',
-  amber: 'bg-amber-50 text-amber-800 border-amber-200',
-  rose: 'bg-rose-50 text-rose-700 border-rose-200',
-  slate: 'bg-slate-100 text-slate-700 border-slate-200',
-  teal: 'bg-teal-50 text-teal-700 border-teal-200',
-  indigo: 'bg-indigo-50 text-indigo-700 border-indigo-200',
+  moss: 'bg-moss-tint text-moss-ink border-moss-border',
+  steel: 'bg-steel-tint text-steel-ink border-steel-border',
+  copper: 'bg-copper-tint text-copper-ink border-copper-border',
+  terracotta: 'bg-terracotta-tint text-terracotta-ink border-terracotta-border',
+  neutral: 'bg-inset text-ink-secondary border-rule',
 };
 
 const dotClasses: Record<BadgeTone, string> = {
-  emerald: 'bg-emerald-500',
-  sky: 'bg-sky-500',
-  amber: 'bg-amber-500',
-  rose: 'bg-rose-500',
-  slate: 'bg-slate-400',
-  teal: 'bg-teal-500',
-  indigo: 'bg-indigo-500',
+  moss: 'bg-moss-text',
+  steel: 'bg-steel-text',
+  copper: 'bg-copper-text',
+  terracotta: 'bg-terracotta-text',
+  neutral: 'bg-ink-muted',
 };
 
 interface BadgeProps {
@@ -31,45 +27,45 @@ interface BadgeProps {
   children: ReactNode;
 }
 
-export function Badge({ tone = 'slate', dot = false, className = '', children }: BadgeProps) {
+export function Badge({ tone = 'neutral', dot = false, className = '', children }: BadgeProps) {
   return (
     <span
-      className={`inline-flex items-center gap-1.5 rounded-full border px-2.5 py-0.5 text-xs font-medium whitespace-nowrap ${toneClasses[tone]} ${className}`}
+      className={`inline-flex items-center gap-1.5 whitespace-nowrap rounded border px-2 py-0.5 text-xs font-medium ${toneClasses[tone]} ${className}`}
     >
-      {dot && <span className={`h-1.5 w-1.5 rounded-full ${dotClasses[tone]}`} aria-hidden="true" />}
+      {dot && <span className={`h-1.5 w-1.5 shrink-0 rounded-full ${dotClasses[tone]}`} aria-hidden="true" />}
       {children}
     </span>
   );
 }
 
 const statusToneMap: Record<StatusSetoran, BadgeTone> = {
-  DIAJUKAN: 'amber',
-  DISETUJUI: 'sky',
-  SELESAI: 'emerald',
-  DITOLAK: 'rose',
-  DIBATALKAN: 'slate',
+  DIAJUKAN: 'copper',
+  DISETUJUI: 'steel',
+  SELESAI: 'moss',
+  DITOLAK: 'terracotta',
+  DIBATALKAN: 'neutral',
 };
 
 export function StatusBadge({ status, className }: { status: StatusSetoran; className?: string }) {
   return (
-    <Badge tone={statusToneMap[status] ?? 'slate'} dot className={className}>
+    <Badge tone={statusToneMap[status] ?? 'neutral'} dot className={className}>
       {formatStatusLabel(status)}
     </Badge>
   );
 }
 
 const kategoriToneMap: Record<KategoriSampah, BadgeTone> = {
-  PLASTIK: 'sky',
-  KERTAS: 'amber',
-  LOGAM: 'slate',
-  KACA: 'teal',
-  MINYAK_JELANTAH: 'rose',
-  ELEKTRONIK: 'indigo',
+  PLASTIK: 'steel',
+  KERTAS: 'copper',
+  LOGAM: 'neutral',
+  KACA: 'moss',
+  MINYAK_JELANTAH: 'terracotta',
+  ELEKTRONIK: 'neutral',
 };
 
 export function KategoriBadge({ kategori, className }: { kategori: KategoriSampah; className?: string }) {
   return (
-    <Badge tone={kategoriToneMap[kategori] ?? 'slate'} className={className}>
+    <Badge tone={kategoriToneMap[kategori] ?? 'neutral'} className={className}>
       {formatKategoriLabel(kategori)}
     </Badge>
   );

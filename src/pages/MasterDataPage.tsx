@@ -1,14 +1,14 @@
 import { useState, type ReactNode } from 'react';
 import { useOutletContext, useSearchParams } from 'react-router';
 import {
-  Building2,
-  Lock,
+  Buildings,
+  LockSimple,
   Recycle,
   ShieldCheck,
   Truck,
   Users,
   Warehouse,
-} from 'lucide-react';
+} from '@phosphor-icons/react';
 import type { AppOutletContext, KapasitasBankSampah } from '../types/domain';
 import { BankSampahTab } from '../components/master/BankSampahTab';
 import { JenisSampahTab } from '../components/master/JenisSampahTab';
@@ -31,26 +31,26 @@ const tabs: TabDefinition[] = [
   {
     key: 'bank-sampah',
     label: 'Bank Sampah',
-    description: 'Lokasi & status operasional',
-    icon: <Building2 className="h-4 w-4" />,
+    description: 'Lokasi & status aktif',
+    icon: <Buildings className="h-4 w-4" weight="duotone" />,
   },
   {
     key: 'jenis-sampah',
     label: 'Jenis Sampah',
     description: 'Kategori & tarif poin/kg',
-    icon: <Recycle className="h-4 w-4" />,
+    icon: <Recycle className="h-4 w-4" weight="duotone" />,
   },
   {
     key: 'warga',
     label: 'Warga',
     description: 'Penyetor & saldo poin',
-    icon: <Users className="h-4 w-4" />,
+    icon: <Users className="h-4 w-4" weight="duotone" />,
   },
   {
     key: 'kapasitas',
     label: 'Kapasitas Gudang',
     description: 'Batas maks & pengangkutan',
-    icon: <Warehouse className="h-4 w-4" />,
+    icon: <Warehouse className="h-4 w-4" weight="duotone" />,
   },
 ];
 
@@ -75,23 +75,24 @@ export default function MasterDataPage() {
   if (role !== 'PENGURUS') {
     return (
       <section className="mx-auto max-w-xl py-8">
-        <div className="rounded-2xl border border-amber-200 bg-white p-8 text-center shadow-card">
-          <div className="mx-auto mb-4 flex h-12 w-12 items-center justify-center rounded-xl bg-amber-50 text-amber-700 ring-1 ring-amber-200">
-            <Lock className="h-5 w-5" />
+        <div className="rounded-lg border border-copper-border bg-surface p-6 text-center sm:p-8">
+          <div
+            className="mx-auto mb-4 flex h-12 w-12 items-center justify-center rounded-md border border-copper-border bg-copper-tint text-copper-text"
+            aria-hidden="true"
+          >
+            <LockSimple className="h-5 w-5" weight="duotone" />
           </div>
-          <h1 className="font-display text-lg font-bold text-slate-900">
-            Akses Khusus Mode Pengurus
-          </h1>
-          <p className="mt-2 text-sm leading-relaxed text-slate-600">
-            Halaman <strong>Data Master &amp; Kapasitas</strong> hanya dapat dikelola oleh{' '}
-            <strong>Pengurus Bank Sampah</strong>. Alihkan peran melalui Role Switcher di kanan
-            atas atau klik tombol di bawah.
+          <h2 className="font-display text-lg font-bold text-ink">Akses Khusus Mode Pengurus</h2>
+          <p className="mt-2 text-sm leading-relaxed text-ink-secondary">
+            Halaman <strong>Master &amp; Kapasitas Gudang</strong> dikelola oleh{' '}
+            <strong>Pengurus Bank Sampah</strong>. Alihkan peran melalui tombol di kanan atas atau
+            tekan tombol di bawah.
           </p>
           <div className="mt-6 flex justify-center">
             <Button
               variant="primary"
               onClick={() => setRole('PENGURUS')}
-              icon={<ShieldCheck className="h-4 w-4" />}
+              icon={<ShieldCheck className="h-4 w-4" weight="bold" aria-hidden="true" />}
             >
               Beralih ke Mode Pengurus
             </Button>
@@ -103,7 +104,6 @@ export default function MasterDataPage() {
 
   return (
     <section className="space-y-6">
-      {/* Tab Navigation */}
       <div
         role="tablist"
         aria-label="Kategori Data Master"
@@ -118,33 +118,37 @@ export default function MasterDataPage() {
               role="tab"
               aria-selected={isActive}
               onClick={() => handleTabChange(tab.key)}
-              className={`flex items-center gap-3 rounded-xl border px-4 py-3 text-left transition-all ${
+              className={`flex min-h-[60px] items-center gap-3 rounded-lg border px-4 py-3 text-left transition-colors ${
                 isActive
-                  ? 'border-brand-600 bg-brand-50/70 text-brand-900 shadow-xs ring-1 ring-brand-600/20'
-                  : 'border-slate-200/90 bg-white text-slate-600 hover:border-slate-300 hover:bg-slate-50'
+                  ? 'border-moss bg-moss-tint text-moss-ink'
+                  : 'border-rule bg-surface text-ink-secondary hover:border-rule-strong hover:bg-inset/60'
               }`}
             >
               <div
-                className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-lg ${
+                className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-md border ${
                   isActive
-                    ? 'bg-brand-700 text-white'
-                    : 'bg-slate-100 text-slate-500'
+                    ? 'border-moss bg-moss text-white'
+                    : 'border-rule bg-inset text-ink-secondary'
                 }`}
+                aria-hidden="true"
               >
                 {tab.icon}
               </div>
               <div className="min-w-0">
-                <p className={`truncate text-sm font-semibold ${isActive ? 'text-brand-900' : 'text-slate-900'}`}>
+                <p
+                  className={`truncate text-sm font-bold ${
+                    isActive ? 'text-moss-ink' : 'text-ink'
+                  }`}
+                >
                   {tab.label}
                 </p>
-                <p className="truncate text-[11px] text-slate-500">{tab.description}</p>
+                <p className="truncate text-xs text-ink-muted">{tab.description}</p>
               </div>
             </button>
           );
         })}
       </div>
 
-      {/* Tab Panel */}
       <div role="tabpanel">
         {activeTab === 'bank-sampah' && (
           <BankSampahTab notify={{ success: toast.success, error: toast.error }} />
@@ -165,7 +169,7 @@ export default function MasterDataPage() {
                 size="sm"
                 disabled={slot.terisiKg <= 0}
                 onClick={() => setAngkutSlot(slot)}
-                icon={<Truck className="h-3.5 w-3.5" />}
+                icon={<Truck className="h-3.5 w-3.5" weight="bold" aria-hidden="true" />}
                 title={
                   slot.terisiKg <= 0
                     ? 'Gudang sudah kosong (0 kg)'

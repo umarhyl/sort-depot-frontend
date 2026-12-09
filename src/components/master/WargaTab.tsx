@@ -1,5 +1,14 @@
 import { useCallback, useEffect, useMemo, useState, type FormEvent } from 'react';
-import { Award, Pencil, Phone, Plus, RefreshCw, Search, Trash2, Users } from 'lucide-react';
+import {
+  ArrowClockwise,
+  MagnifyingGlass,
+  Medal,
+  PencilSimple,
+  Phone,
+  Plus,
+  Trash,
+  Users,
+} from '@phosphor-icons/react';
 import {
   createWarga,
   deleteWarga,
@@ -102,7 +111,7 @@ export function WargaTab({ notify }: { notify: MasterTabNotify }) {
     if (!cleanPhone) {
       errors.noTelepon = 'Nomor telepon wajib diisi.';
     } else if (!/^[0-9+\-\s]{8,16}$/.test(cleanPhone)) {
-      errors.noTelepon = 'Format nomor telepon tidak valid (8–16 digit angka).';
+      errors.noTelepon = 'Format nomor telepon tidak valid (8-16 digit angka).';
     }
     if (!form.alamat.trim()) errors.alamat = 'Alamat warga wajib diisi.';
     setFieldErrors(errors);
@@ -157,10 +166,10 @@ export function WargaTab({ notify }: { notify: MasterTabNotify }) {
   };
 
   return (
-    <Card>
+    <Card className="overflow-hidden">
       <CardHeader
         title="Daftar Warga Penyetor"
-        description="Saldo poin warga diperbarui secara otomatis oleh backend setiap setoran berstatus SELESAI."
+        description="Saldo poin diperbarui otomatis oleh backend saat setoran berstatus Selesai."
         action={
           <>
             <Button
@@ -168,7 +177,7 @@ export function WargaTab({ notify }: { notify: MasterTabNotify }) {
               size="sm"
               onClick={() => void loadData()}
               loading={loading}
-              icon={<RefreshCw className="h-3.5 w-3.5" />}
+              icon={<ArrowClockwise className="h-3.5 w-3.5" aria-hidden="true" />}
             >
               Muat Ulang
             </Button>
@@ -176,7 +185,7 @@ export function WargaTab({ notify }: { notify: MasterTabNotify }) {
               variant="primary"
               size="sm"
               onClick={openCreate}
-              icon={<Plus className="h-3.5 w-3.5" />}
+              icon={<Plus className="h-3.5 w-3.5" weight="bold" aria-hidden="true" />}
             >
               Tambah Warga
             </Button>
@@ -184,18 +193,22 @@ export function WargaTab({ notify }: { notify: MasterTabNotify }) {
         }
       />
 
-      <div className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-100 bg-slate-50/60 px-5 py-3">
+      <div className="flex flex-wrap items-center justify-between gap-3 border-b border-rule bg-inset/50 px-4 py-3 sm:px-5">
         <div className="relative w-full sm:max-w-xs">
-          <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" />
+          <MagnifyingGlass
+            className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-ink-muted"
+            aria-hidden="true"
+          />
           <Input
+            aria-label="Cari data warga"
             value={search}
             onChange={(e) => setSearch(e.target.value)}
-            placeholder="Cari nama, nomor telepon, atau alamat..."
+            placeholder="Cari nama, nomor telepon, atau alamat"
             className="pl-9"
           />
         </div>
-        <span className="text-xs text-slate-500 tabular-nums-strict">
-          {filtered.length} dari {items.length} warga terdaftar
+        <span className="font-mono text-xs text-ink-muted tabular-nums-strict">
+          {filtered.length}/{items.length} warga
         </span>
       </div>
 
@@ -210,89 +223,137 @@ export function WargaTab({ notify }: { notify: MasterTabNotify }) {
           />
         </CardBody>
       ) : loading ? (
-        <TableSkeleton rows={5} columns={5} />
+        <TableSkeleton rows={5} columns={5} label="Memuat daftar warga..." />
       ) : filtered.length === 0 ? (
         <EmptyState
-          icon={<Users className="h-5 w-5" />}
+          icon={<Users className="h-5 w-5" weight="duotone" />}
           title={items.length === 0 ? 'Belum ada data Warga' : 'Tidak ada hasil yang cocok'}
           description={
             items.length === 0
-              ? 'Daftarkan warga penyetor pertama agar dapat dipilih pada formulir pengajuan setoran.'
-              : 'Coba ubah kata kunci pencarian Anda.'
+              ? 'Daftarkan warga penyetor pertama agar dapat dipilih pada formulir setoran.'
+              : 'Ubah kata kunci pencarian.'
           }
           action={
             items.length === 0 ? (
-              <Button size="sm" onClick={openCreate} icon={<Plus className="h-3.5 w-3.5" />}>
+              <Button
+                size="sm"
+                onClick={openCreate}
+                icon={<Plus className="h-3.5 w-3.5" weight="bold" aria-hidden="true" />}
+              >
                 Tambah Warga
               </Button>
             ) : undefined
           }
         />
       ) : (
-        <div className="overflow-x-auto">
-          <table className="min-w-full divide-y divide-slate-200/80 text-left text-sm">
-            <thead className="bg-slate-50/70 text-xs font-semibold uppercase tracking-wider text-slate-500">
-              <tr>
-                <th className="px-5 py-3">Nama Warga</th>
-                <th className="px-5 py-3">No. Telepon</th>
-                <th className="px-5 py-3">Alamat</th>
-                <th className="px-5 py-3 text-right">Saldo Poin</th>
-                <th className="px-5 py-3 text-right">Aksi</th>
-              </tr>
-            </thead>
-            <tbody className="divide-y divide-slate-100 bg-white">
-              {filtered.map((item) => (
-                <tr key={item.id} className="transition-colors hover:bg-slate-50/70">
-                  <td className="whitespace-nowrap px-5 py-3.5 font-semibold text-slate-900">
-                    {item.nama}
-                  </td>
-                  <td className="whitespace-nowrap px-5 py-3.5 text-slate-600 tabular-nums-strict">
-                    <span className="inline-flex items-center gap-1.5">
-                      <Phone className="h-3.5 w-3.5 text-slate-400" aria-hidden="true" />
-                      {item.noTelepon}
-                    </span>
-                  </td>
-                  <td className="max-w-xs truncate px-5 py-3.5 text-slate-600" title={item.alamat}>
-                    {item.alamat}
-                  </td>
-                  <td className="whitespace-nowrap px-5 py-3.5 text-right tabular-nums-strict">
-                    <Badge tone="emerald">
-                      <Award className="h-3 w-3" aria-hidden="true" />
-                      {formatPoin(item.saldoPoin)}
-                    </Badge>
-                  </td>
-                  <td className="whitespace-nowrap px-5 py-3.5 text-right">
-                    <div className="inline-flex items-center justify-end gap-1.5">
-                      <Button
-                        variant="ghost"
-                        size="sm"
-                        onClick={() => openEdit(item)}
-                        icon={<Pencil className="h-3.5 w-3.5" />}
-                      >
-                        Edit
-                      </Button>
-                      <Button
-                        variant="ghost"
-                        size="sm"
-                        className="text-rose-600 hover:bg-rose-50 hover:text-rose-700"
-                        onClick={() => setDeleteTarget(item)}
-                        icon={<Trash2 className="h-3.5 w-3.5" />}
-                      >
-                        Hapus
-                      </Button>
-                    </div>
-                  </td>
+        <>
+          <div className="hidden overflow-x-auto md:block">
+            <table className="min-w-full divide-y divide-rule text-left text-sm">
+              <thead className="bg-inset/70 text-xs font-semibold text-ink-secondary">
+                <tr>
+                  <th className="px-5 py-3">Nama Warga</th>
+                  <th className="px-5 py-3">No. Telepon</th>
+                  <th className="px-5 py-3">Alamat</th>
+                  <th className="px-5 py-3 text-right">Saldo Poin</th>
+                  <th className="px-5 py-3 text-right">Aksi</th>
                 </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
+              </thead>
+              <tbody className="divide-y divide-dashed divide-rule bg-surface">
+                {filtered.map((item) => (
+                  <tr key={item.id} className="transition-colors hover:bg-inset/45">
+                    <td className="whitespace-nowrap px-5 py-3.5 font-semibold text-ink">
+                      {item.nama}
+                    </td>
+                    <td className="whitespace-nowrap px-5 py-3.5 font-mono text-ink-secondary tabular-nums-strict">
+                      <span className="inline-flex items-center gap-1.5">
+                        <Phone className="h-3.5 w-3.5 text-ink-muted" aria-hidden="true" />
+                        {item.noTelepon}
+                      </span>
+                    </td>
+                    <td
+                      className="max-w-xs truncate px-5 py-3.5 text-ink-secondary"
+                      title={item.alamat}
+                    >
+                      {item.alamat}
+                    </td>
+                    <td className="whitespace-nowrap px-5 py-3.5 text-right tabular-nums-strict">
+                      <Badge tone="moss" className="font-mono font-semibold">
+                        <Medal className="h-3.5 w-3.5" weight="duotone" aria-hidden="true" />
+                        {formatPoin(item.saldoPoin)}
+                      </Badge>
+                    </td>
+                    <td className="whitespace-nowrap px-5 py-3.5 text-right">
+                      <div className="inline-flex items-center justify-end gap-1.5">
+                        <Button
+                          variant="ghost"
+                          size="sm"
+                          onClick={() => openEdit(item)}
+                          icon={<PencilSimple className="h-3.5 w-3.5" aria-hidden="true" />}
+                        >
+                          Ubah
+                        </Button>
+                        <Button
+                          variant="ghost"
+                          size="sm"
+                          className="text-terracotta-text hover:bg-terracotta-tint"
+                          onClick={() => setDeleteTarget(item)}
+                          icon={<Trash className="h-3.5 w-3.5" aria-hidden="true" />}
+                        >
+                          Hapus
+                        </Button>
+                      </div>
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+
+          {/* Mobile Cards */}
+          <div className="divide-y divide-dashed divide-rule md:hidden">
+            {filtered.map((item) => (
+              <div key={item.id} className="space-y-2.5 p-4">
+                <div className="flex items-start justify-between gap-2">
+                  <div>
+                    <p className="text-sm font-bold text-ink">{item.nama}</p>
+                    <p className="font-mono text-xs text-ink-muted tabular-nums-strict">
+                      {item.noTelepon}
+                    </p>
+                  </div>
+                  <Badge tone="moss" className="font-mono font-semibold">
+                    {formatPoin(item.saldoPoin)}
+                  </Badge>
+                </div>
+                <p className="text-xs text-ink-secondary">{item.alamat}</p>
+                <div className="flex items-center gap-2 pt-1">
+                  <Button
+                    variant="outline"
+                    size="sm"
+                    onClick={() => openEdit(item)}
+                    icon={<PencilSimple className="h-3.5 w-3.5" aria-hidden="true" />}
+                  >
+                    Ubah
+                  </Button>
+                  <Button
+                    variant="ghost"
+                    size="sm"
+                    className="text-terracotta-text hover:bg-terracotta-tint"
+                    onClick={() => setDeleteTarget(item)}
+                    icon={<Trash className="h-3.5 w-3.5" aria-hidden="true" />}
+                  >
+                    Hapus
+                  </Button>
+                </div>
+              </div>
+            ))}
+          </div>
+        </>
       )}
 
       <Modal
         open={modalOpen}
         onClose={() => !submitting && setModalOpen(false)}
-        title={editing ? 'Edit Data Warga' : 'Tambah Warga Baru'}
+        title={editing ? 'Ubah Data Warga' : 'Tambah Warga Baru'}
         description="Nomor telepon bersifat unik per warga. Saldo poin dikelola otomatis oleh transaksi setoran."
         footer={
           <>
@@ -307,7 +368,10 @@ export function WargaTab({ notify }: { notify: MasterTabNotify }) {
       >
         <form id="warga-form" onSubmit={handleSubmit} className="space-y-4">
           {submitError && (
-            <div className="rounded-lg border border-rose-200 bg-rose-50 px-3.5 py-2.5 text-xs font-medium text-rose-700">
+            <div
+              role="alert"
+              className="rounded-md border border-terracotta-border bg-terracotta-tint px-3.5 py-2.5 text-xs font-medium text-terracotta-ink"
+            >
               {submitError}
             </div>
           )}
@@ -317,7 +381,7 @@ export function WargaTab({ notify }: { notify: MasterTabNotify }) {
               id="warga-nama"
               value={form.nama}
               onChange={(e) => setForm((prev) => ({ ...prev, nama: e.target.value }))}
-              placeholder="Contoh: Budi Santoso"
+              placeholder="Nama lengkap warga"
               hasError={Boolean(fieldErrors.nama)}
             />
           </FormField>
@@ -333,7 +397,7 @@ export function WargaTab({ notify }: { notify: MasterTabNotify }) {
               id="warga-telp"
               value={form.noTelepon}
               onChange={(e) => setForm((prev) => ({ ...prev, noTelepon: e.target.value }))}
-              placeholder="Contoh: 081234567001"
+              placeholder="Nomor telepon aktif (8-16 digit)"
               hasError={Boolean(fieldErrors.noTelepon)}
             />
           </FormField>
@@ -343,7 +407,7 @@ export function WargaTab({ notify }: { notify: MasterTabNotify }) {
               id="warga-alamat"
               value={form.alamat}
               onChange={(e) => setForm((prev) => ({ ...prev, alamat: e.target.value }))}
-              placeholder="Contoh: Keputih Gang 3 No. 10"
+              placeholder="Alamat tempat tinggal warga"
               hasError={Boolean(fieldErrors.alamat)}
             />
           </FormField>
@@ -359,7 +423,7 @@ export function WargaTab({ notify }: { notify: MasterTabNotify }) {
         confirmLabel="Ya, Hapus"
         message={
           <>
-            Anda akan menghapus data warga <strong>{deleteTarget?.nama}</strong>. Penghapusan akan
+            Anda akan menghapus data warga <strong>{deleteTarget?.nama}</strong>. Penghapusan
             ditolak oleh backend jika warga masih memiliki riwayat setoran.
           </>
         }

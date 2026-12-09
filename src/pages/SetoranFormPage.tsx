@@ -1,26 +1,42 @@
-import { useEffect, useMemo, useState, type FormEvent } from 'react';
+import { useEffect, useMemo, useRef, useState, type FormEvent } from 'react';
 import { Link, useNavigate, useOutletContext, useParams } from 'react-router';
-import { AlertTriangle, ArrowLeft, Plus, Trash2 } from 'lucide-react';
+import {
+  ArrowLeft,
+  Buildings,
+  Package,
+  Plus,
+  Receipt,
+  Trash,
+  Truck,
+  Warning,
+} from '@phosphor-icons/react';
 import { Button } from '../components/ui/Button';
+import { CapacityBar } from '../components/ui/CapacityBar';
 import { Card, CardBody, CardHeader } from '../components/ui/Card';
 import { FormField, Input, Select, Textarea } from '../components/ui/FormControls';
 import { ErrorState, SkeletonBlock } from '../components/ui/StateBlocks';
 import { ApiError } from '../lib/api';
-import { calcSubtotalPoin, formatKategoriLabel, formatKg, formatMetodeLabel, formatPoin } from '../lib/format';
+import {
+  calcSubtotalPoin,
+  formatDateOnlyId,
+  formatKategoriLabel,
+  formatKg,
+  formatMetodeLabel,
+  formatPoin,
+} from '../lib/format';
 import {
   createSetoran,
   fetchSetoranDetail,
   fetchSetoranFormOptions,
   updateSetoran,
 } from '../lib/setoranApi';
-import {
-  METODE_OPTIONS,
-  type AppOutletContext,
-  type MetodeSetoran,
-  type SetoranFormBankOption,
-  type SetoranFormJenisOption,
-  type SetoranFormWargaOption,
-  type StatusSetoran,
+import type {
+  AppOutletContext,
+  MetodeSetoran,
+  SetoranFormBankOption,
+  SetoranFormJenisOption,
+  SetoranFormWargaOption,
+  StatusSetoran,
 } from '../types/domain';
 
 interface ItemRowState {
@@ -33,11 +49,32 @@ function todayYmd(): string {
   return new Date().toISOString().slice(0, 10);
 }
 
+const METODE_CARDS: Array<{
+  value: MetodeSetoran;
+  label: string;
+  desc: string;
+  icon: typeof Package;
+}> = [
+  {
+    value: 'ANTAR_SENDIRI',
+    label: 'Antar Sendiri',
+    desc: 'Warga membawa sampah langsung ke lokasi bank sampah',
+    icon: Package,
+  },
+  {
+    value: 'JEMPUT',
+    label: 'Jemput Kurir',
+    desc: 'Petugas menjemput sampah ke alamat terdaftar warga',
+    icon: Truck,
+  },
+];
+
 export default function SetoranFormPage() {
   const { id } = useParams();
   const isEdit = Boolean(id);
   const navigate = useNavigate();
   const { role } = useOutletContext<AppOutletContext>();
+  const errorBannerRef = useRef<HTMLDivElement | null>(null);
 
   const [wargaList, setWargaList] = useState<SetoranFormWargaOption[]>([]);
   const [bankList, setBankList] = useState<SetoranFormBankOption[]>([]);
@@ -57,6 +94,12 @@ export default function SetoranFormPage() {
   const [submitting, setSubmitting] = useState(false);
   const [loadError, setLoadError] = useState<{ message: string; code?: string } | null>(null);
   const [submitError, setSubmitError] = useState<string | null>(null);
+
+  useEffect(() => {
+    if (submitError) {
+      errorBannerRef.current?.focus();
+    }
+  }, [submitError]);
 
   useEffect(() => {
     let active = true;
@@ -90,7 +133,9 @@ export default function SetoranFormPage() {
             jenisSampahId: String(d.jenisSampahId),
             beratKg: String(d.beratKg),
           }));
-          setItems(mappedRows.length > 0 ? mappedRows : [{ key: 1, jenisSampahId: '', beratKg: '' }]);
+          setItems(
+            mappedRows.length > 0 ? mappedRows : [{ key: 1, jenisSampahId: '', beratKg: '' }]
+          );
           setNextKey(mappedRows.length + 2);
         } else {
           const baseOptions = await fetchSetoranFormOptions();
@@ -136,13 +181,23 @@ export default function SetoranFormPage() {
         )
       );
     } catch (err) {
-      setSubmitError(err instanceof ApiError ? err.message : 'Gagal memuat daftar jenis sampah bank.');
+      setSubmitError(
+        err instanceof ApiError ? err.message : 'Gagal memuat daftar jenis sampah bank.'
+      );
     } finally {
       setJenisLoading(false);
     }
   };
 
   const jenisMap = useMemo(() => new Map(jenisList.map((j) => [String(j.id), j])), [jenisList]);
+  const selectedWarga = useMemo(
+    () => wargaList.find((w) => String(w.id) === wargaId) ?? null,
+    [wargaList, wargaId]
+  );
+  const selectedBank = useMemo(
+    () => bankList.find((b) => String(b.id) === bankSampahId) ?? null,
+    [bankList, bankSampahId]
+  );
 
   const duplicateJenisIds = useMemo(() => {
     const counts = new Map<string, number>();
@@ -157,17 +212,26 @@ export default function SetoranFormPage() {
   const summary = useMemo(() => {
     let totalBeratKg = 0;
     let totalPoin = 0;
+    let overCapacityCount = 0;
+    const validLines: Array<{ key: number; nama: string; beratKg: number; subtotal: number }> = [];
+
     for (const row of items) {
       const berat = Number(row.beratKg || 0);
       const jenis = jenisMap.get(row.jenisSampahId);
       if (berat > 0 && jenis) {
+        const subtotal = calcSubtotalPoin(berat, jenis.poinPerKg);
         totalBeratKg += berat;
-        totalPoin += calcSubtotalPoin(berat, jenis.poinPerKg);
+        totalPoin += subtotal;
+        if (berat > jenis.sisaKg) overCapacityCount += 1;
+        validLines.push({ key: row.key, nama: jenis.nama, beratKg: berat, subtotal });
       }
     }
+
     return {
       totalBeratKg: Number(totalBeratKg.toFixed(2)),
       totalPoin,
+      overCapacityCount,
+      validLines,
     };
   }, [items, jenisMap]);
 
@@ -202,7 +266,9 @@ export default function SetoranFormPage() {
       const row = items[i];
       const berat = Number(row.beratKg);
       if (!row.jenisSampahId || !Number.isFinite(berat) || berat <= 0) {
-        setSubmitError(`Baris item #${i + 1} wajib memilih jenis sampah dan berat lebih dari 0 kg.`);
+        setSubmitError(
+          `Baris item #${i + 1} wajib memilih jenis sampah dan berat lebih dari 0 kg.`
+        );
         return;
       }
       parsedItems.push({ jenisSampahId: Number(row.jenisSampahId), beratKg: berat });
@@ -234,9 +300,15 @@ export default function SetoranFormPage() {
 
   if (initialLoading) {
     return (
-      <div className="space-y-4">
-        <SkeletonBlock className="h-8 w-56" />
-        <SkeletonBlock className="h-64 w-full" />
+      <div role="status" aria-busy="true" className="grid gap-6 lg:grid-cols-12">
+        <span className="sr-only">Memuat opsi formulir setoran...</span>
+        <div className="space-y-4 lg:col-span-8">
+          <SkeletonBlock className="h-64 w-full" />
+          <SkeletonBlock className="h-56 w-full" />
+        </div>
+        <div className="lg:col-span-4">
+          <SkeletonBlock className="h-72 w-full" />
+        </div>
       </div>
     );
   }
@@ -244,8 +316,11 @@ export default function SetoranFormPage() {
   if (loadError) {
     return (
       <div className="space-y-4">
-        <Link to="/setoran" className="inline-flex items-center gap-1.5 text-sm font-medium text-slate-600 hover:text-slate-900">
-          <ArrowLeft className="h-4 w-4" />
+        <Link
+          to="/setoran"
+          className="inline-flex min-h-[40px] items-center gap-1.5 text-sm font-semibold text-ink-secondary hover:text-ink"
+        >
+          <ArrowLeft className="h-4 w-4" aria-hidden="true" />
           Kembali ke Daftar Setoran
         </Link>
         <ErrorState message={loadError.message} code={loadError.code} />
@@ -255,214 +330,225 @@ export default function SetoranFormPage() {
 
   if (isEdit && editStatus && editStatus !== 'DIAJUKAN') {
     return (
-      <Card>
-        <CardBody className="space-y-3">
-          <h1 className="text-lg font-bold text-slate-900">Setoran Tidak Dapat Diedit</h1>
-          <p className="text-sm text-slate-600">
-            Setoran dengan status <strong>{editStatus}</strong> sudah terkunci dan tidak dapat diubah lagi.
+      <Card className="mx-auto max-w-lg">
+        <CardBody className="space-y-3 text-center">
+          <h2 className="font-display text-lg font-bold text-ink">Setoran Sudah Terkunci</h2>
+          <p className="text-sm text-ink-secondary">
+            Setoran berstatus <strong>{editStatus}</strong> tidak dapat diubah lagi.
           </p>
-          <Link to={`/setoran/${id}`}>
-            <Button variant="outline" icon={<ArrowLeft className="h-4 w-4" />}>
-              Kembali ke Detail Setoran
-            </Button>
-          </Link>
+          <div className="pt-2">
+            <Link
+              to={`/setoran/${id}`}
+              className="inline-flex min-h-[44px] sm:min-h-[40px] items-center gap-2 rounded-md border border-rule-strong bg-surface px-4 text-sm font-semibold text-ink hover:bg-inset"
+            >
+              <ArrowLeft className="h-4 w-4" aria-hidden="true" />
+              Kembali ke Rincian Tiket
+            </Link>
+          </div>
         </CardBody>
       </Card>
     );
   }
 
   return (
-    <div className="space-y-5">
+    <section className="space-y-5">
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <div>
-          <Link
-            to={isEdit && id ? `/setoran/${id}` : '/setoran'}
-            className="mb-1 inline-flex items-center gap-1 text-xs font-medium text-slate-500 hover:text-slate-800"
-          >
-            <ArrowLeft className="h-3.5 w-3.5" />
-            {isEdit ? 'Kembali ke Detail Setoran' : 'Kembali ke Daftar Setoran'}
-          </Link>
-          <h1 className="text-xl font-bold tracking-tight text-slate-900">
-            {isEdit ? `Edit Setoran #${id}` : 'Ajukan Setoran Baru'}
-          </h1>
-          <p className="mt-0.5 text-sm text-slate-500">
-            Pilih warga penyetor, bank sampah aktif, serta rincian jenis dan berat sampah terpilah.
-          </p>
-        </div>
+        <Link
+          to={isEdit && id ? `/setoran/${id}` : '/setoran'}
+          className="inline-flex min-h-[40px] items-center gap-1.5 text-sm font-semibold text-ink-secondary transition-colors hover:text-ink"
+        >
+          <ArrowLeft className="h-4 w-4" aria-hidden="true" />
+          {isEdit ? `Kembali ke Tiket #${id}` : 'Kembali ke Daftar Setoran'}
+        </Link>
+        {isEdit && (
+          <span className="font-mono text-xs font-semibold text-steel-text">
+            Mode Ubah Tiket #{id}
+          </span>
+        )}
       </div>
 
       {submitError && (
         <div
+          ref={errorBannerRef}
+          tabIndex={-1}
           role="alert"
-          className="flex items-start gap-2.5 rounded-xl border border-rose-200 bg-rose-50 px-4 py-3 text-sm text-rose-800"
+          className="flex items-start gap-2.5 rounded-lg border border-terracotta-border bg-terracotta-tint px-4 py-3 text-sm text-terracotta-ink"
         >
-          <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0 text-rose-600" />
+          <Warning className="mt-0.5 h-4 w-4 shrink-0" weight="fill" aria-hidden="true" />
           <span>{submitError}</span>
         </div>
       )}
 
-      <form onSubmit={handleSubmit} className="space-y-5">
-        <Card>
-          <CardHeader title="Informasi Pengajuan" description="Data utama penyetor dan jadwal setoran" />
-          <CardBody className="grid gap-4 sm:grid-cols-2">
-            <FormField label="Warga Penyetor" htmlFor="wargaId" required>
-              <Select
-                id="wargaId"
-                value={wargaId}
-                onChange={(e) => setWargaId(e.target.value)}
-                required
-              >
-                <option value="">-- Pilih Warga --</option>
-                {wargaList.map((w) => (
-                  <option key={w.id} value={String(w.id)}>
-                    {w.nama} ({w.noTelepon} - {formatPoin(w.saldoPoin)})
-                  </option>
-                ))}
-              </Select>
-            </FormField>
-
-            <FormField label="Bank Sampah Tujuan" htmlFor="bankSampahId" required>
-              <Select
-                id="bankSampahId"
-                value={bankSampahId}
-                onChange={(e) => void handleBankChange(e.target.value)}
-                required
-              >
-                <option value="">-- Pilih Bank Sampah Aktif --</option>
-                {bankList.map((b) => (
-                  <option key={b.id} value={String(b.id)}>
-                    {b.nama} ({b.kecamatan})
-                  </option>
-                ))}
-              </Select>
-            </FormField>
-
-            <FormField label="Metode Setoran" htmlFor="metode" required>
-              <Select
-                id="metode"
-                value={metode}
-                onChange={(e) => setMetode(e.target.value as MetodeSetoran)}
-              >
-                {METODE_OPTIONS.map((opt) => (
-                  <option key={opt} value={opt}>
-                    {formatMetodeLabel(opt)}
-                  </option>
-                ))}
-              </Select>
-            </FormField>
-
-            <FormField label="Jadwal Tanggal" htmlFor="jadwalTanggal" required>
-              <Input
-                id="jadwalTanggal"
-                type="date"
-                value={jadwalTanggal}
-                onChange={(e) => setJadwalTanggal(e.target.value)}
-                required
-              />
-            </FormField>
-
-            <div className="sm:col-span-2">
-              <FormField label="Catatan (Opsional)" htmlFor="catatan">
-                <Textarea
-                  id="catatan"
-                  value={catatan}
-                  onChange={(e) => setCatatan(e.target.value)}
-                  placeholder="Contoh: Botol sudah dicuci bersih dan dipisahkan tutupnya"
-                />
-              </FormField>
-            </div>
-          </CardBody>
-        </Card>
-
-        <Card>
-          <CardHeader
-            title="Rincian Jenis Sampah"
-            description="Tambahkan satu atau lebih jenis sampah. Sisa kapasitas gudang ditampilkan sebagai referensi."
-            action={
-              <Button
-                type="button"
-                variant="outline"
-                size="sm"
-                onClick={addItemRow}
-                disabled={!bankSampahId}
-                icon={<Plus className="h-3.5 w-3.5" />}
-              >
-                Tambah Jenis Sampah
-              </Button>
-            }
-          />
-          <CardBody className="space-y-3">
-            {!bankSampahId ? (
-              <p className="rounded-lg border border-slate-200 bg-slate-50 px-4 py-3 text-xs text-slate-600">
-                Pilih <strong>Bank Sampah Tujuan</strong> terlebih dahulu untuk melihat daftar jenis sampah yang diterima beserta sisa kapasitasnya.
-              </p>
-            ) : jenisLoading ? (
-              <SkeletonBlock className="h-20 w-full" />
-            ) : (
-              items.map((row, idx) => {
-                const selectedJenis = jenisMap.get(row.jenisSampahId);
-                const beratNum = Number(row.beratKg || 0);
-                const subtotal = selectedJenis && beratNum > 0 ? calcSubtotalPoin(beratNum, selectedJenis.poinPerKg) : 0;
-                const isDup = Boolean(row.jenisSampahId && duplicateJenisIds.has(row.jenisSampahId));
-                const overCapacity = Boolean(selectedJenis && beratNum > selectedJenis.sisaKg);
-
-                return (
-                  <div
-                    key={row.key}
-                    className="rounded-xl border border-slate-200 bg-slate-50/50 p-3.5"
+      <form onSubmit={handleSubmit} className="grid items-start gap-6 lg:grid-cols-12">
+        <div className="space-y-5 lg:col-span-8">
+          <Card>
+            <CardHeader
+              title="1. Informasi Pengajuan"
+              description="Pilih penyetor, bank sampah aktif tujuan, metode penyerahan, dan jadwal."
+            />
+            <CardBody className="space-y-4">
+              <div className="grid gap-4 sm:grid-cols-2">
+                <FormField label="Warga Penyetor" htmlFor="wargaId" required>
+                  <Select
+                    id="wargaId"
+                    value={wargaId}
+                    onChange={(e) => setWargaId(e.target.value)}
+                    required
                   >
-                    <div className="grid items-start gap-3 sm:grid-cols-12">
-                      <div className="sm:col-span-5">
-                        <FormField
-                          label={`Jenis Sampah #${idx + 1}`}
-                          error={isDup ? 'Jenis sampah ini dipilih ganda.' : undefined}
-                          required
-                        >
-                          <Select
-                            value={row.jenisSampahId}
-                            hasError={isDup}
-                            onChange={(e) => updateItemRow(row.key, { jenisSampahId: e.target.value })}
-                            required
-                          >
-                            <option value="">-- Pilih Jenis Sampah --</option>
-                            {jenisList.map((j) => (
-                              <option key={j.id} value={String(j.id)}>
-                                {j.nama} ({formatKategoriLabel(j.kategori)}) - {j.poinPerKg} poin/kg
-                              </option>
-                            ))}
-                          </Select>
-                        </FormField>
-                      </div>
+                    <option value="">Pilih warga penyetor</option>
+                    {wargaList.map((w) => (
+                      <option key={w.id} value={String(w.id)}>
+                        {w.nama} ({w.noTelepon})
+                      </option>
+                    ))}
+                  </Select>
+                </FormField>
 
-                      <div className="sm:col-span-3">
-                        <FormField label="Berat (kg)" required>
-                          <Input
-                            type="number"
-                            step="0.1"
-                            min="0.1"
-                            value={row.beratKg}
-                            onChange={(e) => updateItemRow(row.key, { beratKg: e.target.value })}
-                            placeholder="0.0"
-                            required
-                          />
-                        </FormField>
-                      </div>
+                <FormField label="Bank Sampah Tujuan" htmlFor="bankSampahId" required>
+                  <Select
+                    id="bankSampahId"
+                    value={bankSampahId}
+                    onChange={(e) => void handleBankChange(e.target.value)}
+                    required
+                  >
+                    <option value="">Pilih bank sampah aktif</option>
+                    {bankList.map((b) => (
+                      <option key={b.id} value={String(b.id)}>
+                        {b.nama} ({b.kecamatan})
+                      </option>
+                    ))}
+                  </Select>
+                </FormField>
+              </div>
 
-                      <div className="sm:col-span-3">
-                        <div className="space-y-1.5">
-                          <span className="block text-xs font-semibold text-slate-700">
-                            Kapasitas &amp; Poin
-                          </span>
-                          <div className="rounded-lg border border-slate-200 bg-white px-3 py-2 text-xs">
-                            <div className="font-semibold text-slate-900">{formatPoin(subtotal)}</div>
-                            <div className="text-slate-500">
-                              {selectedJenis ? `Sisa gudang: ${formatKg(selectedJenis.sisaKg)}` : 'Pilih jenis sampah'}
-                            </div>
+              <fieldset className="space-y-2">
+                <legend className="text-xs font-semibold text-ink-secondary">
+                  Metode Setoran <span className="text-terracotta-text">*</span>
+                </legend>
+                <div className="grid gap-3 sm:grid-cols-2">
+                  {METODE_CARDS.map((option) => {
+                    const Icon = option.icon;
+                    const selected = metode === option.value;
+                    return (
+                      <label
+                        key={option.value}
+                        className={`flex min-h-[68px] items-start gap-3 rounded-md border p-3.5 transition-colors ${
+                          selected
+                            ? 'border-moss bg-moss-tint/60'
+                            : 'border-rule-strong bg-surface hover:bg-inset/50'
+                        }`}
+                      >
+                        <input
+                          type="radio"
+                          name="metode"
+                          value={option.value}
+                          checked={selected}
+                          onChange={() => setMetode(option.value)}
+                          className="mt-1 h-4 w-4 accent-[#1B5E42]"
+                        />
+                        <div className="min-w-0 flex-1">
+                          <div className="flex items-center gap-1.5">
+                            <Icon
+                              className={`h-4 w-4 shrink-0 ${
+                                selected ? 'text-moss-text' : 'text-ink-muted'
+                              }`}
+                              weight="duotone"
+                              aria-hidden="true"
+                            />
+                            <span className="text-sm font-semibold text-ink">{option.label}</span>
                           </div>
+                          <p className="mt-0.5 text-xs text-ink-muted">{option.desc}</p>
                         </div>
-                      </div>
+                      </label>
+                    );
+                  })}
+                </div>
+              </fieldset>
 
-                      <div className="flex justify-end sm:col-span-1 sm:pt-6">
+              <div className="grid gap-4 sm:grid-cols-2">
+                <FormField label="Jadwal Tanggal" htmlFor="jadwalTanggal" required>
+                  <Input
+                    id="jadwalTanggal"
+                    type="date"
+                    value={jadwalTanggal}
+                    onChange={(e) => setJadwalTanggal(e.target.value)}
+                    required
+                  />
+                </FormField>
+
+                <FormField label="Catatan Tambahan (Opsional)" htmlFor="catatan">
+                  <Textarea
+                    id="catatan"
+                    rows={2}
+                    className="!min-h-[44px]"
+                    value={catatan}
+                    onChange={(e) => setCatatan(e.target.value)}
+                    placeholder="Keterangan kondisi sampah atau akses penjemputan"
+                  />
+                </FormField>
+              </div>
+            </CardBody>
+          </Card>
+
+          <Card>
+            <CardHeader
+              title="2. Rincian Sampah Terpilah"
+              description="Setiap jenis sampah hanya boleh muncul sekali dalam satu pengajuan."
+              action={
+                <Button
+                  type="button"
+                  variant="outline"
+                  size="sm"
+                  onClick={addItemRow}
+                  disabled={!bankSampahId}
+                  icon={<Plus className="h-3.5 w-3.5" weight="bold" aria-hidden="true" />}
+                >
+                  Tambah Item
+                </Button>
+              }
+            />
+            <CardBody className="space-y-3.5">
+              {!bankSampahId ? (
+                <div className="flex items-center gap-3 rounded-md border border-dashed border-rule-strong bg-inset/50 px-4 py-5 text-xs text-ink-secondary">
+                  <Buildings className="h-5 w-5 shrink-0 text-ink-muted" weight="duotone" aria-hidden="true" />
+                  <span>
+                    Pilih <strong>Bank Sampah Tujuan</strong> terlebih dahulu untuk memuat daftar
+                    jenis sampah yang diterima beserta sisa kapasitas gudangnya.
+                  </span>
+                </div>
+              ) : jenisLoading ? (
+                <div role="status" aria-busy="true">
+                  <span className="sr-only">Memuat jenis sampah untuk bank yang dipilih...</span>
+                  <SkeletonBlock className="h-24 w-full" />
+                </div>
+              ) : (
+                items.map((row, idx) => {
+                  const selectedJenis = jenisMap.get(row.jenisSampahId);
+                  const beratNum = Number(row.beratKg || 0);
+                  const subtotal =
+                    selectedJenis && beratNum > 0
+                      ? calcSubtotalPoin(beratNum, selectedJenis.poinPerKg)
+                      : 0;
+                  const isDup = Boolean(
+                    row.jenisSampahId && duplicateJenisIds.has(row.jenisSampahId)
+                  );
+                  const overCapacity = Boolean(selectedJenis && beratNum > selectedJenis.sisaKg);
+
+                  return (
+                    <div
+                      key={row.key}
+                      className={`rounded-md border p-4 ${
+                        isDup
+                          ? 'border-terracotta-border bg-terracotta-tint/50'
+                          : overCapacity
+                            ? 'border-copper-border bg-copper-tint/50'
+                            : 'border-rule bg-inset/35'
+                      }`}
+                    >
+                      <div className="mb-3 flex items-center justify-between gap-2">
+                        <span className="font-mono text-xs font-semibold text-ink-secondary">
+                          Item #{idx + 1}
+                        </span>
                         <Button
                           type="button"
                           variant="ghost"
@@ -470,52 +556,208 @@ export default function SetoranFormPage() {
                           disabled={items.length <= 1}
                           onClick={() => removeItemRow(row.key)}
                           aria-label={`Hapus item #${idx + 1}`}
-                          className="text-rose-600 hover:bg-rose-50 hover:text-rose-700"
+                          className="text-terracotta-text hover:bg-terracotta-tint"
+                          icon={<Trash className="h-3.5 w-3.5" aria-hidden="true" />}
                         >
-                          <Trash2 className="h-4 w-4" />
+                          Hapus
                         </Button>
                       </div>
+
+                      <div className="grid items-start gap-3 sm:grid-cols-12">
+                        <div className="sm:col-span-6">
+                          <FormField
+                            label="Jenis Sampah"
+                            htmlFor={`jenis-${row.key}`}
+                            error={
+                              isDup ? 'Jenis sampah ini dipilih lebih dari satu kali.' : undefined
+                            }
+                            required
+                          >
+                            <Select
+                              id={`jenis-${row.key}`}
+                              value={row.jenisSampahId}
+                              hasError={isDup}
+                              onChange={(e) =>
+                                updateItemRow(row.key, { jenisSampahId: e.target.value })
+                              }
+                              required
+                            >
+                              <option value="">Pilih jenis sampah</option>
+                              {jenisList.map((j) => (
+                                <option key={j.id} value={String(j.id)}>
+                                  {j.nama} ({formatKategoriLabel(j.kategori)}) - {j.poinPerKg} poin/kg
+                                </option>
+                              ))}
+                            </Select>
+                          </FormField>
+                        </div>
+
+                        <div className="sm:col-span-3">
+                          <FormField label="Berat (kg)" htmlFor={`berat-${row.key}`} required>
+                            <Input
+                              id={`berat-${row.key}`}
+                              type="number"
+                              step="0.1"
+                              min="0.1"
+                              value={row.beratKg}
+                              onChange={(e) => updateItemRow(row.key, { beratKg: e.target.value })}
+                              placeholder="0.0"
+                              required
+                            />
+                          </FormField>
+                        </div>
+
+                        <div className="sm:col-span-3">
+                          <span className="mb-1.5 block text-xs font-semibold text-ink-secondary">
+                            Subtotal Poin
+                          </span>
+                          <div className="flex min-h-[44px] sm:min-h-[40px] items-center rounded-md border border-rule bg-surface px-3 font-mono text-sm font-semibold text-moss-text tabular-nums-strict">
+                            {formatPoin(subtotal)}
+                          </div>
+                        </div>
+                      </div>
+
+                      {selectedJenis && (
+                        <div className="mt-3 rounded-md border border-rule bg-surface p-3">
+                          <div className="mb-1.5 flex flex-wrap items-center justify-between gap-2 text-xs text-ink-muted">
+                            <span>Kapasitas gudang ({selectedJenis.nama})</span>
+                            <span className="font-mono font-semibold text-ink tabular-nums-strict">
+                              Sisa {formatKg(selectedJenis.sisaKg)}
+                            </span>
+                          </div>
+                          <CapacityBar
+                            terisiKg={selectedJenis.terisiKg}
+                            kapasitasMaksKg={selectedJenis.kapasitasMaksKg}
+                            compact
+                            showNumbers={false}
+                          />
+                        </div>
+                      )}
+
+                      {overCapacity && selectedJenis && (
+                        <p className="mt-2.5 flex items-start gap-1.5 text-xs font-medium text-copper-ink">
+                          <Warning
+                            className="mt-0.5 h-3.5 w-3.5 shrink-0 text-copper-text"
+                            weight="fill"
+                            aria-hidden="true"
+                          />
+                          <span>
+                            Berat diajukan ({formatKg(beratNum)}) melebihi sisa kapasitas gudang (
+                            {formatKg(selectedJenis.sisaKg)}). Pengajuan masih dapat dikirim, tetapi
+                            tahap Setujui akan ditolak sebelum gudang diangkut.
+                          </span>
+                        </p>
+                      )}
                     </div>
+                  );
+                })
+              )}
+            </CardBody>
+          </Card>
+        </div>
 
-                    {overCapacity && selectedJenis && (
-                      <p className="mt-2 flex items-center gap-1.5 text-xs font-medium text-amber-700">
-                        <AlertTriangle className="h-3.5 w-3.5 shrink-0" />
-                        Berat diajukan ({formatKg(beratNum)}) melebihi sisa kapasitas gudang saat ini ({formatKg(selectedJenis.sisaKg)}). Pengajuan akan ditolak saat proses Setujui jika kapasitas belum ditambah/diangkut.
-                      </p>
-                    )}
-                  </div>
-                );
-              })
-            )}
-          </CardBody>
-        </Card>
-
-        <Card className="border-brand-200 bg-brand-50/40">
-          <CardBody className="flex flex-wrap items-center justify-between gap-4">
-            <div className="flex flex-wrap items-center gap-6">
-              <div>
-                <div className="text-xs font-medium text-slate-500">Estimasi Total Berat</div>
-                <div className="text-lg font-bold text-slate-900">{formatKg(summary.totalBeratKg)}</div>
+        {/* Right Column: Sticky Weigh-Slip Receipt */}
+        <aside className="lg:sticky lg:top-24 lg:col-span-4">
+          <Card className="overflow-hidden border-rule-strong">
+            <div className="border-b border-dashed border-rule bg-inset/70 px-5 py-4">
+              <div className="flex items-center gap-2 text-ink">
+                <Receipt className="h-4 w-4 text-moss-text" weight="duotone" aria-hidden="true" />
+                <h2 className="font-display text-sm font-bold">Tiket Timbang (Estimasi)</h2>
               </div>
-              <div>
-                <div className="text-xs font-medium text-slate-500">Estimasi Total Poin</div>
-                <div className="text-lg font-bold text-brand-700">{formatPoin(summary.totalPoin)}</div>
-              </div>
+              <p className="mt-0.5 text-xs text-ink-muted">
+                Pembulatan poin identik dengan perhitungan backend
+              </p>
             </div>
 
-            <div className="flex items-center gap-2.5">
-              <Link to={isEdit && id ? `/setoran/${id}` : '/setoran'}>
-                <Button type="button" variant="outline">
-                  Batal
+            <CardBody className="space-y-4">
+              <dl className="space-y-2 text-xs">
+                <div className="flex justify-between gap-2">
+                  <dt className="text-ink-muted">Warga</dt>
+                  <dd className="text-right font-semibold text-ink">
+                    {selectedWarga ? selectedWarga.nama : 'Belum dipilih'}
+                  </dd>
+                </div>
+                <div className="flex justify-between gap-2">
+                  <dt className="text-ink-muted">Bank Tujuan</dt>
+                  <dd className="text-right font-semibold text-ink">
+                    {selectedBank ? selectedBank.nama : 'Belum dipilih'}
+                  </dd>
+                </div>
+                <div className="flex justify-between gap-2">
+                  <dt className="text-ink-muted">Jadwal &amp; Metode</dt>
+                  <dd className="text-right font-medium text-ink-secondary">
+                    {formatDateOnlyId(jadwalTanggal)}, {formatMetodeLabel(metode)}
+                  </dd>
+                </div>
+              </dl>
+
+              <div className="border-t border-dashed border-rule pt-3">
+                <p className="mb-2 text-xs font-semibold text-ink-secondary">
+                  Item Terisi ({summary.validLines.length})
+                </p>
+                {summary.validLines.length === 0 ? (
+                  <p className="text-xs text-ink-muted">Isi minimal satu jenis sampah dan beratnya.</p>
+                ) : (
+                  <ul className="space-y-1.5 text-xs">
+                    {summary.validLines.map((line) => (
+                      <li key={line.key} className="flex items-center justify-between gap-2">
+                        <span className="truncate text-ink-secondary">
+                          {line.nama} ({formatKg(line.beratKg)})
+                        </span>
+                        <span className="shrink-0 font-mono font-semibold text-ink tabular-nums-strict">
+                          {formatPoin(line.subtotal)}
+                        </span>
+                      </li>
+                    ))}
+                  </ul>
+                )}
+              </div>
+
+              <div className="space-y-2 rounded-md border border-dashed border-rule bg-inset/60 p-3.5">
+                <div className="flex items-center justify-between text-xs text-ink-secondary">
+                  <span>Estimasi Total Berat</span>
+                  <span className="font-mono font-semibold text-ink tabular-nums-strict">
+                    {formatKg(summary.totalBeratKg)}
+                  </span>
+                </div>
+                <div className="flex items-center justify-between text-sm">
+                  <span className="font-semibold text-ink">Estimasi Total Poin</span>
+                  <span className="font-mono text-lg font-semibold text-moss-text tabular-nums-strict">
+                    {formatPoin(summary.totalPoin)}
+                  </span>
+                </div>
+              </div>
+
+              {summary.overCapacityCount > 0 && (
+                <div className="flex items-start gap-2 rounded-md border border-copper-border bg-copper-tint px-3 py-2.5 text-xs text-copper-ink">
+                  <Warning className="mt-0.5 h-3.5 w-3.5 shrink-0" weight="fill" aria-hidden="true" />
+                  <span>
+                    {summary.overCapacityCount} item melebihi sisa kapasitas gudang saat ini.
+                  </span>
+                </div>
+              )}
+
+              <div className="flex flex-col gap-2 pt-1">
+                <Button
+                  type="submit"
+                  size="lg"
+                  className="w-full"
+                  loading={submitting}
+                  disabled={!bankSampahId || jenisLoading}
+                >
+                  {isEdit ? 'Simpan Perubahan Setoran' : 'Kirim Pengajuan Setoran'}
                 </Button>
-              </Link>
-              <Button type="submit" loading={submitting} disabled={!bankSampahId || jenisLoading}>
-                {isEdit ? 'Simpan Perubahan' : 'Kirim Pengajuan'}
-              </Button>
-            </div>
-          </CardBody>
-        </Card>
+                <Link
+                  to={isEdit && id ? `/setoran/${id}` : '/setoran'}
+                  className="inline-flex min-h-[44px] sm:min-h-[40px] w-full items-center justify-center rounded-md border border-rule-strong bg-surface px-4 text-sm font-semibold text-ink transition-colors hover:bg-inset"
+                >
+                  Batal
+                </Link>
+              </div>
+            </CardBody>
+          </Card>
+        </aside>
       </form>
-    </div>
+    </section>
   );
 }

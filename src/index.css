@@ -3,37 +3,160 @@
 @tailwind utilities;
 
 :root {
-  --sd-primary: #047857;
-  --sd-primary-hover: #065f46;
-  --sd-secondary: #0f172a;
-  --sd-accent: #0d9488;
-  --sd-bg: #f8fafc;
-  --sd-surface: #ffffff;
-  --sd-border: #e2e8f0;
-  --sd-text-primary: #0f172a;
-  --sd-text-secondary: #475569;
-  --sd-success: #059669;
-  --sd-warning: #d97706;
-  --sd-danger: #e11d48;
+  /* Light mode: Kertas Timbang (Warm Stone + Forest Moss + Copper) */
+  --sd-canvas: 244 241 234;        /* #F4F1EA */
+  --sd-surface: 252 251 248;       /* #FCFBF8 */
+  --sd-inset: 234 228 215;         /* #EAE4D7 */
+  --sd-rule: 214 206 192;          /* #D6CEC0 */
+  --sd-rule-strong: 143 134 120;   /* #8F8678 - 3.47:1 on #FCFBF8 */
+
+  --sd-ink: 28 25 23;              /* #1C1917 - 16.90:1 */
+  --sd-ink-secondary: 79 74 66;    /* #4F4A42 - 8.49:1 */
+  --sd-ink-muted: 94 88 79;        /* #5E584F - 6.80:1 on card, 6.24:1 on canvas */
+
+  --sd-moss: 27 94 66;             /* #1B5E42 - 7.70:1 with white */
+  --sd-moss-hover: 20 72 50;       /* #144832 */
+  --sd-moss-text: 27 94 66;        /* #1B5E42 - 7.44:1 on card */
+  --sd-moss-tint: 230 242 236;     /* #E6F2EC */
+  --sd-moss-border: 151 200 177;   /* #97C8B1 */
+  --sd-moss-ink: 20 72 50;         /* #144832 - 9.13:1 on tint */
+
+  --sd-copper: 154 66 8;           /* #9A4208 - 6.65:1 with white */
+  --sd-copper-hover: 124 52 6;     /* #7C3406 */
+  --sd-copper-text: 133 56 6;      /* #853806 */
+  --sd-copper-tint: 253 241 226;   /* #FDF1E2 */
+  --sd-copper-border: 229 178 124; /* #E5B27C */
+  --sd-copper-ink: 133 56 6;       /* #853806 - 7.35:1 on tint */
+
+  --sd-terracotta: 185 28 28;      /* #B91C1C - 6.47:1 with white */
+  --sd-terracotta-hover: 153 27 27;/* #991B1B */
+  --sd-terracotta-text: 153 27 27; /* #991B1B */
+  --sd-terracotta-tint: 252 235 233;/* #FCEBE9 */
+  --sd-terracotta-border: 235 162 158;/* #EBA29E */
+  --sd-terracotta-ink: 153 27 27;  /* #991B1B - 7.20:1 on tint */
+
+  --sd-steel: 29 86 122;           /* #1D567A */
+  --sd-steel-text: 23 70 99;       /* #174663 */
+  --sd-steel-tint: 232 242 248;    /* #E8F2F8 */
+  --sd-steel-border: 154 195 219;  /* #9AC3DB */
+  --sd-steel-ink: 23 70 99;        /* #174663 - 8.83:1 on tint */
+
+  --sd-focus: 27 94 66;
+}
+
+.dark {
+  /* Dark mode: Shift Malam Gudang */
+  --sd-canvas: 20 21 19;           /* #141513 */
+  --sd-surface: 29 31 28;          /* #1D1F1C */
+  --sd-inset: 38 41 36;            /* #262924 */
+  --sd-rule: 53 57 50;             /* #353932 */
+  --sd-rule-strong: 107 114 103;   /* #6B7267 - 3.34:1 on #1D1F1C */
+
+  --sd-ink: 244 241 234;           /* #F4F1EA - 14.72:1 */
+  --sd-ink-secondary: 200 194 182; /* #C8C2B6 - 9.37:1 */
+  --sd-ink-muted: 179 172 159;     /* #B3AC9F - 6.54:1 on inset */
+
+  --sd-moss: 27 94 66;             /* #1B5E42 - 7.70:1 with white */
+  --sd-moss-hover: 34 117 82;      /* #227552 */
+  --sd-moss-text: 95 209 159;      /* #5FD19F - 8.78:1 on card */
+  --sd-moss-tint: 21 48 36;        /* #153024 */
+  --sd-moss-border: 45 110 81;     /* #2D6E51 */
+  --sd-moss-ink: 134 239 190;      /* #86EFBE */
+
+  --sd-copper: 180 83 9;           /* #B45309 */
+  --sd-copper-hover: 202 98 15;    /* #CA620F */
+  --sd-copper-text: 244 176 100;   /* #F4B064 - 8.89:1 on card */
+  --sd-copper-tint: 51 34 17;      /* #332211 */
+  --sd-copper-border: 138 82 28;   /* #8A521C */
+  --sd-copper-ink: 247 190 124;    /* #F7BE7C - 9.15:1 on tint */
+
+  --sd-terracotta: 185 28 28;      /* #B91C1C */
+  --sd-terracotta-hover: 209 42 42;/* #D12A2A */
+  --sd-terracotta-text: 252 165 165;/* #FCA5A5 */
+  --sd-terracotta-tint: 56 24 24;  /* #381818 */
+  --sd-terracotta-border: 140 52 52;/* #8C3434 */
+  --sd-terracotta-ink: 252 165 165;/* #FCA5A5 - 8.43:1 on tint */
+
+  --sd-steel: 29 86 122;
+  --sd-steel-text: 147 197 253;
+  --sd-steel-tint: 21 40 54;       /* #152836 */
+  --sd-steel-border: 52 96 128;    /* #346080 */
+  --sd-steel-ink: 147 197 253;     /* #93C5FD - 8.39:1 on tint */
+
+  --sd-focus: 95 209 159;
 }
 
 @layer base {
+  html {
+    scroll-padding-top: 5.5rem;
+    color-scheme: light;
+  }
+
+  html.dark {
+    color-scheme: dark;
+  }
+
   body {
-    font-family: 'Inter', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
-    background-color: var(--sd-bg);
-    color: var(--sd-text-primary);
+    font-family: 'IBM Plex Sans', system-ui, -apple-system, 'Segoe UI', sans-serif;
+    background-color: rgb(var(--sd-canvas));
+    color: rgb(var(--sd-ink));
+    overflow-x: clip;
   }
 
   h1,
   h2,
   h3 {
-    font-family: 'Plus Jakarta Sans', 'Inter', system-ui, sans-serif;
-    letter-spacing: -0.015em;
+    font-family: 'Bricolage Grotesque', system-ui, sans-serif;
+    letter-spacing: -0.02em;
+  }
+
+  /* R-39: Pointer cursor set once in base layer for enabled interactive controls */
+  a[href],
+  button:not(:disabled),
+  summary,
+  select:not(:disabled),
+  label[for],
+  input[type='checkbox']:not(:disabled),
+  input[type='radio']:not(:disabled),
+  [role='button']:not([aria-disabled='true']),
+  [role='tab']:not([aria-disabled='true']),
+  [role='switch']:not([aria-disabled='true']) {
+    cursor: pointer;
+  }
+
+  button:disabled,
+  select:disabled,
+  input:disabled,
+  textarea:disabled,
+  [aria-disabled='true'] {
+    cursor: not-allowed;
+  }
+
+  /* R-32: Consistent visible focus ring across light and dark modes */
+  :focus-visible {
+    outline: 2px solid rgb(var(--sd-focus));
+    outline-offset: 2px;
   }
 }
 
 @layer utilities {
   .tabular-nums-strict {
     font-variant-numeric: tabular-nums;
+  }
+
+  .ledger-divider {
+    border-style: dashed;
+    border-color: rgb(var(--sd-rule));
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
   }
 }

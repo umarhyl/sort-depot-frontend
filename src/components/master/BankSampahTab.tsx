@@ -1,13 +1,13 @@
 import { useCallback, useEffect, useMemo, useState, type FormEvent } from 'react';
 import {
-  Building2,
-  Pencil,
+  ArrowClockwise,
+  Buildings,
+  MagnifyingGlass,
+  PencilSimple,
   Plus,
   Power,
-  RefreshCw,
-  Search,
-  Trash2,
-} from 'lucide-react';
+  Trash,
+} from '@phosphor-icons/react';
 import {
   createBankSampah,
   deleteBankSampah,
@@ -194,10 +194,10 @@ export function BankSampahTab({ notify }: { notify: MasterTabNotify }) {
   };
 
   return (
-    <Card>
+    <Card className="overflow-hidden">
       <CardHeader
         title="Daftar Bank Sampah"
-        description="Kelola lokasi bank sampah aktif maupun nonaktif. Bank nonaktif otomatis tidak dapat menerima setoran baru."
+        description="Bank sampah nonaktif otomatis tidak muncul pada formulir pengajuan setoran."
         action={
           <>
             <Button
@@ -205,7 +205,7 @@ export function BankSampahTab({ notify }: { notify: MasterTabNotify }) {
               size="sm"
               onClick={() => void loadData()}
               loading={loading}
-              icon={<RefreshCw className="h-3.5 w-3.5" />}
+              icon={<ArrowClockwise className="h-3.5 w-3.5" aria-hidden="true" />}
             >
               Muat Ulang
             </Button>
@@ -213,7 +213,7 @@ export function BankSampahTab({ notify }: { notify: MasterTabNotify }) {
               variant="primary"
               size="sm"
               onClick={openCreate}
-              icon={<Plus className="h-3.5 w-3.5" />}
+              icon={<Plus className="h-3.5 w-3.5" weight="bold" aria-hidden="true" />}
             >
               Tambah Bank Sampah
             </Button>
@@ -221,14 +221,17 @@ export function BankSampahTab({ notify }: { notify: MasterTabNotify }) {
         }
       />
 
-      {/* Toolbar */}
-      <div className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-100 bg-slate-50/60 px-5 py-3">
+      <div className="flex flex-wrap items-center justify-between gap-3 border-b border-rule bg-inset/50 px-4 py-3 sm:px-5">
         <div className="relative w-full sm:max-w-xs">
-          <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" />
+          <MagnifyingGlass
+            className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-ink-muted"
+            aria-hidden="true"
+          />
           <Input
+            aria-label="Cari bank sampah"
             value={search}
             onChange={(e) => setSearch(e.target.value)}
-            placeholder="Cari nama, kecamatan, atau alamat..."
+            placeholder="Cari nama, kecamatan, atau alamat"
             className="pl-9"
           />
         </div>
@@ -244,8 +247,8 @@ export function BankSampahTab({ notify }: { notify: MasterTabNotify }) {
               <option value="NONAKTIF">Nonaktif</option>
             </Select>
           </div>
-          <span className="whitespace-nowrap text-xs text-slate-500 tabular-nums-strict">
-            {filtered.length} dari {items.length} data
+          <span className="whitespace-nowrap font-mono text-xs text-ink-muted tabular-nums-strict">
+            {filtered.length}/{items.length} data
           </span>
         </div>
       </div>
@@ -261,97 +264,152 @@ export function BankSampahTab({ notify }: { notify: MasterTabNotify }) {
           />
         </CardBody>
       ) : loading ? (
-        <TableSkeleton rows={4} columns={5} />
+        <TableSkeleton rows={4} columns={5} label="Memuat data bank sampah..." />
       ) : filtered.length === 0 ? (
         <EmptyState
-          icon={<Building2 className="h-5 w-5" />}
+          icon={<Buildings className="h-5 w-5" weight="duotone" />}
           title={items.length === 0 ? 'Belum ada data Bank Sampah' : 'Tidak ada hasil yang cocok'}
           description={
             items.length === 0
               ? 'Tambahkan bank sampah pertama agar dapat menerima setoran dan mengatur kapasitas gudang.'
-              : 'Coba ubah kata kunci pencarian atau filter status.'
+              : 'Ubah kata kunci pencarian atau filter status.'
           }
           action={
             items.length === 0 ? (
-              <Button size="sm" onClick={openCreate} icon={<Plus className="h-3.5 w-3.5" />}>
+              <Button
+                size="sm"
+                onClick={openCreate}
+                icon={<Plus className="h-3.5 w-3.5" weight="bold" aria-hidden="true" />}
+              >
                 Tambah Bank Sampah
               </Button>
             ) : undefined
           }
         />
       ) : (
-        <div className="overflow-x-auto">
-          <table className="min-w-full divide-y divide-slate-200/80 text-left text-sm">
-            <thead className="bg-slate-50/70 text-xs font-semibold uppercase tracking-wider text-slate-500">
-              <tr>
-                <th className="px-5 py-3">Nama Bank Sampah</th>
-                <th className="px-5 py-3">Kecamatan</th>
-                <th className="px-5 py-3">Alamat</th>
-                <th className="px-5 py-3">Status</th>
-                <th className="px-5 py-3 text-right">Aksi</th>
-              </tr>
-            </thead>
-            <tbody className="divide-y divide-slate-100 bg-white">
-              {filtered.map((item) => (
-                <tr key={item.id} className="transition-colors hover:bg-slate-50/70">
-                  <td className="whitespace-nowrap px-5 py-3.5 font-semibold text-slate-900">
-                    {item.nama}
-                  </td>
-                  <td className="whitespace-nowrap px-5 py-3.5 text-slate-600">{item.kecamatan}</td>
-                  <td className="max-w-xs truncate px-5 py-3.5 text-slate-600" title={item.alamat}>
-                    {item.alamat}
-                  </td>
-                  <td className="whitespace-nowrap px-5 py-3.5">
-                    <Badge tone={item.aktif ? 'emerald' : 'slate'} dot>
-                      {item.aktif ? 'Aktif' : 'Nonaktif'}
-                    </Badge>
-                  </td>
-                  <td className="whitespace-nowrap px-5 py-3.5 text-right">
-                    <div className="inline-flex items-center justify-end gap-1.5">
-                      <Button
-                        variant="outline"
-                        size="sm"
-                        loading={togglingId === item.id}
-                        onClick={() => void handleToggleAktif(item)}
-                        icon={<Power className="h-3.5 w-3.5" />}
-                        title={item.aktif ? 'Nonaktifkan bank sampah' : 'Aktifkan bank sampah'}
-                      >
-                        {item.aktif ? 'Nonaktifkan' : 'Aktifkan'}
-                      </Button>
-                      <Button
-                        variant="ghost"
-                        size="sm"
-                        onClick={() => openEdit(item)}
-                        icon={<Pencil className="h-3.5 w-3.5" />}
-                        aria-label={`Edit ${item.nama}`}
-                      >
-                        Edit
-                      </Button>
-                      <Button
-                        variant="ghost"
-                        size="sm"
-                        className="text-rose-600 hover:bg-rose-50 hover:text-rose-700"
-                        onClick={() => setDeleteTarget(item)}
-                        icon={<Trash2 className="h-3.5 w-3.5" />}
-                        aria-label={`Hapus ${item.nama}`}
-                      >
-                        Hapus
-                      </Button>
-                    </div>
-                  </td>
+        <>
+          <div className="hidden overflow-x-auto md:block">
+            <table className="min-w-full divide-y divide-rule text-left text-sm">
+              <thead className="bg-inset/70 text-xs font-semibold text-ink-secondary">
+                <tr>
+                  <th className="px-5 py-3">Nama Bank Sampah</th>
+                  <th className="px-5 py-3">Kecamatan</th>
+                  <th className="px-5 py-3">Alamat</th>
+                  <th className="px-5 py-3">Status</th>
+                  <th className="px-5 py-3 text-right">Aksi</th>
                 </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
+              </thead>
+              <tbody className="divide-y divide-dashed divide-rule bg-surface">
+                {filtered.map((item) => (
+                  <tr key={item.id} className="transition-colors hover:bg-inset/45">
+                    <td className="whitespace-nowrap px-5 py-3.5 font-semibold text-ink">
+                      {item.nama}
+                    </td>
+                    <td className="whitespace-nowrap px-5 py-3.5 text-ink-secondary">
+                      {item.kecamatan}
+                    </td>
+                    <td
+                      className="max-w-xs truncate px-5 py-3.5 text-ink-secondary"
+                      title={item.alamat}
+                    >
+                      {item.alamat}
+                    </td>
+                    <td className="whitespace-nowrap px-5 py-3.5">
+                      <Badge tone={item.aktif ? 'moss' : 'neutral'} dot>
+                        {item.aktif ? 'Aktif' : 'Nonaktif'}
+                      </Badge>
+                    </td>
+                    <td className="whitespace-nowrap px-5 py-3.5 text-right">
+                      <div className="inline-flex items-center justify-end gap-1.5">
+                        <Button
+                          variant="outline"
+                          size="sm"
+                          loading={togglingId === item.id}
+                          onClick={() => void handleToggleAktif(item)}
+                          icon={<Power className="h-3.5 w-3.5" aria-hidden="true" />}
+                        >
+                          {item.aktif ? 'Nonaktifkan' : 'Aktifkan'}
+                        </Button>
+                        <Button
+                          variant="ghost"
+                          size="sm"
+                          onClick={() => openEdit(item)}
+                          icon={<PencilSimple className="h-3.5 w-3.5" aria-hidden="true" />}
+                          aria-label={`Ubah ${item.nama}`}
+                        >
+                          Ubah
+                        </Button>
+                        <Button
+                          variant="ghost"
+                          size="sm"
+                          className="text-terracotta-text hover:bg-terracotta-tint"
+                          onClick={() => setDeleteTarget(item)}
+                          icon={<Trash className="h-3.5 w-3.5" aria-hidden="true" />}
+                          aria-label={`Hapus ${item.nama}`}
+                        >
+                          Hapus
+                        </Button>
+                      </div>
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+
+          {/* Mobile Cards */}
+          <div className="divide-y divide-dashed divide-rule md:hidden">
+            {filtered.map((item) => (
+              <div key={item.id} className="space-y-3 p-4">
+                <div className="flex items-start justify-between gap-2">
+                  <div>
+                    <p className="text-sm font-bold text-ink">{item.nama}</p>
+                    <p className="text-xs text-ink-muted">{item.kecamatan}</p>
+                  </div>
+                  <Badge tone={item.aktif ? 'moss' : 'neutral'} dot>
+                    {item.aktif ? 'Aktif' : 'Nonaktif'}
+                  </Badge>
+                </div>
+                <p className="text-xs leading-relaxed text-ink-secondary">{item.alamat}</p>
+                <div className="flex flex-wrap items-center gap-2 pt-1">
+                  <Button
+                    variant="outline"
+                    size="sm"
+                    loading={togglingId === item.id}
+                    onClick={() => void handleToggleAktif(item)}
+                    icon={<Power className="h-3.5 w-3.5" aria-hidden="true" />}
+                  >
+                    {item.aktif ? 'Nonaktifkan' : 'Aktifkan'}
+                  </Button>
+                  <Button
+                    variant="ghost"
+                    size="sm"
+                    onClick={() => openEdit(item)}
+                    icon={<PencilSimple className="h-3.5 w-3.5" aria-hidden="true" />}
+                  >
+                    Ubah
+                  </Button>
+                  <Button
+                    variant="ghost"
+                    size="sm"
+                    className="text-terracotta-text hover:bg-terracotta-tint"
+                    onClick={() => setDeleteTarget(item)}
+                    icon={<Trash className="h-3.5 w-3.5" aria-hidden="true" />}
+                  >
+                    Hapus
+                  </Button>
+                </div>
+              </div>
+            ))}
+          </div>
+        </>
       )}
 
-      {/* Create / Edit Modal */}
       <Modal
         open={modalOpen}
         onClose={() => !submitting && setModalOpen(false)}
-        title={editing ? 'Edit Bank Sampah' : 'Tambah Bank Sampah Baru'}
-        description="Pastikan nama bank sampah unik dan alamat operasional ditulis dengan jelas."
+        title={editing ? 'Ubah Bank Sampah' : 'Tambah Bank Sampah Baru'}
+        description="Pastikan nama bank sampah unik dan alamat operasional ditulis lengkap."
         footer={
           <>
             <Button variant="outline" onClick={() => setModalOpen(false)} disabled={submitting}>
@@ -365,7 +423,10 @@ export function BankSampahTab({ notify }: { notify: MasterTabNotify }) {
       >
         <form id="bank-sampah-form" onSubmit={handleSubmit} className="space-y-4">
           {submitError && (
-            <div className="rounded-lg border border-rose-200 bg-rose-50 px-3.5 py-2.5 text-xs font-medium text-rose-700">
+            <div
+              role="alert"
+              className="rounded-md border border-terracotta-border bg-terracotta-tint px-3.5 py-2.5 text-xs font-medium text-terracotta-ink"
+            >
               {submitError}
             </div>
           )}
@@ -375,47 +436,57 @@ export function BankSampahTab({ notify }: { notify: MasterTabNotify }) {
               id="bank-nama"
               value={form.nama}
               onChange={(e) => setForm((prev) => ({ ...prev, nama: e.target.value }))}
-              placeholder="Contoh: Bank Sampah Sukolilo"
+              placeholder="Nama unik bank sampah"
               hasError={Boolean(fieldErrors.nama)}
             />
           </FormField>
 
-          <FormField label="Kecamatan" htmlFor="bank-kecamatan" required error={fieldErrors.kecamatan}>
+          <FormField
+            label="Kecamatan"
+            htmlFor="bank-kecamatan"
+            required
+            error={fieldErrors.kecamatan}
+          >
             <Input
               id="bank-kecamatan"
               value={form.kecamatan}
               onChange={(e) => setForm((prev) => ({ ...prev, kecamatan: e.target.value }))}
-              placeholder="Contoh: Sukolilo"
+              placeholder="Nama kecamatan lokasi"
               hasError={Boolean(fieldErrors.kecamatan)}
             />
           </FormField>
 
-          <FormField label="Alamat Lengkap" htmlFor="bank-alamat" required error={fieldErrors.alamat}>
+          <FormField
+            label="Alamat Lengkap"
+            htmlFor="bank-alamat"
+            required
+            error={fieldErrors.alamat}
+          >
             <Textarea
               id="bank-alamat"
               value={form.alamat}
               onChange={(e) => setForm((prev) => ({ ...prev, alamat: e.target.value }))}
-              placeholder="Contoh: Jl. Keputih Tegal No. 12, Surabaya"
+              placeholder="Jalan, nomor, dan keterangan wilayah"
               hasError={Boolean(fieldErrors.alamat)}
             />
           </FormField>
 
-          <label className="flex cursor-pointer items-start gap-3 rounded-lg border border-slate-200 bg-slate-50/70 p-3">
+          <label className="flex items-start gap-3 rounded-md border border-rule bg-inset/50 p-3">
             <input
               type="checkbox"
               checked={form.aktif}
               onChange={(e) => setForm((prev) => ({ ...prev, aktif: e.target.checked }))}
-              className="mt-0.5 h-4 w-4 rounded border-slate-300 text-brand-700 focus:ring-brand-600"
+              className="mt-0.5 h-4 w-4 accent-[#1B5E42]"
             />
-            <span className="text-xs leading-relaxed text-slate-600">
-              <strong className="block font-semibold text-slate-800">Status Operasional Aktif</strong>
-              Jika dinonaktifkan, bank sampah ini tidak dapat dipilih pada pengajuan atau persetujuan setoran.
+            <span className="text-xs leading-relaxed text-ink-secondary">
+              <strong className="block font-semibold text-ink">Status Operasional Aktif</strong>
+              Jika dinonaktifkan, bank sampah tidak dapat dipilih pada pengajuan atau persetujuan
+              setoran.
             </span>
           </label>
         </form>
       </Modal>
 
-      {/* Delete Confirmation */}
       <ConfirmDialog
         open={Boolean(deleteTarget)}
         onClose={() => setDeleteTarget(null)}
@@ -425,7 +496,7 @@ export function BankSampahTab({ notify }: { notify: MasterTabNotify }) {
         confirmLabel="Ya, Hapus"
         message={
           <>
-            Anda akan menghapus <strong>{deleteTarget?.nama}</strong>. Penghapusan akan ditolak oleh
+            Anda akan menghapus <strong>{deleteTarget?.nama}</strong>. Penghapusan ditolak oleh
             server jika bank sampah masih memiliki data setoran atau kapasitas terkait.
           </>
         }

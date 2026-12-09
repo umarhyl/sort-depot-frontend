@@ -1,5 +1,5 @@
 import type { ButtonHTMLAttributes, ReactNode } from 'react';
-import { Loader2 } from 'lucide-react';
+import { CircleNotch } from '@phosphor-icons/react';
 
 export type ButtonVariant = 'primary' | 'secondary' | 'outline' | 'ghost' | 'danger' | 'warning';
 export type ButtonSize = 'sm' | 'md' | 'lg';
@@ -13,23 +13,23 @@ interface ButtonProps extends ButtonHTMLAttributes<HTMLButtonElement> {
 
 const variantClasses: Record<ButtonVariant, string> = {
   primary:
-    'bg-brand-700 text-white hover:bg-brand-800 focus-visible:ring-brand-600 shadow-sm border border-transparent',
+    'bg-moss text-white border border-moss hover:bg-moss-hover active:bg-moss-hover',
   secondary:
-    'bg-slate-900 text-white hover:bg-slate-800 focus-visible:ring-slate-600 shadow-sm border border-transparent',
+    'bg-ink text-canvas border border-ink hover:opacity-90 active:opacity-80',
   outline:
-    'bg-white text-slate-700 border border-slate-200 hover:bg-slate-50 hover:border-slate-300 focus-visible:ring-brand-600 shadow-xs',
+    'bg-surface text-ink border border-rule-strong hover:bg-inset active:bg-inset',
   ghost:
-    'bg-transparent text-slate-600 border border-transparent hover:bg-slate-100 hover:text-slate-900 focus-visible:ring-slate-400',
+    'bg-transparent text-ink-secondary border border-transparent hover:bg-inset hover:text-ink active:bg-inset',
   danger:
-    'bg-rose-600 text-white hover:bg-rose-700 focus-visible:ring-rose-500 shadow-sm border border-transparent',
+    'bg-terracotta text-white border border-terracotta hover:bg-terracotta-hover active:bg-terracotta-hover',
   warning:
-    'bg-amber-600 text-white hover:bg-amber-700 focus-visible:ring-amber-500 shadow-sm border border-transparent',
+    'bg-copper text-white border border-copper hover:bg-copper-hover active:bg-copper-hover',
 };
 
 const sizeClasses: Record<ButtonSize, string> = {
-  sm: 'h-8 px-3 text-xs gap-1.5 rounded-lg',
-  md: 'h-9 px-3.5 text-sm gap-2 rounded-lg',
-  lg: 'h-10 px-4 text-sm gap-2 rounded-lg',
+  sm: 'min-h-[44px] sm:min-h-[36px] px-3 text-xs gap-1.5 rounded-md',
+  md: 'min-h-[44px] sm:min-h-[40px] px-4 text-sm gap-2 rounded-md',
+  lg: 'min-h-[46px] px-5 text-sm gap-2 rounded-md',
 };
 
 export function Button({
@@ -47,10 +47,14 @@ export function Button({
     <button
       type={type}
       disabled={disabled || loading}
-      className={`inline-flex items-center justify-center font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-1 disabled:pointer-events-none disabled:opacity-50 ${variantClasses[variant]} ${sizeClasses[size]} ${className}`}
+      className={`inline-flex items-center justify-center whitespace-nowrap font-semibold transition-colors duration-150 disabled:opacity-50 ${variantClasses[variant]} ${sizeClasses[size]} ${className}`}
       {...props}
     >
-      {loading ? <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" /> : icon}
+      {loading ? (
+        <CircleNotch className="h-4 w-4 shrink-0 animate-spin" weight="bold" aria-hidden="true" />
+      ) : (
+        icon
+      )}
       {children}
     </button>
   );
