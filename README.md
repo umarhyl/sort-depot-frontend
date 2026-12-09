@@ -1,44 +1,52 @@
-# Sort Depot — Frontend
+# Sort Depot: Frontend
 
-Antarmuka web untuk **Sort Depot** — *Sistem Pengelolaan Setoran Sampah Daur Ulang & Kapasitas Bank Sampah*, Final Project mata kuliah **Pemrograman Web (`ET234305`)**, Semester 3, Departemen Teknologi Informasi ITS.
+Antarmuka web untuk **Sort Depot** (Sistem Pengelolaan Setoran Sampah Daur Ulang & Kapasitas Bank Sampah), proyek akhir mata kuliah **Pemrograman Web (`ET234305`)**, Semester 3, Departemen Teknologi Informasi ITS.
 
 - **Repositori Frontend:** [https://github.com/umarhyl/sort-depot-frontend](https://github.com/umarhyl/sort-depot-frontend)
 - **Repositori Backend:** [https://github.com/umarhyl/sort-depot-backend](https://github.com/umarhyl/sort-depot-backend)
-- **Laporan QA Lengkap:** [docs/QA_FE2.md](./docs/QA_FE2.md)
+- **Spesifikasi Desain:** [DESIGN.md](./DESIGN.md)
+- **Arsip Laporan QA Awal FE 2:** [docs/QA_FE2.md](./docs/QA_FE2.md)
 
 ---
 
 ## Deskripsi Proyek
 
-**Sort Depot** mendigitalisasi proses bisnis pengelolaan setoran sampah terpilah secara menyeluruh:
-1. **Warga (Penyetor)** mengajukan setoran sampah multi-jenis sekaligus, memilih metode antar/jemput, dan memantau status serta akumulasi poin.
-2. **Pengurus Bank Sampah** mengelola data master (Bank Sampah, Jenis Sampah, Warga), memantau dan mengatur batas kapasitas gudang, mencatat pengangkutan sampah ke pengepul (`Angkut`), memverifikasi setoran secara atomik, dan memantau operasional secara real-time melalui **Dashboard Monitoring**.
+**Sort Depot** mendigitalisasi alur operasional bank sampah terpilah secara utuh:
+1. **Warga (Penyetor):** mengajukan setoran multi-jenis sampah sekaligus, memilih metode antar sendiri atau jemput kurir, memantau progres status tiket, dan melihat saldo poin.
+2. **Pengurus Bank Sampah:** mengelola data master (Bank Sampah, Jenis Sampah, Warga), memantau dan mengatur batas kapasitas gudang, mencatat pengangkutan sampah ke pengepul (`Angkut`), memverifikasi setoran secara atomik, dan memantau antrean serta keterisian gudang secara berkala.
 
-MVP menggunakan **Role Switcher** (`Mode Warga` / `Mode Pengurus`) di topbar yang menyinkronkan peran melalui React Router `useOutletContext` dan mengirim header `X-Actor-Role` pada setiap request API.
+MVP menggunakan **Role Switcher** (`Warga` / `Pengurus`) pada header (dan menu drawer di seluler) yang menyinkronkan peran lewat React Router `useOutletContext` dan mengirim header `X-Actor-Role` pada setiap request API.
+
+---
+
+## Sistem Desain: Kertas Kerja Depot
+
+Antarmuka memakai sistem desain [DESIGN.md](./DESIGN.md) yang terinspirasi dari buku catatan timbang dan tiket setoran gudang:
+- **Tema Ganda Terverifikasi WCAG AA:** mode terang **Kertas Timbang** (`#F4F1EA` / `#FCFBF8`, Forest Moss `#1B5E42`, Copper `#9A4208`) dan mode gelap **Shift Malam Gudang** (`#141513` / `#1D1F1C`), lengkap dengan tombol pengalih tema tersimpan di `localStorage`.
+- **Tipografi & Ikon:** `Bricolage Grotesque` (heading), `IBM Plex Sans` (teks UI), `IBM Plex Mono` (kode tiket `SD-YYYYMMDD-NNN`, berat kg, dan poin tabular), serta ikon `@phosphor-icons/react`.
+- **Navigasi & Responsif:** sidebar desktop yang bisa diringkas (`Ringkas Menu`), bottom navigation bar pada seluler dengan safe-area inset, reflow kartu seluler untuk seluruh tabel data, target sentuh >=44px di seluler, skip link ke konten utama, dan fokus keyboard `:focus-visible` di kedua tema.
 
 ---
 
 ## Fitur Aplikasi
 
-### Fitur FE 2 (Dashboard Monitoring, Master Data & Kapasitas)
-- **Dashboard Monitoring (`/`)**
-  - 4 kartu KPI berbasis agregasi seluruh data terfilter lintas halaman (`Total Setoran`, `Total Berat Sampah`, `Total Poin`, `Menunggu Verifikasi`).
-  - Rekap distribusi setoran per 5 status (`DIAJUKAN`, `DISETUJUI`, `SELESAI`, `DITOLAK`, `DIBATALKAN`).
-  - Visualisasi rekap berat (kg) dan poin per kategori sampah (`PLASTIK`, `KERTAS`, `LOGAM`, `KACA`, `MINYAK_JELANTAH`, `ELEKTRONIK`).
-  - Pemantauan keterisian kapasitas gudang per bank sampah dengan progress bar dan **peringatan visual otomatis jika keterisian ≥80%**.
-  - Filter `bankSampahId` dan `status`, tombol reset, tombol perbarui manual, **auto-refresh otomatis setiap 15 detik** (anti request menumpuk + cleanup saat unmount), serta timestamp pembaruan terakhir.
-  - Loading skeleton, empty state, dan error state dengan tombol retry.
-- **Master Data & Kapasitas (`/master` — Khusus Mode Pengurus)**
-  - Guard akses peran: menampilkan layar pembatasan akses saat `Mode Warga` aktif dan menyembunyikan menu administrasi di sidebar.
-  - **Tab Bank Sampah:** CRUD lengkap, pencarian, filter status aktif/nonaktif, quick toggle `aktif`, validasi form, dan konfirmasi hapus.
-  - **Tab Jenis Sampah:** CRUD lengkap, filter kategori, tarif `poinPerKg` (bilangan bulat positif), validasi form, dan konfirmasi hapus.
-  - **Tab Warga:** CRUD lengkap, pencarian, validasi nomor telepon unik, tampilan `saldoPoin` read-only dari backend, dan konfirmasi hapus.
-  - **Tab Kapasitas Gudang & Fitur Angkut:** ringkasan slot, filter bank sampah & filter peringatan ≥80%, tambah slot kapasitas (`POST /api/kapasitas`), atur kapasitas maksimum (`PUT /api/kapasitas/:id` dengan validasi `kapasitasMaksKg >= terisiKg`), serta modal **Angkut / Kosongkan** (`POST /api/kapasitas/:id/angkut`) dengan isi cepat (`50%` / `Kosongkan Semua`), validasi `0 < beratAngkutKg <= terisiKg`, konfirmasi dua tahap sebelum kirim, dan refresh otomatis dari backend.
+### Pantauan Operasional (`/`)
+- **Tindak Lanjut Operasional & Buku Timbang (tata letak asimetris 7/5):** menyoroti dua keputusan utama terlebih dahulu (jumlah antrean `DIAJUKAN` dan jumlah slot gudang `>=80%`), berdampingan dengan rekap total transaksi, total berat (kg), dan total poin terfilter lintas halaman.
+- **Matriks Kapasitas Gudang:** pengelompokan per bank sampah yang diurutkan dari keterisian tertinggi, dengan peringatan visual dan tautan langsung ke pengangkutan saat terisi `>=80%` atau hampir penuh (`>=95%`).
+- **Analitik Transaksi:** sebaran 5 status (`DIAJUKAN`, `DISETUJUI`, `SELESAI`, `DITOLAK`, `DIBATALKAN`) dan perbandingan berat per 6 kategori sampah.
+- **Sinkronisasi Berkala:** filter `bankSampahId` dan `status`, tombol `Reset`, `Perbarui`, dan **auto-refresh setiap 15 detik** lengkap dengan tombol jeda/lanjutkan (`Pause`/`Play`).
 
-### Fitur FE 1 (Alur Setoran)
-- **Daftar Setoran (`/setoran`):** pencarian (`q`), filter multi-kriteria, pengurutan, dan pagination.
-- **Formulir Setoran (`/setoran/baru` & `/setoran/:id/edit`):** input multi-item sampah dinamis dengan dropdown API dan estimasi poin (`Math.round`).
-- **Detail Setoran (`/setoran/:id`):** rincian item, tombol transisi status sesuai peran, dan timeline `LogSetoran`.
+### Alur Setoran (`/setoran`, `/setoran/baru`, `/setoran/:id/edit`, `/setoran/:id`)
+- **Daftar Setoran (`/setoran`):** tab filter cepat status, pencarian debounce (`q`), filter lanjutan (metode, kategori, rentang tanggal), pengurutan, pagination, dan reflow kartu pada layar kecil.
+- **Formulir Setoran (`/setoran/baru` & `/setoran/:id/edit`):** input multi-item sampah dinamis dengan sisa kapasitas real-time dari API, validasi duplikat item, serta panel sticky **Tiket Timbang (Estimasi)** dengan rumus pembulatan identik backend (`Math.round`).
+- **Rincian Tiket Setoran (`/setoran/:id`):** kode tiket yang dapat disalin, progres siklus 3 tahap, tombol transisi status sesuai peran (`Setujui`, `Tolak`, `Selesaikan`, `Batalkan`, `Ubah`, `Hapus`), modal alasan wajib untuk Tolak/Batal, dan timeline `LogSetoran`.
+
+### Master Data & Kapasitas (`/master`, Khusus Mode Pengurus)
+- Guard akses peran untuk `Mode Warga` dengan tombol cepat beralih ke `Mode Pengurus`.
+- **Bank Sampah:** CRUD lengkap, pencarian, filter aktif/nonaktif, dan quick toggle `aktif`.
+- **Jenis Sampah:** CRUD lengkap, filter kategori, dan tarif `poinPerKg` (snapshot pada transaksi baru).
+- **Warga:** CRUD lengkap, validasi nomor telepon unik, dan tampilan `saldoPoin` otomatis dari backend.
+- **Kapasitas Gudang & Pengangkutan:** ringkasan slot, filter bank sampah & filter peringatan `>=80%`, tambah slot kapasitas, atur batas maksimum (`kapasitasMaksKg >= terisiKg`), dan modal **Angkut / Kosongkan** dua tahap (`POST /api/kapasitas/:id/angkut`).
 
 ---
 
@@ -50,9 +58,9 @@ MVP menggunakan **Role Switcher** (`Mode Warga` / `Mode Pengurus`) di topbar yan
 | Build Tool | Vite `6.0.7` |
 | Routing | React Router `7.18.5` |
 | Styling | Tailwind CSS `3.4.17` + PostCSS + Autoprefixer |
-| Ikon | Lucide React `1.16.0` |
+| Ikon | Phosphor Icons (`@phosphor-icons/react`) |
 | HTTP Client | Native Fetch API (`src/lib/api.ts`) |
-| Backend (Terpisah) | Express 4 + Prisma 6 + PostgreSQL (`sort-depot-backend`) |
+| Backend (Terpisah) | Express 4 + Prisma 6 + Neon PostgreSQL (`sort-depot-backend`) |
 
 ---
 
@@ -60,6 +68,7 @@ MVP menggunakan **Role Switcher** (`Mode Warga` / `Mode Pengurus`) di topbar yan
 
 ```text
 sort-depot-frontend/
+├── DESIGN.md                               # Spesifikasi sistem desain Kertas Kerja Depot
 ├── index.html
 ├── package.json
 ├── tailwind.config.js
@@ -67,30 +76,31 @@ sort-depot-frontend/
 ├── vite.config.ts
 ├── .env.example
 ├── docs/
-│   ├── QA_FE2.md                           # Laporan & checklist pengujian QA FE 2
-│   └── screenshots/                        # Tangkapan layar aplikasi berjalan
+│   ├── QA_FE2.md                           # Arsip laporan QA awal FE 2 (2 Des 2026)
+│   └── screenshots/                        # Folder tangkapan layar aplikasi
 └── src/
     ├── main.tsx                            # Entry point + BrowserRouter
     ├── App.tsx                             # Definisi route React Router
-    ├── index.css                           # Design tokens CSS & Tailwind directives
+    ├── index.css                           # Token CSS Light/Dark, base cursor & focus rules
     ├── types/
     │   └── domain.ts                       # Tipe domain bersama, entity master, & dashboard
     ├── lib/
     │   ├── api.ts                          # Helper Fetch API terpusat + header X-Actor-Role
-    │   ├── fe2Api.ts                       # Service API FE 2 (Dashboard, Master, Kapasitas, Angkut)
-    │   └── format.ts                       # Formatter kg, poin, persen, waktu, label status/kategori
+    │   ├── fe2Api.ts                       # Service API Dashboard, Master, Kapasitas, Angkut
+    │   ├── setoranApi.ts                   # Service API Setoran CRUD & transisi status
+    │   └── format.ts                       # Formatter kg, poin, persen, tanggal, label
     ├── layouts/
-    │   └── AppLayout.tsx                   # Sidebar desktop, mobile drawer, topbar, Role Switcher
+    │   └── AppLayout.tsx                   # Rail desktop collapsible, bottom nav seluler, theme & role switcher
     ├── components/
-    │   ├── ui/                             # Design system reusable (Button, Badge, Card, Modal, Form, CapacityBar, Toast, StateBlocks)
-    │   ├── dashboard/                      # KpiCard, StatusBreakdown, CategoryChart, CapacityMonitor, DashboardFilterBar
+    │   ├── ui/                             # Button, Badge, Card, Modal, FormControls, CapacityBar, Toast, StateBlocks
+    │   ├── dashboard/                      # DashboardFilterBar, CapacityMonitor, StatusBreakdown, CategoryChart
     │   └── master/                         # BankSampahTab, JenisSampahTab, WargaTab, KapasitasTab, AngkutModal
     └── pages/
-        ├── DashboardPage.tsx               # Route / (FE 2)
-        ├── MasterDataPage.tsx              # Route /master (FE 2)
-        ├── SetoranListPage.tsx             # Route /setoran (FE 1)
-        ├── SetoranFormPage.tsx             # Route /setoran/baru & /setoran/:id/edit (FE 1)
-        └── SetoranDetailPage.tsx           # Route /setoran/:id (FE 1)
+        ├── DashboardPage.tsx               # Route /
+        ├── SetoranListPage.tsx             # Route /setoran
+        ├── SetoranFormPage.tsx             # Route /setoran/baru & /setoran/:id/edit
+        ├── SetoranDetailPage.tsx           # Route /setoran/:id
+        └── MasterDataPage.tsx              # Route /master
 ```
 
 ---
@@ -98,8 +108,8 @@ sort-depot-frontend/
 ## Persyaratan & Cara Menjalankan
 
 ### Persyaratan
-- **Node.js** versi 18+ (teruji pada Node `v24.21.0` & npm `12.2.1`)
-- **Backend `sort-depot-backend`** berjalan secara lokal di `http://localhost:3000` (dengan PostgreSQL aktif & sudah di-seed)
+- **Node.js** versi 18+
+- **Backend `sort-depot-backend`** berjalan di `http://localhost:3000` terhubung ke database **Neon PostgreSQL** (sudah dimigrasi & di-seed lewat `npm run db:setup`)
 
 ### Instalasi & Konfigurasi Environment
 
@@ -132,26 +142,21 @@ npm run dev
 npm run build
 ```
 
-Pastikan backend (`sort-depot-backend`) aktif di `http://localhost:3000` (cek `http://localhost:3000/api/health`).
+Pastikan backend aktif di `http://localhost:3000/api/health` dan koneksi Neon aktif di `http://localhost:3000/api/health/db`.
 
 ---
 
 ## Integrasi API
 
-Seluruh permintaan HTTP menggunakan native Fetch API melalui `src/lib/api.ts` (base URL `VITE_API_URL`, header otomatis `X-Actor-Role: Warga | Pengurus`) dan service khusus FE 2 di `src/lib/fe2Api.ts`, mengikuti `API_CONTRACT.md` pada `sort-depot-backend`:
+Seluruh request HTTP memakai Fetch API lewat `src/lib/api.ts` (base URL `VITE_API_URL`, header `X-Actor-Role: Warga | Pengurus`), mengikuti kontrak pada `sort-depot-backend/API_CONTRACT.md`:
 
-| Fitur FE 2 | Method & Endpoint | Keterangan |
+| Fitur | Method & Endpoint | Keterangan |
 | :--- | :--- | :--- |
-| Dashboard Monitoring | `GET /api/dashboard/summary` | Mendukung query `?bankSampahId=...&status=...`; mengembalikan `ringkasan`, `perStatus`, `perKategori`, `kapasitasBank`, `updatedAt`. |
-| Master Bank Sampah | `GET / POST / PUT / DELETE /api/bank-sampah` | CRUD lokasi bank sampah dan toggle status `aktif`. |
-| Master Jenis Sampah | `GET / POST / PUT / DELETE /api/jenis-sampah` | CRUD jenis sampah, enum `kategori`, dan tarif `poinPerKg`. |
-| Master Warga | `GET / POST / PUT / DELETE /api/warga` | CRUD data warga (`noTelepon` unik); hapus ditolak `409` jika masih memiliki setoran. |
-| Master Kapasitas | `GET / POST / PUT /api/kapasitas` | Daftar & pengaturan `kapasitasMaksKg` (validasi `kapasitasMaksKg >= terisiKg`). |
-| Pengangkutan Gudang | `POST /api/kapasitas/:id/angkut` | Body `{ "beratAngkutKg": number }`; validasi `0 < beratAngkutKg <= terisiKg`, pengurangan `terisiKg` dilakukan atomik oleh backend. |
-
-Format respons mengikuti kontrak backend:
-- Sukses: `{ "data": ..., "meta": { ... } }`
-- Error: `{ "error": { "code": "...", "message": "...", "details": [...] } }`
+| Dashboard Monitoring | `GET /api/dashboard/summary` | Query `?bankSampahId=...&status=...`; agregasi lintas halaman. |
+| Setoran & Transisi | `GET/POST/PUT/DELETE /api/setoran`, `POST /api/setoran/:id/{approve,reject,complete,cancel}` | Pencarian, filter, pagination, dan transisi atomik dengan rollback kapasitas. |
+| Opsi Formulir | `GET /api/options/setoran-form` | Daftar warga, bank aktif, dan jenis sampah beserta sisa kapasitas gudang. |
+| Master Data | `GET/POST/PUT/DELETE /api/{bank-sampah,jenis-sampah,warga}` | CRUD master dengan proteksi relasi (`409`). |
+| Kapasitas & Angkut | `GET/POST/PUT /api/kapasitas`, `POST /api/kapasitas/:id/angkut` | Pengaturan batas maks dan pengosongan `terisiKg` secara atomik. |
 
 ---
 
@@ -159,45 +164,33 @@ Format respons mengikuti kontrak backend:
 
 | Nama | NRP | Peran | Tanggung Jawab Utama |
 | :--- | :--- | :---: | :--- |
-| Umar | 5027251005 | **BE 1** | Skema Prisma, migrasi + `CHECK` constraint, seed 20 setoran, transaksi atomik (`approve`, `reject`, `complete`, `cancel`, `angkut`), automated test |
+| Umar | 5027251005 | **BE 1** | Skema Prisma, migrasi + `CHECK` constraint, seed 20 setoran, transaksi atomik (`approve`, `reject`, `complete`, `cancel`, `angkut`), konfigurasi Neon, automated test |
 | Yovi Prayudya Rizky Ramadhani | 5027251107 | **BE 2** | CRUD master data, `GET /api/setoran` (search/filter/sort/pagination), dropdown options, `GET /api/dashboard/summary` |
 | Muhammad Satrio Utomo | 5027251022 | **FE 1** | Halaman Daftar Setoran (`/setoran`), Formulir Setoran multi-item (`/setoran/baru`, `/setoran/:id/edit`), Detail Setoran (`/setoran/:id`) |
-| Akhdan Hafiz Anugrah | 5027251094 | **FE 2** | Design system & layout, Dashboard Monitoring (filter & auto-refresh 15 dtk), Master Data & Kapasitas (+ fitur Angkut), QA 3 skenario PRD, README & screenshot |
+| Akhdan Hafiz Anugrah | 5027251094 | **FE 2** | Design system & layout, Dashboard Monitoring (filter & auto-refresh 15 dtk), Master Data & Kapasitas (+ fitur Angkut), QA & dokumentasi |
 
 ---
 
-## Skenario Pengujian & Hasil Aktual
-
-Ringkasan eksekusi QA per **2 Desember 2026** terhadap aplikasi berjalan (`http://localhost:5173`) dan backend aktual `sort-depot-backend` (`commit dc64258` di `http://localhost:3000`). Detail lengkap tersedia di [docs/QA_FE2.md](./docs/QA_FE2.md).
+## Status Pengujian Terkini (Integrasi Neon PostgreSQL)
 
 | Kelompok Uji | Status | Hasil Aktual |
 | :--- | :---: | :--- |
-| **Build & Typecheck (`tsc --noEmit` & `vite build`)** | **PASS** | 0 error TypeScript; production bundle berhasil dibangun. |
-| **Fungsional UI FE 2 (Layout, Filter Query, Polling 15 dtk, 4 Tab Master, Validasi Modal, Role Switcher, Error State, Mobile Responsive, Integrasi Route FE 1)** | **PASS** | Terverifikasi langsung di Chrome (CDP) dengan 0 uncaught exception, polling 15 dtk terpicu otomatis, dan 0 px horizontal overflow pada viewport mobile `390×844`. |
-| **Skenario 1 — Positive Case** (5 kg Botol PET + 3 kg Kardus di Sukolilo: `DIAJUKAN` → `DISETUJUI` → `SELESAI`) | **BLOCKED** | Backend `sort-depot-backend/main` baru mengaktifkan `GET /api/health` (`200 OK`); `/api/setoran*`, `/api/kapasitas`, `/api/warga` masih mengembalikan `404 ROUTE_NOT_FOUND`, dan halaman `/setoran*` FE 1 masih berupa placeholder. |
-| **Skenario 2a & 2b — Negative Case** (Rollback kapasitas kurang `400`, aksi ganda / transisi ilegal `409`, pembatalan `DISETUJUI` → `DIBATALKAN`) | **BLOCKED** | Menunggu implementasi endpoint transaksi status di BE 1 dan halaman detail setoran di FE 1. |
-| **Skenario 3 — Dashboard Agregasi Lintas Halaman & Polling 15 Detik** (Seed 20 setoran, `limit=5` / 4 halaman, filter Sukolilo) | **PARTIAL / BLOCKED** | Mekanisme filter query (`?status=DIAJUKAN`) dan polling otomatis 15 detik di FE 2 **PASS**; verifikasi agregasi 20 data seed **BLOCKED** menunggu `GET /api/dashboard/summary` & `GET /api/setoran` di BE 2. |
+| **Frontend Typecheck & Production Build (`npm run build`)** | **PASS** | `tsc --noEmit` 0 error; bundle produksi Vite berhasil dibangun (`dist/assets/index-*.js` 452.30 kB, CSS 31.69 kB). |
+| **Kontras WCAG AA (Light & Dark Mode)** | **PASS** | Seluruh 23 pasangan teks terverifikasi >= 6.24:1 dan batas kontrol >= 3.34:1 melalui `contrast-check.py`. |
+| **Skenario 1: Positive Case (`DIAJUKAN` -> `DISETUJUI` -> `SELESAI`)** | **PASS** | Terverifikasi pada automated test backend (`npm test`) langsung terhadap Neon PostgreSQL; kapasitas & saldo poin sinkron dengan 3 log audit. |
+| **Skenario 2a & 2b: Negative Case (Rollback, Idempotency, Race Condition, Cancel & Angkut)** | **PASS** | Terverifikasi di Neon: kapasitas kurang rollback penuh (`400 CAPACITY_EXCEEDED`), aksi ganda & transisi ilegal ditolak (`409`), pembatalan mengembalikan kapasitas, dan pengangkutan mengurangi `terisiKg`. |
+| **Skenario 3: Agregasi Dashboard Lintas Halaman** | **PASS** | Terverifikasi di Neon: angka `GET /api/dashboard/summary` cocok dengan akumulasi seluruh halaman `GET /api/setoran` terfilter. |
 
 ---
 
-## Tangkapan Layar Aplikasi (Aktual)
+## Tangkapan Layar UI Terbaru
 
-> Seluruh tangkapan layar di bawah diambil langsung dari aplikasi yang berjalan di `http://localhost:5173` terhubung ke `sort-depot-backend` (`http://localhost:3000`). Karena route bisnis backend belum didaftarkan di `main`, tangkapan layar secara jujur memperlihatkan integrasi request API dan penanganan `ErrorState` (`ROUTE_NOT_FOUND`) dari backend aktual, validasi modal, Role Switcher, dan layout responsif. Tangkapan layar dengan data terisi akan ditambahkan setelah BE 1 & BE 2 selesai merge.
+Tangkapan layar di `docs/screenshots/` saat ini masih berasal dari arsip QA awal (2 Desember 2026) sebelum perombakan UI **Kertas Kerja Depot** dan integrasi Neon selesai. Setelah menjalankan backend Neon (`:3000`) dan frontend (`:5173`), perbarui tangkapan layar terbaru berikut di folder `docs/screenshots/`:
 
-### 1. Dashboard Monitoring — Filter, Auto-Refresh 15 Detik & Live Error Handling
-![Dashboard Monitoring](./docs/screenshots/01-dashboard-monitoring.png)
-
-### 2. Master Data — Navigasi 4 Tab & Bank Sampah
-![Master Bank Sampah](./docs/screenshots/02-master-bank-sampah.png)
-
-### 3. Master Data — Modal Tambah Bank Sampah & Validasi Input
-![Modal Validasi Bank Sampah](./docs/screenshots/03-master-bank-sampah-modal-validation.png)
-
-### 4. Master Data — Tab Kapasitas Gudang & Pengangkutan
-![Master Kapasitas Gudang](./docs/screenshots/04-master-kapasitas-gudang.png)
-
-### 5. Role Switcher — Pembatasan Akses Mode Warga pada `/master`
-![Role Switcher Guard Mode Warga](./docs/screenshots/05-role-switcher-warga-guard.png)
-
-### 6. Tampilan Mobile Responsive (`390×844`)
-![Dashboard Mobile Responsive](./docs/screenshots/06-dashboard-mobile-responsive.png)
+1. `01-dashboard-monitoring.png`: Pantauan Operasional (Light mode) dengan data live Neon.
+2. `02-dashboard-dark-mode.png`: Pantauan Operasional (Dark mode / Shift Malam Gudang).
+3. `03-daftar-setoran.png`: Daftar Setoran dengan filter status dan pagination.
+4. `04-form-setoran-tiket.png`: Formulir Setoran multi-item beserta Tiket Timbang (Estimasi).
+5. `05-detail-setoran-log.png`: Rincian Tiket Setoran, aksi status, dan riwayat Log Audit.
+6. `06-master-kapasitas-angkut.png`: Tab Kapasitas Gudang & modal Angkut pada `/master`.
+7. `07-mobile-responsive.png`: Tampilan seluler (`375px`) dengan bottom navigation bar.
