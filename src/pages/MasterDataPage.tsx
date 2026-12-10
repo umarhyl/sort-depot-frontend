@@ -118,14 +118,14 @@ export default function MasterDataPage() {
               role="tab"
               aria-selected={isActive}
               onClick={() => handleTabChange(tab.key)}
-              className={`flex min-h-[60px] items-center gap-3 rounded-lg border px-4 py-3 text-left transition-colors ${
+              className={`sd-hover-lift flex min-h-[64px] items-center gap-3 rounded-2xl border px-4 py-3 text-left transition-colors ${
                 isActive
                   ? 'border-moss bg-moss-tint text-moss-ink'
                   : 'border-rule bg-surface text-ink-secondary hover:border-rule-strong hover:bg-inset/60'
               }`}
             >
               <div
-                className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-md border ${
+                className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-full border ${
                   isActive
                     ? 'border-moss bg-moss text-white'
                     : 'border-rule bg-inset text-ink-secondary'

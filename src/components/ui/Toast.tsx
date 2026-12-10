@@ -1,4 +1,4 @@
-import { useCallback, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { CheckCircle, Info, WarningCircle, X } from '@phosphor-icons/react';
 
 export type ToastType = 'success' | 'error' | 'info';
@@ -12,17 +12,36 @@ export interface ToastItem {
 
 export function useToast() {
   const [toasts, setToasts] = useState<ToastItem[]>([]);
+  const nextIdRef = useRef(1);
+  const timersRef = useRef<Map<number, number>>(new Map());
 
   const dismiss = useCallback((id: number) => {
+    const timer = timersRef.current.get(id);
+    if (timer !== undefined) {
+      window.clearTimeout(timer);
+      timersRef.current.delete(id);
+    }
     setToasts((prev) => prev.filter((t) => t.id !== id));
   }, []);
 
   const push = useCallback((type: ToastType, title: string, description?: string) => {
-    const id = Date.now() + Math.floor(Math.random() * 1000);
+    const id = nextIdRef.current++;
     setToasts((prev) => [...prev, { id, type, title, description }]);
-    window.setTimeout(() => {
+    const timer = window.setTimeout(() => {
+      timersRef.current.delete(id);
       setToasts((prev) => prev.filter((t) => t.id !== id));
     }, 4500);
+    timersRef.current.set(id, timer);
+  }, []);
+
+  useEffect(() => {
+    const timers = timersRef.current;
+    return () => {
+      for (const timer of timers.values()) {
+        window.clearTimeout(timer);
+      }
+      timers.clear();
+    };
   }, []);
 
   return {
@@ -70,7 +89,7 @@ export function ToastViewport({
         return (
           <div
             key={toast.id}
-            className={`flex items-start gap-3 rounded-lg border bg-surface p-3.5 shadow-overlay ${borderClass[toast.type]}`}
+            className={`sd-toast-in flex items-start gap-3 rounded-lg border bg-surface p-3.5 shadow-overlay ${borderClass[toast.type]}`}
           >
             <Icon className={`mt-0.5 h-4 w-4 shrink-0 ${iconColor}`} weight="fill" aria-hidden="true" />
             <div className="min-w-0 flex-1">

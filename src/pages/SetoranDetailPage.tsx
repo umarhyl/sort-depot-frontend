@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { Link, useNavigate, useOutletContext, useParams } from 'react-router';
 import {
   ArrowClockwise,
@@ -24,8 +24,9 @@ import { Card, CardBody, CardHeader } from '../components/ui/Card';
 import { FormField, Textarea } from '../components/ui/FormControls';
 import { ConfirmDialog, Modal } from '../components/ui/Modal';
 import { ErrorState, SkeletonBlock } from '../components/ui/StateBlocks';
+import { TicketBarcode, TicketStamp } from '../components/ui/TicketStamp';
 import { ToastViewport, useToast } from '../components/ui/Toast';
-import { ApiError } from '../lib/api';
+import { ApiError, extractApiError } from '../lib/api';
 import {
   formatDateOnlyId,
   formatDateTime,
@@ -65,27 +66,36 @@ export default function SetoranDetailPage() {
   const [reasonAction, setReasonAction] = useState<'reject' | 'cancel' | null>(null);
   const [alasan, setAlasan] = useState('');
   const [alasanError, setAlasanError] = useState<string | null>(null);
+  const detailAbortRef = useRef<AbortController | null>(null);
 
   const loadDetail = useCallback(async () => {
     if (!id) return;
+    detailAbortRef.current?.abort();
+    const controller = new AbortController();
+    detailAbortRef.current = controller;
+
     setLoading(true);
     setLoadError(null);
     try {
-      const data = await fetchSetoranDetail(id);
+      const data = await fetchSetoranDetail(id, controller.signal);
+      if (detailAbortRef.current !== controller) return;
       setDetail(data);
     } catch (err) {
-      if (err instanceof ApiError) {
-        setLoadError({ message: err.message, code: err.code });
-      } else {
-        setLoadError({ message: 'Gagal memuat rincian setoran.' });
-      }
+      if ((err as Error)?.name === 'AbortError') return;
+      const parsed = extractApiError(err);
+      setLoadError({ message: parsed.message, code: parsed.code });
     } finally {
-      setLoading(false);
+      if (detailAbortRef.current === controller) {
+        setLoading(false);
+      }
     }
   }, [id]);
 
   useEffect(() => {
     void loadDetail();
+    return () => {
+      detailAbortRef.current?.abort();
+    };
   }, [loadDetail]);
 
   const handleCopyCode = async (kode: string) => {
@@ -132,9 +142,10 @@ export default function SetoranDetailPage() {
           details: parsedDetails,
         });
       } else {
+        const parsed = extractApiError(err);
         setActionError({
-          code: 'REQUEST_FAILED',
-          message: 'Terjadi kesalahan saat memproses aksi.',
+          code: parsed.code ?? 'REQUEST_FAILED',
+          message: parsed.message,
           details: [],
         });
       }
@@ -162,9 +173,10 @@ export default function SetoranDetailPage() {
       navigate('/setoran');
     } catch (err) {
       setDeleteOpen(false);
+      const parsed = extractApiError(err);
       setActionError({
-        code: err instanceof ApiError ? err.code : 'REQUEST_FAILED',
-        message: err instanceof ApiError ? err.message : 'Gagal menghapus setoran.',
+        code: parsed.code ?? 'REQUEST_FAILED',
+        message: parsed.message,
         details: [],
       });
     } finally {
@@ -260,8 +272,8 @@ export default function SetoranDetailPage() {
       </div>
 
       {/* Weigh-Ticket Header & Lifecycle */}
-      <Card className="overflow-hidden">
-        <div className="flex flex-wrap items-start justify-between gap-4 border-b border-dashed border-rule px-4 py-4 sm:px-6">
+      <Card innerClassName="overflow-hidden">
+        <div className="sd-ticket-notch flex flex-wrap items-start justify-between gap-4 border-b border-dashed border-rule px-4 py-4 sm:px-6">
           <div className="space-y-2">
             <div className="flex flex-wrap items-center gap-2">
               <span className="rounded border border-rule-strong bg-inset px-2.5 py-1 font-mono text-sm font-semibold text-ink">
@@ -285,7 +297,7 @@ export default function SetoranDetailPage() {
                   </>
                 )}
               </button>
-              <StatusBadge status={detail.status} />
+              <TicketStamp key={detail.status} status={detail.status} />
             </div>
 
             <div className="flex flex-wrap items-center gap-4 text-xs text-ink-muted">
@@ -298,6 +310,8 @@ export default function SetoranDetailPage() {
                 Metode: <strong className="text-ink">{formatMetodeLabel(detail.metode)}</strong>
               </span>
             </div>
+
+            <TicketBarcode code={detail.kodeSetoran} />
           </div>
 
           <div className="flex flex-wrap items-center gap-2">
@@ -305,7 +319,7 @@ export default function SetoranDetailPage() {
               <>
                 <Link
                   to={`/setoran/${detail.id}/edit`}
-                  className="inline-flex min-h-[44px] sm:min-h-[36px] items-center justify-center gap-1.5 rounded-md border border-rule-strong bg-surface px-3 text-xs font-semibold text-ink transition-colors hover:bg-inset"
+                  className="inline-flex min-h-[44px] sm:min-h-[36px] items-center justify-center gap-1.5 rounded-full border border-rule-strong bg-surface px-3.5 text-xs font-semibold text-ink transition-colors hover:bg-inset"
                 >
                   <PencilSimple className="h-3.5 w-3.5" aria-hidden="true" />
                   Ubah

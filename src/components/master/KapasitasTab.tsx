@@ -1,7 +1,6 @@
-import { useCallback, useEffect, useMemo, useState, type FormEvent } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState, type FormEvent } from 'react';
 import {
   ArrowClockwise,
-  MagnifyingGlass,
   PencilSimple,
   Plus,
   Warehouse,
@@ -25,6 +24,7 @@ import { Card, CardBody, CardHeader } from '../ui/Card';
 import { FormField, Input, Select } from '../ui/FormControls';
 import { Modal } from '../ui/Modal';
 import { EmptyState, ErrorState, TableSkeleton } from '../ui/StateBlocks';
+import { MasterFilterBar } from './MasterFilterBar';
 
 interface CreateCapForm {
   bankSampahId: string;
@@ -67,28 +67,47 @@ export function KapasitasTab({
   const [editMaksKg, setEditMaksKg] = useState('');
   const [editError, setEditError] = useState<string | null>(null);
   const [updating, setUpdating] = useState(false);
+  const abortRef = useRef<AbortController | null>(null);
 
-  const loadData = useCallback(async () => {
-    setLoading(true);
-    try {
-      const [kapasitasData, bankData, jenisData] = await Promise.all([
-        fetchKapasitasList(bankFilter || undefined),
-        fetchBankSampahList().catch(() => [] as BankSampah[]),
-        fetchJenisSampahList().catch(() => [] as JenisSampah[]),
-      ]);
-      setItems(kapasitasData);
+  useEffect(() => {
+    const controller = new AbortController();
+    Promise.all([
+      fetchBankSampahList(controller.signal).catch(() => [] as BankSampah[]),
+      fetchJenisSampahList(controller.signal).catch(() => [] as JenisSampah[]),
+    ]).then(([bankData, jenisData]) => {
+      if (controller.signal.aborted) return;
       if (bankData.length > 0) setBanks(bankData);
       if (jenisData.length > 0) setJenisList(jenisData);
+    });
+    return () => controller.abort();
+  }, []);
+
+  const loadData = useCallback(async () => {
+    abortRef.current?.abort();
+    const controller = new AbortController();
+    abortRef.current = controller;
+
+    setLoading(true);
+    try {
+      const kapasitasData = await fetchKapasitasList(bankFilter || undefined, controller.signal);
+      if (abortRef.current !== controller) return;
+      setItems(kapasitasData);
       setError(null);
     } catch (err) {
+      if ((err as Error)?.name === 'AbortError') return;
       setError(extractApiError(err));
     } finally {
-      setLoading(false);
+      if (abortRef.current === controller) {
+        setLoading(false);
+      }
     }
   }, [bankFilter]);
 
   useEffect(() => {
     void loadData();
+    return () => {
+      abortRef.current?.abort();
+    };
   }, [loadData, refreshSignal]);
 
   const filtered = useMemo(() => {
@@ -278,53 +297,40 @@ export function KapasitasTab({
           }
         />
 
-        <div className="flex flex-wrap items-center justify-between gap-3 border-b border-rule bg-inset/50 px-4 py-3 sm:px-5">
-          <div className="flex flex-wrap items-center gap-2.5">
-            <div className="relative w-full sm:w-56">
-              <MagnifyingGlass
-                className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-ink-muted"
-                aria-hidden="true"
-              />
-              <Input
-                aria-label="Cari bank atau jenis sampah"
-                value={search}
-                onChange={(e) => setSearch(e.target.value)}
-                placeholder="Cari bank atau jenis sampah"
-                className="pl-9"
-              />
-            </div>
-
-            <div className="w-full sm:w-52">
-              <Select
-                aria-label="Filter Bank Sampah"
-                value={bankFilter}
-                onChange={(e) => setBankFilter(e.target.value)}
-              >
-                <option value="">Semua Bank Sampah</option>
-                {bankOptions.map((bank) => (
-                  <option key={bank.id} value={String(bank.id)}>
-                    {bank.nama}
-                  </option>
-                ))}
-              </Select>
-            </div>
-
-            <label className="inline-flex min-h-[44px] sm:min-h-[40px] items-center gap-2 rounded-md border border-rule-strong bg-surface px-3 text-xs font-semibold text-ink hover:bg-inset">
-              <input
-                type="checkbox"
-                checked={onlyWarning}
-                onChange={(e) => setOnlyWarning(e.target.checked)}
-                className="h-4 w-4 accent-[#9A4208]"
-              />
-              <Warning className="h-3.5 w-3.5 text-copper-text" weight="fill" aria-hidden="true" />
-              Hanya &gt;=80%
-            </label>
+        <MasterFilterBar
+          search={search}
+          onSearchChange={setSearch}
+          searchPlaceholder="Cari bank atau jenis sampah"
+          searchAriaLabel="Cari bank atau jenis sampah"
+          searchClassName="w-full sm:w-56"
+          countLabel={`${filtered.length}/${items.length} slot`}
+        >
+          <div className="w-full sm:w-52">
+            <Select
+              aria-label="Filter Bank Sampah"
+              value={bankFilter}
+              onChange={(e) => setBankFilter(e.target.value)}
+            >
+              <option value="">Semua Bank Sampah</option>
+              {bankOptions.map((bank) => (
+                <option key={bank.id} value={String(bank.id)}>
+                  {bank.nama}
+                </option>
+              ))}
+            </Select>
           </div>
 
-          <span className="font-mono text-xs text-ink-muted tabular-nums-strict">
-            {filtered.length}/{items.length} slot
-          </span>
-        </div>
+          <label className="inline-flex min-h-[44px] sm:min-h-[40px] items-center gap-2 rounded-md border border-rule-strong bg-surface px-3 text-xs font-semibold text-ink hover:bg-inset">
+            <input
+              type="checkbox"
+              checked={onlyWarning}
+              onChange={(e) => setOnlyWarning(e.target.checked)}
+              className="h-4 w-4 accent-[#9A4208]"
+            />
+            <Warning className="h-3.5 w-3.5 text-copper-text" weight="fill" aria-hidden="true" />
+            Hanya &gt;=80%
+          </label>
+        </MasterFilterBar>
 
         {error ? (
           <CardBody>

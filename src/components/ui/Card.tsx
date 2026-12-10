@@ -2,13 +2,21 @@ import type { ReactNode } from 'react';
 
 interface CardProps {
   className?: string;
+  innerClassName?: string;
   children: ReactNode;
 }
 
-export function Card({ className = '', children }: CardProps) {
+/** Double-Bezel machined card shell: outer tray + concentric inner surface. */
+export function Card({ className = '', innerClassName = '', children }: CardProps) {
   return (
-    <div className={`rounded-lg border border-rule bg-surface ${className}`}>
-      {children}
+    <div
+      className={`rounded-[1.25rem] bg-ink/[0.035] p-1.5 ring-1 ring-rule/75 backdrop-blur-md dark:bg-white/[0.04] ${className}`}
+    >
+      <div
+        className={`flex h-full flex-col rounded-[calc(1.25rem-0.375rem)] border border-rule/70 bg-surface/90 shadow-[inset_0_1px_0_rgba(255,255,255,0.65)] backdrop-blur-sm dark:bg-surface/85 dark:shadow-[inset_0_1px_0_rgba(255,255,255,0.06)] ${innerClassName}`}
+      >
+        {children}
+      </div>
     </div>
   );
 }
@@ -34,6 +42,6 @@ export function CardHeader({ title, description, action, className = '' }: CardH
   );
 }
 
-export function CardBody({ className = '', children }: CardProps) {
+export function CardBody({ className = '', children }: { className?: string; children: ReactNode }) {
   return <div className={`p-4 sm:p-5 ${className}`}>{children}</div>;
 }

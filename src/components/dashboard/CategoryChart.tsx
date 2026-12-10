@@ -55,12 +55,12 @@ export function CategoryChart({ items }: CategoryChartProps) {
                       <span className="text-xs text-ink-muted">{formatPoin(row.totalPoin)}</span>
                     </div>
                   </div>
-                  <div className="h-2.5 w-full overflow-hidden rounded-sm border border-rule bg-inset">
+                  <div className="h-2.5 w-full overflow-hidden rounded-full border border-rule bg-inset">
                     <div
-                      className={`h-full transition-[width] duration-200 ${
+                      className={`h-full w-full origin-left transition-transform duration-500 ease-[cubic-bezier(0.23,1,0.32,1)] ${
                         barColorByKategori[row.kategori] ?? 'bg-moss'
                       }`}
-                      style={{ width: `${widthPct}%` }}
+                      style={{ transform: `scaleX(${Math.min(1, Math.max(0.04, widthPct / 100))})` }}
                     />
                   </div>
                 </div>

@@ -14,14 +14,20 @@ function toActorLabel(role: ActorRole): 'Warga' | 'Pengurus' {
   return role === 'WARGA' ? 'Warga' : 'Pengurus';
 }
 
-export async function fetchSetoranFormOptions(bankSampahId?: number | string): Promise<SetoranFormOptions> {
+export async function fetchSetoranFormOptions(
+  bankSampahId?: number | string,
+  signal?: AbortSignal
+): Promise<SetoranFormOptions> {
   const qs = bankSampahId ? `?bankSampahId=${encodeURIComponent(String(bankSampahId))}` : '';
-  const res = await apiFetch<ApiResponse<SetoranFormOptions>>(`/options/setoran-form${qs}`);
+  const res = await apiFetch<ApiResponse<SetoranFormOptions>>(`/options/setoran-form${qs}`, {
+    signal,
+  });
   return res.data;
 }
 
 export async function fetchSetoranList(
-  query: SetoranListQuery
+  query: SetoranListQuery,
+  signal?: AbortSignal
 ): Promise<{ data: SetoranListItem[]; meta: PaginationMeta }> {
   const params = new URLSearchParams();
   if (query.q?.trim()) params.set('q', query.q.trim());
@@ -38,7 +44,8 @@ export async function fetchSetoranList(
 
   const qs = params.toString();
   const res = await apiFetch<ApiResponse<SetoranListItem[], PaginationMeta>>(
-    `/setoran${qs ? `?${qs}` : ''}`
+    `/setoran${qs ? `?${qs}` : ''}`,
+    { signal }
   );
   return {
     data: res.data,
@@ -46,8 +53,11 @@ export async function fetchSetoranList(
   };
 }
 
-export async function fetchSetoranDetail(id: number | string): Promise<SetoranDetail> {
-  const res = await apiFetch<ApiResponse<SetoranDetail>>(`/setoran/${id}`);
+export async function fetchSetoranDetail(
+  id: number | string,
+  signal?: AbortSignal
+): Promise<SetoranDetail> {
+  const res = await apiFetch<ApiResponse<SetoranDetail>>(`/setoran/${id}`, { signal });
   return res.data;
 }
 

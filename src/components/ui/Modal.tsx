@@ -57,39 +57,41 @@ export function Modal({
       aria-labelledby={titleId}
     >
       <div
-        className="fixed inset-0 bg-ink/55 transition-opacity"
+        className="sd-backdrop-in fixed inset-0 bg-ink/55 transition-opacity"
         onClick={onClose}
         aria-hidden="true"
       />
       <div
         ref={dialogRef}
         tabIndex={-1}
-        className={`relative z-10 w-full ${sizeClasses[size]} overflow-hidden rounded-lg border border-rule-strong bg-surface shadow-overlay`}
+        className={`sd-modal-in relative z-10 w-full ${sizeClasses[size]} rounded-[1.35rem] bg-ink/[0.06] p-1.5 shadow-overlay ring-1 ring-rule-strong/80 dark:bg-white/[0.06]`}
       >
-        <div className="flex items-start justify-between gap-4 border-b border-dashed border-rule px-5 py-4">
-          <div className="min-w-0 space-y-0.5">
-            <h3 id={titleId} className="font-display text-base font-bold text-ink">
-              {title}
-            </h3>
-            {description && <p className="text-xs text-ink-muted">{description}</p>}
+        <div className="overflow-hidden rounded-[calc(1.35rem-0.375rem)] border border-rule/80 bg-surface">
+          <div className="flex items-start justify-between gap-4 border-b border-dashed border-rule px-5 py-4">
+            <div className="min-w-0 space-y-0.5">
+              <h3 id={titleId} className="font-display text-base font-bold text-ink">
+                {title}
+              </h3>
+              {description && <p className="text-xs text-ink-muted">{description}</p>}
+            </div>
+            <button
+              type="button"
+              onClick={onClose}
+              className="inline-flex min-h-[44px] min-w-[44px] sm:min-h-[36px] sm:min-w-[36px] shrink-0 items-center justify-center rounded-full border border-transparent text-ink-secondary transition-colors hover:border-rule hover:bg-inset hover:text-ink"
+              aria-label="Tutup dialog"
+            >
+              <X className="h-4 w-4" weight="bold" aria-hidden="true" />
+            </button>
           </div>
-          <button
-            type="button"
-            onClick={onClose}
-            className="inline-flex min-h-[44px] min-w-[44px] sm:min-h-[36px] sm:min-w-[36px] shrink-0 items-center justify-center rounded-md border border-transparent text-ink-secondary transition-colors hover:border-rule hover:bg-inset hover:text-ink"
-            aria-label="Tutup dialog"
-          >
-            <X className="h-4 w-4" weight="bold" aria-hidden="true" />
-          </button>
+
+          <div className="max-h-[75vh] overflow-y-auto px-5 py-5">{children}</div>
+
+          {footer && (
+            <div className="flex flex-wrap items-center justify-end gap-2.5 border-t border-rule bg-inset/60 px-5 py-3.5">
+              {footer}
+            </div>
+          )}
         </div>
-
-        <div className="max-h-[75vh] overflow-y-auto px-5 py-5">{children}</div>
-
-        {footer && (
-          <div className="flex flex-wrap items-center justify-end gap-2.5 border-t border-rule bg-inset/60 px-5 py-3.5">
-            {footer}
-          </div>
-        )}
       </div>
     </div>
   );

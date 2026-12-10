@@ -7,6 +7,7 @@ import {
   Play,
 } from '@phosphor-icons/react';
 import { Button } from '../ui/Button';
+import { Card, CardBody } from '../ui/Card';
 import { Select } from '../ui/FormControls';
 import { formatDateTime, formatStatusLabel } from '../../lib/format';
 import { STATUS_OPTIONS, type StatusSetoran } from '../../types/domain';
@@ -49,8 +50,9 @@ export function DashboardFilterBar({
   const hasFilter = Boolean(bankSampahId || status);
 
   return (
-    <div className="rounded-lg border border-rule bg-surface p-4">
-      <div className="flex flex-col gap-3.5 lg:flex-row lg:items-center lg:justify-between">
+    <Card>
+      <CardBody className="py-3.5">
+        <div className="flex flex-col gap-3.5 lg:flex-row lg:items-center lg:justify-between">
         <div className="flex flex-wrap items-center gap-2.5">
           <div className="flex items-center gap-1.5 text-xs font-semibold text-ink-secondary">
             <Funnel className="h-4 w-4 text-moss-text" weight="duotone" aria-hidden="true" />
@@ -111,7 +113,7 @@ export function DashboardFilterBar({
                   ? 'Lanjutkan pembaruan otomatis tiap 15 detik'
                   : 'Jeda pembaruan otomatis 15 detik'
               }
-              className={`inline-flex min-h-[44px] sm:min-h-[36px] items-center gap-1.5 rounded-md border px-3 text-xs font-semibold transition-colors ${
+              className={`inline-flex min-h-[44px] sm:min-h-[36px] items-center gap-1.5 rounded-full border px-3.5 text-xs font-semibold transition-colors ${
                 autoRefreshPaused
                   ? 'border-rule-strong bg-inset text-ink-secondary hover:bg-surface'
                   : 'border-moss-border bg-moss-tint text-moss-ink hover:opacity-90'
@@ -152,7 +154,8 @@ export function DashboardFilterBar({
             Perbarui
           </Button>
         </div>
-      </div>
-    </div>
+        </div>
+      </CardBody>
+    </Card>
   );
 }

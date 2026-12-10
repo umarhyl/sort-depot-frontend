@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Link, useOutletContext } from 'react-router';
 import {
+  ArrowUpRight,
   CheckCircle,
   ClockCountdown,
   NotePencil,
@@ -33,6 +34,36 @@ import { ErrorState, SkeletonBlock } from '../components/ui/StateBlocks';
 
 const AUTO_REFRESH_SECONDS = 15;
 const AUTO_REFRESH_MS = AUTO_REFRESH_SECONDS * 1000;
+
+function useCountUp(target: number, durationMs = 420): number {
+  const [display, setDisplay] = useState(target);
+
+  useEffect(() => {
+    if (
+      typeof window === 'undefined' ||
+      window.matchMedia?.('(prefers-reduced-motion: reduce)').matches
+    ) {
+      setDisplay(target);
+      return;
+    }
+
+    const startVal = display;
+    if (startVal === target) return;
+
+    let rafId = 0;
+    const startTime = performance.now();
+    const step = (now: number) => {
+      const t = Math.min(1, (now - startTime) / durationMs);
+      const eased = 1 - Math.pow(1 - t, 3);
+      setDisplay(startVal + (target - startVal) * eased);
+      if (t < 1) rafId = window.requestAnimationFrame(step);
+    };
+    rafId = window.requestAnimationFrame(step);
+    return () => window.cancelAnimationFrame(rafId);
+  }, [target, durationMs]); // eslint-disable-line react-hooks/exhaustive-deps
+
+  return display;
+}
 
 export default function DashboardPage() {
   const { role } = useOutletContext<AppOutletContext>();
@@ -124,16 +155,29 @@ export default function DashboardPage() {
     setSecondsUntilRefresh(AUTO_REFRESH_SECONDS);
 
     const pollInterval = window.setInterval(() => {
-      void loadSummary('poll');
+      if (!document.hidden) {
+        void loadSummary('poll');
+      }
     }, AUTO_REFRESH_MS);
 
     const tickInterval = window.setInterval(() => {
-      setSecondsUntilRefresh((prev) => (prev <= 1 ? AUTO_REFRESH_SECONDS : prev - 1));
+      if (!document.hidden) {
+        setSecondsUntilRefresh((prev) => (prev <= 1 ? AUTO_REFRESH_SECONDS : prev - 1));
+      }
     }, 1000);
+
+    const handleVisibilityChange = () => {
+      if (!document.hidden) {
+        setSecondsUntilRefresh(AUTO_REFRESH_SECONDS);
+        void loadSummary('poll');
+      }
+    };
+    document.addEventListener('visibilitychange', handleVisibilityChange);
 
     return () => {
       window.clearInterval(pollInterval);
       window.clearInterval(tickInterval);
+      document.removeEventListener('visibilitychange', handleVisibilityChange);
     };
   }, [loadSummary, autoRefreshPaused]);
 
@@ -166,6 +210,10 @@ export default function DashboardPage() {
   const allSetoranHref = bankSampahId
     ? `/setoran?bankSampahId=${encodeURIComponent(bankSampahId)}`
     : '/setoran';
+
+  const animatedTotalSetoran = useCountUp(summary?.ringkasan.totalSetoran ?? 0);
+  const animatedTotalBerat = useCountUp(summary?.ringkasan.totalBeratKg ?? 0);
+  const animatedTotalPoin = useCountUp(summary?.ringkasan.totalPoin ?? 0);
 
   return (
     <section className="space-y-6">
@@ -242,10 +290,10 @@ export default function DashboardPage() {
         </div>
       ) : summary ? (
         <>
-          {/* Focal Operational Triage + Weigh-Ledger Summary (Asymmetric 7/5 Split) */}
-          <div className="grid grid-cols-1 gap-5 lg:grid-cols-12">
-            <Card className="lg:col-span-7">
-              <div className="flex flex-wrap items-center justify-between gap-2 border-b border-dashed border-rule px-5 py-3.5">
+          {/* Focal Operational Triage + Forest Moss Editorial Folio (Asymmetric 8/4 Split) */}
+          <div className="sd-reveal grid grid-cols-1 gap-5 lg:grid-cols-12">
+            <Card className="lg:col-span-8">
+              <div className="flex flex-wrap items-center justify-between gap-2 border-b border-dashed border-rule px-5 py-4">
                 <div>
                   <h2 className="font-display text-base font-bold text-ink">
                     Tindak Lanjut Operasional
@@ -256,16 +304,22 @@ export default function DashboardPage() {
                 </div>
                 <Link
                   to="/setoran/baru"
-                  className="inline-flex min-h-[40px] items-center gap-1.5 rounded-md bg-moss px-3.5 text-xs font-semibold text-white transition-colors hover:bg-moss-hover"
+                  className="group inline-flex min-h-[40px] items-center gap-2 rounded-full bg-moss pl-4 pr-2 text-xs font-semibold text-white transition-[background-color,transform] duration-150 ease-[cubic-bezier(0.23,1,0.32,1)] hover:bg-moss-hover active:scale-[0.97]"
                 >
-                  <NotePencil className="h-4 w-4" weight="bold" aria-hidden="true" />
-                  Catat Setoran Baru
+                  <NotePencil className="h-3.5 w-3.5" weight="bold" aria-hidden="true" />
+                  <span>Catat Setoran Baru</span>
+                  <span
+                    aria-hidden="true"
+                    className="inline-flex h-6 w-6 items-center justify-center rounded-full bg-white/15 transition-transform duration-200 group-hover:translate-x-0.5 group-hover:-translate-y-0.5"
+                  >
+                    <ArrowUpRight className="h-3.5 w-3.5" weight="bold" />
+                  </span>
                 </Link>
               </div>
 
-              <div className="grid grid-cols-1 divide-y divide-dashed divide-rule sm:grid-cols-2 sm:divide-x sm:divide-y-0">
-                <div className="flex flex-col justify-between gap-4 p-5">
-                  <div className="space-y-1.5">
+              <div className="grid flex-1 grid-cols-1 divide-y divide-dashed divide-rule sm:grid-cols-2 sm:divide-x sm:divide-y-0">
+                <div className="flex flex-col justify-between gap-4 p-5 sm:p-6">
+                  <div className="space-y-2">
                     <div className="flex items-center gap-2 text-xs font-semibold text-ink-secondary">
                       <ClockCountdown
                         className="h-4 w-4 text-copper-text"
@@ -274,7 +328,7 @@ export default function DashboardPage() {
                       />
                       <span>Antrean Menunggu Verifikasi</span>
                     </div>
-                    <p className="font-mono text-4xl font-semibold tracking-tight text-ink tabular-nums-strict">
+                    <p className="font-mono text-5xl font-semibold tracking-tight text-ink tabular-nums-strict">
                       {formatNumber(summary.ringkasan.menungguVerifikasi, 0)}
                     </p>
                     <p className="text-xs leading-relaxed text-ink-muted">
@@ -287,15 +341,15 @@ export default function DashboardPage() {
                   <div>
                     <Link
                       to={pendingHref}
-                      className="inline-flex min-h-[44px] sm:min-h-[38px] items-center justify-center rounded-md border border-rule-strong bg-surface px-3.5 text-xs font-semibold text-ink transition-colors hover:bg-inset"
+                      className="inline-flex min-h-[44px] sm:min-h-[38px] items-center justify-center rounded-full border border-rule-strong bg-surface px-4 text-xs font-semibold text-ink transition-colors hover:bg-inset"
                     >
                       Tinjau Antrean Verifikasi
                     </Link>
                   </div>
                 </div>
 
-                <div className="flex flex-col justify-between gap-4 p-5">
-                  <div className="space-y-1.5">
+                <div className="flex flex-col justify-between gap-4 p-5 sm:p-6">
+                  <div className="space-y-2">
                     <div className="flex items-center gap-2 text-xs font-semibold text-ink-secondary">
                       {warningSlotCount > 0 ? (
                         <Warning
@@ -310,10 +364,10 @@ export default function DashboardPage() {
                           aria-hidden="true"
                         />
                       )}
-                      <span>Slot Gudang Mendekati Penuh</span>
+                      <span>Silo Gudang Mendekati Penuh</span>
                     </div>
                     <p
-                      className={`font-mono text-4xl font-semibold tracking-tight tabular-nums-strict ${
+                      className={`font-mono text-5xl font-semibold tracking-tight tabular-nums-strict ${
                         warningSlotCount > 0 ? 'text-copper-text' : 'text-moss-text'
                       }`}
                     >
@@ -321,8 +375,8 @@ export default function DashboardPage() {
                     </p>
                     <p className="text-xs leading-relaxed text-ink-muted">
                       {warningSlotCount > 0
-                        ? 'Slot mencapai keterisian >=80% dan berisiko menolak persetujuan setoran.'
-                        : 'Semua slot kapasitas berada di bawah ambang peringatan 80%.'}
+                        ? 'Silo mencapai keterisian >=80% dan berisiko menolak persetujuan setoran.'
+                        : 'Semua silo kapasitas berada di bawah ambang peringatan 80%.'}
                     </p>
                   </div>
 
@@ -330,7 +384,7 @@ export default function DashboardPage() {
                     {role === 'PENGURUS' ? (
                       <Link
                         to="/master?tab=kapasitas"
-                        className={`inline-flex min-h-[44px] sm:min-h-[38px] items-center justify-center gap-1.5 rounded-md border px-3.5 text-xs font-semibold transition-colors ${
+                        className={`inline-flex min-h-[44px] sm:min-h-[38px] items-center justify-center gap-1.5 rounded-full border px-4 text-xs font-semibold transition-colors ${
                           warningSlotCount > 0
                             ? 'border-copper bg-copper text-white hover:bg-copper-hover'
                             : 'border-rule-strong bg-surface text-ink hover:bg-inset'
@@ -349,41 +403,47 @@ export default function DashboardPage() {
               </div>
             </Card>
 
-            {/* Right Ledger Panel: Unified Weigh-Slip Totals */}
-            <Card className="flex flex-col justify-between lg:col-span-5">
-              <div className="border-b border-dashed border-rule bg-inset/60 px-5 py-3.5">
-                <h2 className="font-display text-base font-bold text-ink">
-                  Buku Timbang Terfilter
+            {/* Right Ledger Folio: High-Contrast Botanical Moss Panel */}
+            <Card
+              className="lg:col-span-4"
+              innerClassName="justify-between bg-[#184F38] text-[#F5F0E6] border-[#266B4E] dark:bg-[#132E23] dark:border-[#245642]"
+            >
+              <div className="border-b border-dashed border-white/20 px-5 py-4">
+                <h2 className="font-display text-base font-bold text-white">
+                  Buku Timbang{' '}
+                  <span className="font-editorial font-normal italic text-[#F7BE7C]">
+                    Terfilter
+                  </span>
                 </h2>
-                <p className="text-xs text-ink-muted">
+                <p className="text-xs text-white/80">
                   Akumulasi seluruh transaksi lintas halaman
                 </p>
               </div>
 
-              <dl className="flex-1 divide-y divide-dashed divide-rule px-5">
+              <dl className="flex-1 divide-y divide-dashed divide-white/20 px-5">
                 <div className="flex items-baseline justify-between gap-3 py-4">
-                  <dt className="text-xs font-semibold text-ink-secondary">Total Transaksi Setoran</dt>
+                  <dt className="text-xs font-semibold text-white/85">Total Transaksi Setoran</dt>
                   <dd className="text-right">
                     <Link
                       to={allSetoranHref}
-                      className="font-mono text-2xl font-semibold text-moss-text underline-offset-4 hover:underline tabular-nums-strict"
+                      className="font-mono text-2xl font-semibold text-[#F7BE7C] underline-offset-4 hover:underline tabular-nums-strict"
                     >
-                      {formatNumber(summary.ringkasan.totalSetoran, 0)}
+                      {formatNumber(Math.round(animatedTotalSetoran), 0)}
                     </Link>
                   </dd>
                 </div>
 
                 <div className="flex items-baseline justify-between gap-3 py-4">
-                  <dt className="text-xs font-semibold text-ink-secondary">Total Berat Terpilah</dt>
-                  <dd className="font-mono text-2xl font-semibold text-ink tabular-nums-strict">
-                    {formatKg(summary.ringkasan.totalBeratKg)}
+                  <dt className="text-xs font-semibold text-white/85">Total Berat Terpilah</dt>
+                  <dd className="font-mono text-2xl font-semibold text-white tabular-nums-strict">
+                    {formatKg(Number(animatedTotalBerat.toFixed(1)))}
                   </dd>
                 </div>
 
                 <div className="flex items-baseline justify-between gap-3 py-4">
-                  <dt className="text-xs font-semibold text-ink-secondary">Total Poin Tercatat</dt>
-                  <dd className="font-mono text-2xl font-semibold text-ink tabular-nums-strict">
-                    {formatPoin(summary.ringkasan.totalPoin)}
+                  <dt className="text-xs font-semibold text-white/85">Total Poin Tercatat</dt>
+                  <dd className="font-mono text-2xl font-semibold text-white tabular-nums-strict">
+                    {formatPoin(Math.round(animatedTotalPoin))}
                   </dd>
                 </div>
               </dl>

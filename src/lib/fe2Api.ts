@@ -1,4 +1,5 @@
-import { apiFetch, ApiError } from './api';
+import { apiFetch, extractApiError } from './api';
+import { computeCapacityMetrics } from './format';
 import type {
   ApiResponse,
   BankSampah,
@@ -27,18 +28,11 @@ interface RawKapasitasItem {
 }
 
 export function normalizeKapasitas(raw: RawKapasitasItem): KapasitasBankSampah {
-  const kapasitasMaksKg = Number(raw.kapasitasMaksKg ?? 0);
-  const terisiKg = Number(raw.terisiKg ?? 0);
-  const sisaKg =
-    raw.sisaKg !== undefined
-      ? Number(raw.sisaKg)
-      : Math.max(0, Number((kapasitasMaksKg - terisiKg).toFixed(2)));
-  const persenTerisi =
-    raw.persenTerisi !== undefined
-      ? Number(raw.persenTerisi)
-      : kapasitasMaksKg > 0
-      ? Math.round((terisiKg / kapasitasMaksKg) * 1000) / 10
-      : 0;
+  const rawPct =
+    raw.persenTerisi !== undefined ? Number(raw.persenTerisi) : undefined;
+  const { maks: kapasitasMaksKg, terisi: terisiKg, sisaKg: computedSisa, pct: persenTerisi } =
+    computeCapacityMetrics(Number(raw.terisiKg ?? 0), Number(raw.kapasitasMaksKg ?? 0), rawPct);
+  const sisaKg = raw.sisaKg !== undefined ? Number(raw.sisaKg) : computedSisa;
 
   return {
     id: Number(raw.id),
@@ -55,26 +49,7 @@ export function normalizeKapasitas(raw: RawKapasitasItem): KapasitasBankSampah {
   };
 }
 
-export function extractApiError(err: unknown): { message: string; code?: string; status?: number } {
-  if (err instanceof ApiError) {
-    return {
-      message: err.message,
-      code: err.code,
-      status: err.status,
-    };
-  }
-  if (err instanceof TypeError) {
-    return {
-      message:
-        'Tidak dapat terhubung ke server API. Pastikan sort-depot-backend berjalan dan konfigurasi VITE_API_URL benar.',
-      code: 'NETWORK_ERROR',
-    };
-  }
-  if (err instanceof Error) {
-    return { message: err.message };
-  }
-  return { message: 'Terjadi kesalahan yang tidak diketahui.' };
-}
+export { extractApiError };
 
 // --- Dashboard Summary ---
 
