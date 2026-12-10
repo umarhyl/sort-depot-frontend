@@ -15,7 +15,7 @@ import { CapacityBar } from '../components/ui/CapacityBar';
 import { Card, CardBody, CardHeader } from '../components/ui/Card';
 import { FormField, Input, Select, Textarea } from '../components/ui/FormControls';
 import { ErrorState, SkeletonBlock } from '../components/ui/StateBlocks';
-import { ApiError } from '../lib/api';
+import { extractApiError } from '../lib/api';
 import {
   calcSubtotalPoin,
   formatDateOnlyId,
@@ -23,6 +23,7 @@ import {
   formatKg,
   formatMetodeLabel,
   formatPoin,
+  getLocalTodayYmd,
 } from '../lib/format';
 import {
   createSetoran,
@@ -43,10 +44,6 @@ interface ItemRowState {
   key: number;
   jenisSampahId: string;
   beratKg: string;
-}
-
-function todayYmd(): string {
-  return new Date().toISOString().slice(0, 10);
 }
 
 const METODE_CARDS: Array<{
@@ -75,6 +72,7 @@ export default function SetoranFormPage() {
   const navigate = useNavigate();
   const { role } = useOutletContext<AppOutletContext>();
   const errorBannerRef = useRef<HTMLDivElement | null>(null);
+  const bankAbortRef = useRef<AbortController | null>(null);
 
   const [wargaList, setWargaList] = useState<SetoranFormWargaOption[]>([]);
   const [bankList, setBankList] = useState<SetoranFormBankOption[]>([]);
@@ -83,7 +81,7 @@ export default function SetoranFormPage() {
   const [wargaId, setWargaId] = useState('');
   const [bankSampahId, setBankSampahId] = useState('');
   const [metode, setMetode] = useState<MetodeSetoran>('ANTAR_SENDIRI');
-  const [jadwalTanggal, setJadwalTanggal] = useState(todayYmd);
+  const [jadwalTanggal, setJadwalTanggal] = useState(() => getLocalTodayYmd());
   const [catatan, setCatatan] = useState('');
   const [items, setItems] = useState<ItemRowState[]>([{ key: 1, jenisSampahId: '', beratKg: '' }]);
   const [nextKey, setNextKey] = useState(2);
@@ -102,7 +100,13 @@ export default function SetoranFormPage() {
   }, [submitError]);
 
   useEffect(() => {
-    let active = true;
+    return () => {
+      bankAbortRef.current?.abort();
+    };
+  }, []);
+
+  useEffect(() => {
+    const controller = new AbortController();
 
     async function init() {
       setInitialLoading(true);
@@ -110,10 +114,10 @@ export default function SetoranFormPage() {
       try {
         if (isEdit && id) {
           const [baseOptions, detail] = await Promise.all([
-            fetchSetoranFormOptions(),
-            fetchSetoranDetail(id),
+            fetchSetoranFormOptions(undefined, controller.signal),
+            fetchSetoranDetail(id, controller.signal),
           ]);
-          if (!active) return;
+          if (controller.signal.aborted) return;
 
           setWargaList(baseOptions.warga);
           setBankList(baseOptions.bankSampah);
@@ -124,8 +128,8 @@ export default function SetoranFormPage() {
           setJadwalTanggal(detail.jadwalTanggal);
           setCatatan(detail.catatan ?? '');
 
-          const bankOpts = await fetchSetoranFormOptions(detail.bankSampah.id);
-          if (!active) return;
+          const bankOpts = await fetchSetoranFormOptions(detail.bankSampah.id, controller.signal);
+          if (controller.signal.aborted) return;
           setJenisList(bankOpts.jenisSampah);
 
           const mappedRows = detail.detailSetoran.map((d, idx) => ({
@@ -138,41 +142,44 @@ export default function SetoranFormPage() {
           );
           setNextKey(mappedRows.length + 2);
         } else {
-          const baseOptions = await fetchSetoranFormOptions();
-          if (!active) return;
+          const baseOptions = await fetchSetoranFormOptions(undefined, controller.signal);
+          if (controller.signal.aborted) return;
           setWargaList(baseOptions.warga);
           setBankList(baseOptions.bankSampah);
         }
       } catch (err) {
-        if (!active) return;
-        if (err instanceof ApiError) {
-          setLoadError({ message: err.message, code: err.code });
-        } else {
-          setLoadError({ message: 'Gagal memuat data formulir setoran.' });
-        }
+        if ((err as Error)?.name === 'AbortError') return;
+        const parsed = extractApiError(err);
+        setLoadError({ message: parsed.message, code: parsed.code });
       } finally {
-        if (active) setInitialLoading(false);
+        if (!controller.signal.aborted) setInitialLoading(false);
       }
     }
 
     void init();
     return () => {
-      active = false;
+      controller.abort();
     };
   }, [id, isEdit]);
 
   const handleBankChange = async (newBankId: string) => {
+    bankAbortRef.current?.abort();
     setBankSampahId(newBankId);
     setSubmitError(null);
     if (!newBankId) {
+      bankAbortRef.current = null;
+      setJenisLoading(false);
       setJenisList([]);
       setItems((prev) => prev.map((row) => ({ ...row, jenisSampahId: '' })));
       return;
     }
 
+    const controller = new AbortController();
+    bankAbortRef.current = controller;
     setJenisLoading(true);
     try {
-      const opts = await fetchSetoranFormOptions(newBankId);
+      const opts = await fetchSetoranFormOptions(newBankId, controller.signal);
+      if (bankAbortRef.current !== controller) return;
       setJenisList(opts.jenisSampah);
       const validIds = new Set(opts.jenisSampah.map((j) => String(j.id)));
       setItems((prev) =>
@@ -181,11 +188,12 @@ export default function SetoranFormPage() {
         )
       );
     } catch (err) {
-      setSubmitError(
-        err instanceof ApiError ? err.message : 'Gagal memuat daftar jenis sampah bank.'
-      );
+      if ((err as Error)?.name === 'AbortError') return;
+      setSubmitError(extractApiError(err).message);
     } finally {
-      setJenisLoading(false);
+      if (bankAbortRef.current === controller) {
+        setJenisLoading(false);
+      }
     }
   };
 
@@ -292,7 +300,7 @@ export default function SetoranFormPage() {
 
       navigate(`/setoran/${saved.id}`);
     } catch (err) {
-      setSubmitError(err instanceof ApiError ? err.message : 'Gagal menyimpan pengajuan setoran.');
+      setSubmitError(extractApiError(err).message);
     } finally {
       setSubmitting(false);
     }
@@ -379,7 +387,7 @@ export default function SetoranFormPage() {
         </div>
       )}
 
-      <form onSubmit={handleSubmit} className="grid items-start gap-6 lg:grid-cols-12">
+      <form onSubmit={handleSubmit} noValidate className="grid items-start gap-6 lg:grid-cols-12">
         <div className="space-y-5 lg:col-span-8">
           <Card>
             <CardHeader
@@ -658,8 +666,8 @@ export default function SetoranFormPage() {
 
         {/* Right Column: Sticky Weigh-Slip Receipt */}
         <aside className="lg:sticky lg:top-24 lg:col-span-4">
-          <Card className="overflow-hidden border-rule-strong">
-            <div className="border-b border-dashed border-rule bg-inset/70 px-5 py-4">
+          <Card innerClassName="overflow-hidden border-rule-strong">
+            <div className="sd-ticket-notch border-b border-dashed border-rule bg-inset/70 px-5 py-4">
               <div className="flex items-center gap-2 text-ink">
                 <Receipt className="h-4 w-4 text-moss-text" weight="duotone" aria-hidden="true" />
                 <h2 className="font-display text-sm font-bold">Tiket Timbang (Estimasi)</h2>
@@ -716,13 +724,19 @@ export default function SetoranFormPage() {
               <div className="space-y-2 rounded-md border border-dashed border-rule bg-inset/60 p-3.5">
                 <div className="flex items-center justify-between text-xs text-ink-secondary">
                   <span>Estimasi Total Berat</span>
-                  <span className="font-mono font-semibold text-ink tabular-nums-strict">
+                  <span
+                    key={summary.totalBeratKg}
+                    className="sd-pop inline-block font-mono font-semibold text-ink tabular-nums-strict"
+                  >
                     {formatKg(summary.totalBeratKg)}
                   </span>
                 </div>
                 <div className="flex items-center justify-between text-sm">
                   <span className="font-semibold text-ink">Estimasi Total Poin</span>
-                  <span className="font-mono text-lg font-semibold text-moss-text tabular-nums-strict">
+                  <span
+                    key={summary.totalPoin}
+                    className="sd-pop inline-block font-mono text-lg font-semibold text-moss-text tabular-nums-strict"
+                  >
                     {formatPoin(summary.totalPoin)}
                   </span>
                 </div>
@@ -749,7 +763,7 @@ export default function SetoranFormPage() {
                 </Button>
                 <Link
                   to={isEdit && id ? `/setoran/${id}` : '/setoran'}
-                  className="inline-flex min-h-[44px] sm:min-h-[40px] w-full items-center justify-center rounded-md border border-rule-strong bg-surface px-4 text-sm font-semibold text-ink transition-colors hover:bg-inset"
+                  className="inline-flex min-h-[44px] sm:min-h-[40px] w-full items-center justify-center rounded-full border border-rule-strong bg-surface px-4 text-sm font-semibold text-ink transition-colors hover:bg-inset"
                 >
                   Batal
                 </Link>

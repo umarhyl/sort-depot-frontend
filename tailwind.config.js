@@ -6,6 +6,7 @@ export default {
     extend: {
       fontFamily: {
         display: ['"Bricolage Grotesque"', 'system-ui', 'sans-serif'],
+        editorial: ['"Instrument Serif"', 'Georgia', 'serif'],
         sans: ['"IBM Plex Sans"', 'system-ui', '-apple-system', 'Segoe UI', 'sans-serif'],
         mono: ['"IBM Plex Mono"', 'ui-monospace', 'SFMono-Regular', 'monospace'],
       },
@@ -55,6 +56,7 @@ export default {
         },
       },
       boxShadow: {
+        soft: '0 14px 36px -14px rgb(var(--sd-ink) / 0.10)',
         overlay: '0 20px 44px -12px rgba(20, 21, 19, 0.28)',
       },
     },

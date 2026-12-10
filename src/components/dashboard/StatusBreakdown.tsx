@@ -47,7 +47,7 @@ export function StatusBreakdown({ items, totalSetoran }: StatusBreakdownProps) {
         ) : (
           <div className="space-y-4">
             <div
-              className="flex h-3 w-full overflow-hidden rounded-sm border border-rule bg-inset"
+              className="flex h-3 w-full overflow-hidden rounded-full border border-rule bg-inset"
               aria-label="Proporsi status setoran"
             >
               {ordered.map((row) => {
@@ -56,7 +56,7 @@ export function StatusBreakdown({ items, totalSetoran }: StatusBreakdownProps) {
                 return (
                   <div
                     key={row.status}
-                    className={`${barColorByStatus[row.status]} transition-[width] duration-200`}
+                    className={`${barColorByStatus[row.status]} transition-[width] duration-300 ease-[cubic-bezier(0.23,1,0.32,1)]`}
                     style={{ width: `${widthPct}%` }}
                     title={`${formatStatusLabel(row.status)}: ${row.jumlah} setoran`}
                   />

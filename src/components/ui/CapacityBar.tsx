@@ -1,5 +1,7 @@
 import { Warning } from '@phosphor-icons/react';
-import { formatKg, formatPercent } from '../../lib/format';
+import { computeCapacityMetrics, formatKg, formatPercent } from '../../lib/format';
+
+export { computeCapacityMetrics };
 
 interface CapacityBarProps {
   terisiKg: number;
@@ -7,22 +9,6 @@ interface CapacityBarProps {
   persenTerisi?: number;
   showNumbers?: boolean;
   compact?: boolean;
-}
-
-export function computeCapacityMetrics(
-  terisiKg: number,
-  kapasitasMaksKg: number,
-  persenTerisi?: number
-) {
-  const maks = Number(kapasitasMaksKg || 0);
-  const terisi = Number(terisiKg || 0);
-  const sisaKg = Math.max(0, Number((maks - terisi).toFixed(2)));
-  const computedPct = maks > 0 ? Math.round((terisi / maks) * 1000) / 10 : 0;
-  const pct =
-    typeof persenTerisi === 'number' && Number.isFinite(persenTerisi) ? persenTerisi : computedPct;
-  const isCritical = pct >= 95;
-  const isWarning = pct >= 80;
-  return { maks, terisi, sisaKg, pct, isCritical, isWarning };
 }
 
 export function CapacityBar({
@@ -38,7 +24,7 @@ export function CapacityBar({
     persenTerisi
   );
 
-  const clampedWidth = Math.min(100, Math.max(0, pct));
+  const clampedScale = Math.min(1, Math.max(0, pct / 100));
   const barColor = isCritical ? 'bg-terracotta' : isWarning ? 'bg-copper' : 'bg-moss';
 
   return (
@@ -49,7 +35,7 @@ export function CapacityBar({
         </span>
         {isWarning ? (
           <span
-            className={`inline-flex items-center gap-1 rounded border px-1.5 py-0.5 text-[11px] font-semibold ${
+            className={`inline-flex items-center gap-1 rounded-md border px-1.5 py-0.5 text-[11px] font-semibold ${
               isCritical
                 ? 'border-terracotta-border bg-terracotta-tint text-terracotta-ink'
                 : 'border-copper-border bg-copper-tint text-copper-ink'
@@ -66,7 +52,7 @@ export function CapacityBar({
       </div>
 
       <div
-        className={`w-full overflow-hidden rounded-sm border border-rule bg-inset ${
+        className={`relative w-full overflow-hidden rounded-full border border-rule bg-inset ${
           compact ? 'h-2' : 'h-2.5'
         }`}
         role="progressbar"
@@ -76,8 +62,14 @@ export function CapacityBar({
         aria-valuemax={100}
       >
         <div
-          className={`h-full transition-[width] duration-200 ${barColor}`}
-          style={{ width: `${clampedWidth}%` }}
+          className={`h-full w-full origin-left transition-transform duration-500 ease-[cubic-bezier(0.23,1,0.32,1)] ${barColor} ${
+            isWarning ? 'sd-bar-warning' : ''
+          }`}
+          style={{ transform: `scaleX(${clampedScale})` }}
+        />
+        <span
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-y-0 left-[80%] w-px bg-rule-strong/70"
         />
       </div>
 
@@ -103,6 +95,52 @@ export function CapacityBar({
           </span>
         </div>
       )}
+    </div>
+  );
+}
+
+/** Vertical warehouse silo gauge using GPU scaleY transform + 80% threshold marker. */
+export function CapacitySilo({
+  terisiKg,
+  kapasitasMaksKg,
+  persenTerisi,
+}: {
+  terisiKg: number;
+  kapasitasMaksKg: number;
+  persenTerisi?: number;
+}) {
+  const { pct, isCritical, isWarning } = computeCapacityMetrics(
+    terisiKg,
+    kapasitasMaksKg,
+    persenTerisi
+  );
+  const clampedScale = Math.min(1, Math.max(0, pct / 100));
+  const barColor = isCritical ? 'bg-terracotta' : isWarning ? 'bg-copper' : 'bg-moss';
+
+  return (
+    <div
+      className="relative h-20 w-9 shrink-0 overflow-hidden rounded-lg border border-rule-strong/60 bg-inset"
+      role="progressbar"
+      aria-label="Level silo kapasitas gudang"
+      aria-valuenow={Math.round(pct)}
+      aria-valuemin={0}
+      aria-valuemax={100}
+    >
+      <div
+        className={`absolute inset-0 origin-bottom transition-transform duration-500 ease-[cubic-bezier(0.23,1,0.32,1)] ${barColor} ${
+          isWarning ? 'sd-bar-warning' : ''
+        }`}
+        style={{ transform: `scaleY(${clampedScale})` }}
+      />
+      {/* 80% horizontal warning level */}
+      <span
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-x-0 bottom-[80%] border-t border-dashed border-ink/45 dark:border-white/45"
+      />
+      <span
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-x-0 bottom-[50%] border-t border-rule/60"
+      />
     </div>
   );
 }

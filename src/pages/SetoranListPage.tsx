@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { Link, useSearchParams } from 'react-router';
 import {
   ArrowCounterClockwise,
@@ -13,10 +13,10 @@ import {
 } from '@phosphor-icons/react';
 import { Badge, StatusBadge } from '../components/ui/Badge';
 import { Button } from '../components/ui/Button';
-import { Card } from '../components/ui/Card';
+import { Card, CardBody } from '../components/ui/Card';
 import { Input, Select } from '../components/ui/FormControls';
 import { EmptyState, ErrorState, TableSkeleton } from '../components/ui/StateBlocks';
-import { ApiError } from '../lib/api';
+import { extractApiError } from '../lib/api';
 import { fetchBankSampahList } from '../lib/fe2Api';
 import {
   formatDateOnlyId,
@@ -25,6 +25,7 @@ import {
   formatMetodeLabel,
   formatPoin,
   formatStatusLabel,
+  getVisiblePages,
 } from '../lib/format';
 import { fetchSetoranList } from '../lib/setoranApi';
 import {
@@ -58,30 +59,41 @@ function parseKategoriParam(raw: string | null): KategoriSampah | '' {
     : '';
 }
 
+const VALID_SORT_BY: ReadonlySet<string> = new Set([
+  'createdAt',
+  'jadwalTanggal',
+  'totalBeratKg',
+  'totalPoin',
+]);
+
+function parseSortByParam(raw: string | null): SortByOption {
+  return raw && VALID_SORT_BY.has(raw) ? (raw as SortByOption) : 'createdAt';
+}
+
+function parseSortOrderParam(raw: string | null): SortOrderOption {
+  return raw === 'asc' ? 'asc' : 'desc';
+}
+
+function parsePageParam(raw: string | null): number {
+  const p = Number(raw);
+  return Number.isInteger(p) && p > 0 ? p : 1;
+}
+
 export default function SetoranListPage() {
   const [searchParams, setSearchParams] = useSearchParams();
 
-  const [searchInput, setSearchInput] = useState(() => searchParams.get('q') ?? '');
-  const [debouncedQ, setDebouncedQ] = useState(() => searchParams.get('q') ?? '');
-  const [status, setStatus] = useState<StatusSetoran | ''>(() =>
-    parseStatusParam(searchParams.get('status'))
-  );
-  const [bankSampahId, setBankSampahId] = useState(() => searchParams.get('bankSampahId') ?? '');
-  const [metode, setMetode] = useState<MetodeSetoran | ''>(() =>
-    parseMetodeParam(searchParams.get('metode'))
-  );
-  const [kategori, setKategori] = useState<KategoriSampah | ''>(() =>
-    parseKategoriParam(searchParams.get('kategori'))
-  );
-  const [dateFrom, setDateFrom] = useState(() => searchParams.get('dateFrom') ?? '');
-  const [dateTo, setDateTo] = useState(() => searchParams.get('dateTo') ?? '');
-  const [sortBy, setSortBy] = useState<SortByOption>('createdAt');
-  const [sortOrder, setSortOrder] = useState<SortOrderOption>('desc');
-  const [page, setPage] = useState(() => {
-    const p = Number(searchParams.get('page'));
-    return Number.isInteger(p) && p > 0 ? p : 1;
-  });
+  const urlQ = searchParams.get('q') ?? '';
+  const status = parseStatusParam(searchParams.get('status'));
+  const bankSampahId = searchParams.get('bankSampahId') ?? '';
+  const metode = parseMetodeParam(searchParams.get('metode'));
+  const kategori = parseKategoriParam(searchParams.get('kategori'));
+  const dateFrom = searchParams.get('dateFrom') ?? '';
+  const dateTo = searchParams.get('dateTo') ?? '';
+  const sortBy = parseSortByParam(searchParams.get('sortBy'));
+  const sortOrder = parseSortOrderParam(searchParams.get('sortOrder'));
+  const page = parsePageParam(searchParams.get('page'));
 
+  const [searchInput, setSearchInput] = useState(urlQ);
   const advancedCount = [metode, kategori, dateFrom, dateTo].filter(Boolean).length;
   const [showAdvanced, setShowAdvanced] = useState(advancedCount > 0);
 
@@ -91,85 +103,101 @@ export default function SetoranListPage() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<{ message: string; code?: string } | null>(null);
 
+  const listAbortRef = useRef<AbortController | null>(null);
+
+  const updateParams = useCallback(
+    (
+      patch: Record<string, string | null>,
+      options: { resetPage?: boolean; replace?: boolean } = {}
+    ) => {
+      const next = new URLSearchParams(searchParams);
+      for (const [key, val] of Object.entries(patch)) {
+        if (!val) next.delete(key);
+        else next.set(key, val);
+      }
+      if (options.resetPage !== false && !('page' in patch)) {
+        next.delete('page');
+      }
+      if (next.get('page') === '1') next.delete('page');
+      if (next.get('sortBy') === 'createdAt') next.delete('sortBy');
+      if (next.get('sortOrder') === 'desc') next.delete('sortOrder');
+      setSearchParams(next, { replace: options.replace ?? false });
+    },
+    [searchParams, setSearchParams]
+  );
+
+  // Sync local search input and advanced panel on browser Back/Forward
+  useEffect(() => {
+    setSearchInput(urlQ);
+  }, [urlQ]);
+
+  useEffect(() => {
+    if (advancedCount > 0) setShowAdvanced(true);
+  }, [advancedCount]);
+
   useEffect(() => {
     const timer = window.setTimeout(() => {
-      if (searchInput !== debouncedQ) {
-        setDebouncedQ(searchInput);
-        setPage(1);
+      const trimmed = searchInput.trim();
+      if (trimmed !== urlQ) {
+        updateParams({ q: trimmed || null }, { resetPage: true, replace: true });
       }
     }, 300);
     return () => window.clearTimeout(timer);
-  }, [searchInput, debouncedQ]);
+  }, [searchInput, urlQ, updateParams]);
 
   useEffect(() => {
-    const next = new URLSearchParams();
-    if (debouncedQ.trim()) next.set('q', debouncedQ.trim());
-    if (status) next.set('status', status);
-    if (bankSampahId) next.set('bankSampahId', bankSampahId);
-    if (metode) next.set('metode', metode);
-    if (kategori) next.set('kategori', kategori);
-    if (dateFrom) next.set('dateFrom', dateFrom);
-    if (dateTo) next.set('dateTo', dateTo);
-    if (page > 1) next.set('page', String(page));
-    setSearchParams(next, { replace: true });
-  }, [
-    debouncedQ,
-    status,
-    bankSampahId,
-    metode,
-    kategori,
-    dateFrom,
-    dateTo,
-    page,
-    setSearchParams,
-  ]);
-
-  useEffect(() => {
-    let active = true;
-    fetchBankSampahList()
-      .then((list) => {
-        if (active) setBanks(list);
-      })
+    const controller = new AbortController();
+    fetchBankSampahList(controller.signal)
+      .then((list) => setBanks(list))
       .catch(() => {
         // Daftar bank untuk filter bersifat opsional
       });
-    return () => {
-      active = false;
-    };
+    return () => controller.abort();
   }, []);
 
   const loadList = useCallback(async () => {
+    listAbortRef.current?.abort();
+    const controller = new AbortController();
+    listAbortRef.current = controller;
+
     setLoading(true);
     setError(null);
     try {
-      const res = await fetchSetoranList({
-        q: debouncedQ,
-        status,
-        bankSampahId,
-        metode,
-        kategori,
-        dateFrom,
-        dateTo,
-        sortBy,
-        sortOrder,
-        page,
-        limit: 5,
-      });
+      const res = await fetchSetoranList(
+        {
+          q: urlQ,
+          status,
+          bankSampahId,
+          metode,
+          kategori,
+          dateFrom,
+          dateTo,
+          sortBy,
+          sortOrder,
+          page,
+          limit: 5,
+        },
+        controller.signal
+      );
+      if (listAbortRef.current !== controller) return;
       setItems(res.data);
       setMeta(res.meta);
     } catch (err) {
-      if (err instanceof ApiError) {
-        setError({ message: err.message, code: err.code });
-      } else {
-        setError({ message: 'Gagal memuat daftar setoran.' });
-      }
+      if ((err as Error)?.name === 'AbortError') return;
+      const parsed = extractApiError(err);
+      setError({ message: parsed.message, code: parsed.code });
     } finally {
-      setLoading(false);
+      if (listAbortRef.current === controller) {
+        setLoading(false);
+      }
     }
-  }, [debouncedQ, status, bankSampahId, metode, kategori, dateFrom, dateTo, sortBy, sortOrder, page]);
+  }, [urlQ, status, bankSampahId, metode, kategori, dateFrom, dateTo, sortBy, sortOrder, page]);
 
   useEffect(() => {
     void loadList();
+    return () => {
+      listAbortRef.current?.abort();
+    };
   }, [loadList]);
 
   const hasActiveFilter = Boolean(
@@ -178,21 +206,12 @@ export default function SetoranListPage() {
 
   const handleReset = () => {
     setSearchInput('');
-    setDebouncedQ('');
-    setStatus('');
-    setBankSampahId('');
-    setMetode('');
-    setKategori('');
-    setDateFrom('');
-    setDateTo('');
-    setSortBy('createdAt');
-    setSortOrder('desc');
-    setPage(1);
+    setSearchParams(new URLSearchParams());
   };
 
   const rangeStart = meta.totalItems === 0 ? 0 : (meta.page - 1) * meta.limit + 1;
   const rangeEnd = Math.min(meta.totalItems, meta.page * meta.limit);
-  const pageNumbers = Array.from({ length: Math.max(1, meta.totalPages) }, (_, i) => i + 1);
+  const visiblePages = getVisiblePages(meta.page, Math.max(1, meta.totalPages));
 
   return (
     <section className="space-y-5">
@@ -207,11 +226,8 @@ export default function SetoranListPage() {
             type="button"
             role="tab"
             aria-selected={status === ''}
-            onClick={() => {
-              setStatus('');
-              setPage(1);
-            }}
-            className={`min-h-[44px] sm:min-h-[36px] rounded-md border px-3 text-xs font-semibold transition-colors ${
+            onClick={() => updateParams({ status: null })}
+            className={`min-h-[44px] sm:min-h-[36px] rounded-full border px-3.5 text-xs font-semibold transition-colors ${
               status === ''
                 ? 'border-moss bg-moss text-white'
                 : 'border-rule-strong bg-surface text-ink-secondary hover:bg-inset hover:text-ink'
@@ -225,11 +241,8 @@ export default function SetoranListPage() {
               type="button"
               role="tab"
               aria-selected={status === opt}
-              onClick={() => {
-                setStatus(opt);
-                setPage(1);
-              }}
-              className={`min-h-[44px] sm:min-h-[36px] rounded-md border px-3 text-xs font-semibold transition-colors ${
+              onClick={() => updateParams({ status: opt })}
+              className={`min-h-[44px] sm:min-h-[36px] rounded-full border px-3.5 text-xs font-semibold transition-colors ${
                 status === opt
                   ? 'border-moss bg-moss text-white'
                   : 'border-rule-strong bg-surface text-ink-secondary hover:bg-inset hover:text-ink'
@@ -242,7 +255,7 @@ export default function SetoranListPage() {
 
         <Link
           to="/setoran/baru"
-          className="inline-flex min-h-[44px] sm:min-h-[40px] items-center justify-center gap-2 rounded-md border border-moss bg-moss px-4 text-sm font-semibold text-white transition-colors hover:bg-moss-hover"
+          className="inline-flex min-h-[44px] sm:min-h-[40px] items-center justify-center gap-2 rounded-full border border-moss bg-moss px-4 text-sm font-semibold text-white transition-colors hover:bg-moss-hover"
         >
           <Plus className="h-4 w-4" weight="bold" aria-hidden="true" />
           Catat Setoran Baru
@@ -250,7 +263,8 @@ export default function SetoranListPage() {
       </div>
 
       {/* Filter & Sort Panel */}
-      <Card className="p-4 sm:p-5">
+      <Card>
+        <CardBody className="p-4 sm:p-5">
         <div className="grid gap-3 md:grid-cols-12">
           <div className="md:col-span-5">
             <label
@@ -276,8 +290,7 @@ export default function SetoranListPage() {
                   type="button"
                   onClick={() => {
                     setSearchInput('');
-                    setDebouncedQ('');
-                    setPage(1);
+                    updateParams({ q: null });
                   }}
                   aria-label="Hapus kata kunci pencarian"
                   className="absolute right-1.5 top-1/2 inline-flex h-8 w-8 -translate-y-1/2 items-center justify-center rounded text-ink-muted hover:bg-inset hover:text-ink"
@@ -298,10 +311,7 @@ export default function SetoranListPage() {
             <Select
               id="filter-bank"
               value={bankSampahId}
-              onChange={(e) => {
-                setBankSampahId(e.target.value);
-                setPage(1);
-              }}
+              onChange={(e) => updateParams({ bankSampahId: e.target.value || null })}
             >
               <option value="">Semua Bank Sampah</option>
               {banks.map((b) => (
@@ -328,9 +338,7 @@ export default function SetoranListPage() {
                   SortByOption,
                   SortOrderOption,
                 ];
-                setSortBy(nextBy);
-                setSortOrder(nextOrder);
-                setPage(1);
+                updateParams({ sortBy: nextBy, sortOrder: nextOrder });
               }}
             >
               <option value="createdAt:desc">Pengajuan Terbaru</option>
@@ -381,10 +389,7 @@ export default function SetoranListPage() {
               <Select
                 id="filter-metode"
                 value={metode}
-                onChange={(e) => {
-                  setMetode(e.target.value as MetodeSetoran | '');
-                  setPage(1);
-                }}
+                onChange={(e) => updateParams({ metode: e.target.value || null })}
               >
                 <option value="">Semua Metode</option>
                 {METODE_OPTIONS.map((opt) => (
@@ -405,10 +410,7 @@ export default function SetoranListPage() {
               <Select
                 id="filter-kategori"
                 value={kategori}
-                onChange={(e) => {
-                  setKategori(e.target.value as KategoriSampah | '');
-                  setPage(1);
-                }}
+                onChange={(e) => updateParams({ kategori: e.target.value || null })}
               >
                 <option value="">Semua Kategori</option>
                 {KATEGORI_OPTIONS.map((opt) => (
@@ -430,10 +432,7 @@ export default function SetoranListPage() {
                 id="filter-date-from"
                 type="date"
                 value={dateFrom}
-                onChange={(e) => {
-                  setDateFrom(e.target.value);
-                  setPage(1);
-                }}
+                onChange={(e) => updateParams({ dateFrom: e.target.value || null })}
               />
             </div>
 
@@ -448,18 +447,16 @@ export default function SetoranListPage() {
                 id="filter-date-to"
                 type="date"
                 value={dateTo}
-                onChange={(e) => {
-                  setDateTo(e.target.value);
-                  setPage(1);
-                }}
+                onChange={(e) => updateParams({ dateTo: e.target.value || null })}
               />
             </div>
           </div>
         )}
+        </CardBody>
       </Card>
 
       {/* Ledger Table & Mobile Reflow */}
-      <Card className="overflow-hidden">
+      <Card innerClassName="overflow-hidden">
         {loading ? (
           <TableSkeleton rows={5} columns={6} label="Memuat daftar setoran..." />
         ) : error ? (
@@ -542,7 +539,7 @@ export default function SetoranListPage() {
                       <td className="whitespace-nowrap px-5 py-3.5 text-right">
                         <Link
                           to={`/setoran/${row.id}`}
-                          className="inline-flex min-h-[36px] items-center justify-center rounded-md border border-rule-strong bg-surface px-3 text-xs font-semibold text-ink transition-colors hover:bg-inset"
+                          className="inline-flex min-h-[36px] items-center justify-center rounded-full border border-rule-strong bg-surface px-3.5 text-xs font-semibold text-ink transition-colors hover:bg-inset"
                         >
                           Buka Tiket
                         </Link>
@@ -602,7 +599,7 @@ export default function SetoranListPage() {
                   variant="outline"
                   size="sm"
                   disabled={meta.page <= 1}
-                  onClick={() => setPage((p) => Math.max(1, p - 1))}
+                  onClick={() => updateParams({ page: String(Math.max(1, meta.page - 1)) }, { resetPage: false })}
                   icon={<CaretLeft className="h-3.5 w-3.5" weight="bold" aria-hidden="true" />}
                   aria-label="Halaman sebelumnya"
                 >
@@ -610,28 +607,38 @@ export default function SetoranListPage() {
                 </Button>
 
                 <div className="hidden items-center gap-1.5 sm:flex">
-                  {pageNumbers.map((num) => (
-                    <button
-                      key={num}
-                      type="button"
-                      onClick={() => setPage(num)}
-                      aria-current={num === meta.page ? 'page' : undefined}
-                      className={`min-h-[36px] min-w-[36px] rounded-md border px-2 font-mono text-xs font-semibold tabular-nums-strict transition-colors ${
-                        num === meta.page
-                          ? 'border-moss bg-moss text-white'
-                          : 'border-rule-strong bg-surface text-ink-secondary hover:bg-inset hover:text-ink'
-                      }`}
-                    >
-                      {num}
-                    </button>
-                  ))}
+                  {visiblePages.map((entry, idx) =>
+                    entry === 'ellipsis' ? (
+                      <span
+                        key={`ellipsis-${idx}`}
+                        className="px-1.5 font-mono text-ink-muted"
+                        aria-hidden="true"
+                      >
+                        …
+                      </span>
+                    ) : (
+                      <button
+                        key={entry}
+                        type="button"
+                        onClick={() => updateParams({ page: String(entry) }, { resetPage: false })}
+                        aria-current={entry === meta.page ? 'page' : undefined}
+                        className={`min-h-[36px] min-w-[36px] rounded-full border px-2 font-mono text-xs font-semibold tabular-nums-strict transition-colors ${
+                          entry === meta.page
+                            ? 'border-moss bg-moss text-white'
+                            : 'border-rule-strong bg-surface text-ink-secondary hover:bg-inset hover:text-ink'
+                        }`}
+                      >
+                        {entry}
+                      </button>
+                    )
+                  )}
                 </div>
 
                 <Button
                   variant="outline"
                   size="sm"
                   disabled={meta.page >= meta.totalPages}
-                  onClick={() => setPage((p) => p + 1)}
+                  onClick={() => updateParams({ page: String(meta.page + 1) }, { resetPage: false })}
                   aria-label="Halaman berikutnya"
                 >
                   <span className="hidden sm:inline">Berikutnya</span>

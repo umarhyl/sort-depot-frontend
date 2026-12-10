@@ -1,7 +1,6 @@
 import { useCallback, useEffect, useMemo, useState, type FormEvent } from 'react';
 import {
   ArrowClockwise,
-  MagnifyingGlass,
   Medal,
   PencilSimple,
   Phone,
@@ -26,6 +25,7 @@ import { Card, CardBody, CardHeader } from '../ui/Card';
 import { FormField, Input, Textarea } from '../ui/FormControls';
 import { ConfirmDialog, Modal } from '../ui/Modal';
 import { EmptyState, ErrorState, TableSkeleton } from '../ui/StateBlocks';
+import { MasterFilterBar } from './MasterFilterBar';
 
 interface WargaFormState {
   nama: string;
@@ -193,24 +193,13 @@ export function WargaTab({ notify }: { notify: MasterTabNotify }) {
         }
       />
 
-      <div className="flex flex-wrap items-center justify-between gap-3 border-b border-rule bg-inset/50 px-4 py-3 sm:px-5">
-        <div className="relative w-full sm:max-w-xs">
-          <MagnifyingGlass
-            className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-ink-muted"
-            aria-hidden="true"
-          />
-          <Input
-            aria-label="Cari data warga"
-            value={search}
-            onChange={(e) => setSearch(e.target.value)}
-            placeholder="Cari nama, nomor telepon, atau alamat"
-            className="pl-9"
-          />
-        </div>
-        <span className="font-mono text-xs text-ink-muted tabular-nums-strict">
-          {filtered.length}/{items.length} warga
-        </span>
-      </div>
+      <MasterFilterBar
+        search={search}
+        onSearchChange={setSearch}
+        searchPlaceholder="Cari nama, nomor telepon, atau alamat"
+        searchAriaLabel="Cari data warga"
+        countLabel={`${filtered.length}/${items.length} warga`}
+      />
 
       {error ? (
         <CardBody>

@@ -1,6 +1,9 @@
 import type { ActorRole, ApiErrorPayload } from '../types/domain';
 
-const API_BASE_URL = (import.meta.env.VITE_API_URL || 'http://localhost:3000/api').replace(/\/$/, '');
+const API_BASE_URL = (
+  (typeof import.meta.env !== 'undefined' ? import.meta.env.VITE_API_URL : undefined) ||
+  'http://localhost:3000/api'
+).replace(/\/$/, '');
 export const ROLE_STORAGE_KEY = 'sortDepotRole';
 
 export class ApiError extends Error {
@@ -21,8 +24,44 @@ export interface ApiFetchOptions extends Omit<RequestInit, 'body'> {
 }
 
 export function getActiveRole(): ActorRole {
-  const stored = localStorage.getItem(ROLE_STORAGE_KEY);
-  return stored === 'WARGA' ? 'WARGA' : 'PENGURUS';
+  try {
+    if (typeof localStorage === 'undefined') return 'PENGURUS';
+    const stored = localStorage.getItem(ROLE_STORAGE_KEY);
+    return stored === 'WARGA' ? 'WARGA' : 'PENGURUS';
+  } catch {
+    return 'PENGURUS';
+  }
+}
+
+export function setActiveRole(role: ActorRole): void {
+  try {
+    if (typeof localStorage !== 'undefined') {
+      localStorage.setItem(ROLE_STORAGE_KEY, role);
+    }
+  } catch {
+    // Storage unavailable
+  }
+}
+
+export function extractApiError(err: unknown): { message: string; code?: string; status?: number } {
+  if (err instanceof ApiError) {
+    return {
+      message: err.message,
+      code: err.code,
+      status: err.status,
+    };
+  }
+  if (err instanceof TypeError) {
+    return {
+      message:
+        'Tidak dapat terhubung ke server API. Pastikan sort-depot-backend berjalan dan konfigurasi VITE_API_URL benar.',
+      code: 'NETWORK_ERROR',
+    };
+  }
+  if (err instanceof Error) {
+    return { message: err.message };
+  }
+  return { message: 'Terjadi kesalahan yang tidak diketahui.' };
 }
 
 export async function apiFetch<T = unknown>(path: string, options: ApiFetchOptions = {}): Promise<T> {

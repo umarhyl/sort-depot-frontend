@@ -9,6 +9,7 @@ interface ButtonProps extends ButtonHTMLAttributes<HTMLButtonElement> {
   size?: ButtonSize;
   loading?: boolean;
   icon?: ReactNode;
+  trailingIcon?: ReactNode;
 }
 
 const variantClasses: Record<ButtonVariant, string> = {
@@ -27,9 +28,9 @@ const variantClasses: Record<ButtonVariant, string> = {
 };
 
 const sizeClasses: Record<ButtonSize, string> = {
-  sm: 'min-h-[44px] sm:min-h-[36px] px-3 text-xs gap-1.5 rounded-md',
-  md: 'min-h-[44px] sm:min-h-[40px] px-4 text-sm gap-2 rounded-md',
-  lg: 'min-h-[46px] px-5 text-sm gap-2 rounded-md',
+  sm: 'min-h-[44px] sm:min-h-[36px] px-3.5 text-xs gap-1.5 rounded-full',
+  md: 'min-h-[44px] sm:min-h-[40px] px-4 text-sm gap-2 rounded-full',
+  lg: 'min-h-[46px] px-5 text-sm gap-2 rounded-full',
 };
 
 export function Button({
@@ -37,17 +38,19 @@ export function Button({
   size = 'md',
   loading = false,
   icon,
+  trailingIcon,
   disabled,
   className = '',
   children,
   type = 'button',
   ...props
 }: ButtonProps) {
+  const isFilled = variant === 'primary' || variant === 'danger' || variant === 'warning';
   return (
     <button
       type={type}
       disabled={disabled || loading}
-      className={`inline-flex items-center justify-center whitespace-nowrap font-semibold transition-colors duration-150 disabled:opacity-50 ${variantClasses[variant]} ${sizeClasses[size]} ${className}`}
+      className={`group inline-flex items-center justify-center whitespace-nowrap font-semibold transition-[color,background-color,border-color,transform] duration-150 ease-[cubic-bezier(0.23,1,0.32,1)] active:scale-[0.97] disabled:opacity-50 ${variantClasses[variant]} ${sizeClasses[size]} ${trailingIcon ? 'pr-2' : ''} ${className}`}
       {...props}
     >
       {loading ? (
@@ -56,6 +59,16 @@ export function Button({
         icon
       )}
       {children}
+      {trailingIcon && !loading && (
+        <span
+          aria-hidden="true"
+          className={`ml-0.5 inline-flex h-6 w-6 shrink-0 items-center justify-center rounded-full transition-transform duration-200 ease-[cubic-bezier(0.23,1,0.32,1)] group-hover:translate-x-0.5 group-hover:-translate-y-0.5 ${
+            isFilled ? 'bg-white/15 text-white' : 'bg-ink/5 text-ink'
+          }`}
+        >
+          {trailingIcon}
+        </span>
+      )}
     </button>
   );
 }

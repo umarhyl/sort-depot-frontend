@@ -2,7 +2,6 @@ import { useCallback, useEffect, useMemo, useState, type FormEvent } from 'react
 import {
   ArrowClockwise,
   Buildings,
-  MagnifyingGlass,
   PencilSimple,
   Plus,
   Power,
@@ -23,6 +22,7 @@ import { Card, CardBody, CardHeader } from '../ui/Card';
 import { FormField, Input, Select, Textarea } from '../ui/FormControls';
 import { ConfirmDialog, Modal } from '../ui/Modal';
 import { EmptyState, ErrorState, TableSkeleton } from '../ui/StateBlocks';
+import { MasterFilterBar } from './MasterFilterBar';
 
 export interface MasterTabNotify {
   success: (title: string, description?: string) => void;
@@ -221,37 +221,25 @@ export function BankSampahTab({ notify }: { notify: MasterTabNotify }) {
         }
       />
 
-      <div className="flex flex-wrap items-center justify-between gap-3 border-b border-rule bg-inset/50 px-4 py-3 sm:px-5">
-        <div className="relative w-full sm:max-w-xs">
-          <MagnifyingGlass
-            className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-ink-muted"
-            aria-hidden="true"
-          />
-          <Input
-            aria-label="Cari bank sampah"
-            value={search}
-            onChange={(e) => setSearch(e.target.value)}
-            placeholder="Cari nama, kecamatan, atau alamat"
-            className="pl-9"
-          />
+      <MasterFilterBar
+        search={search}
+        onSearchChange={setSearch}
+        searchPlaceholder="Cari nama, kecamatan, atau alamat"
+        searchAriaLabel="Cari bank sampah"
+        countLabel={`${filtered.length}/${items.length} data`}
+      >
+        <div className="w-40">
+          <Select
+            aria-label="Filter status aktif bank sampah"
+            value={statusFilter}
+            onChange={(e) => setStatusFilter(e.target.value as 'ALL' | 'AKTIF' | 'NONAKTIF')}
+          >
+            <option value="ALL">Semua Status</option>
+            <option value="AKTIF">Aktif</option>
+            <option value="NONAKTIF">Nonaktif</option>
+          </Select>
         </div>
-        <div className="flex flex-wrap items-center gap-2.5">
-          <div className="w-40">
-            <Select
-              aria-label="Filter status aktif bank sampah"
-              value={statusFilter}
-              onChange={(e) => setStatusFilter(e.target.value as 'ALL' | 'AKTIF' | 'NONAKTIF')}
-            >
-              <option value="ALL">Semua Status</option>
-              <option value="AKTIF">Aktif</option>
-              <option value="NONAKTIF">Nonaktif</option>
-            </Select>
-          </div>
-          <span className="whitespace-nowrap font-mono text-xs text-ink-muted tabular-nums-strict">
-            {filtered.length}/{items.length} data
-          </span>
-        </div>
-      </div>
+      </MasterFilterBar>
 
       {error ? (
         <CardBody>
