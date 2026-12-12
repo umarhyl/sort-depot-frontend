@@ -58,12 +58,11 @@ function getToneColor(tone: Particle['tone'], isDark: boolean, alpha: number): s
 }
 
 /**
- * 5-layer dynamic Botanical Foundry Living Backdrop:
+ * Dynamic Botanical Foundry Living Backdrop:
  * 1) Shifting Botanical Aurora Orbs (route-aware)
  * 2) Pointer-Reactive Botanical Spotlight
  * 3) Architectural Drafting Dot Matrix (inverse parallax)
- * 4) Kinetic Topographic Pulse Traces & Rotating Astrolabe Rings
- * 5) Interactive 2D Canvas Botanical Particle Field
+ * 4) Interactive 2D Canvas Luminous Light Motes
  */
 export function LivingBackdrop({ darkMode, routeKey }: LivingBackdropProps) {
   const rootRef = useRef<HTMLDivElement | null>(null);
@@ -159,41 +158,7 @@ export function LivingBackdrop({ darkMode, routeKey }: LivingBackdropProps) {
         }
       }
 
-      // Hairline filament links between nearby particles
-      ctx.lineWidth = 0.7;
-      for (let i = 0; i < particles.length; i++) {
-        const a = particles[i];
-        for (let j = i + 1; j < particles.length; j++) {
-          const b = particles[j];
-          const dx = a.x - b.x;
-          const dy = a.y - b.y;
-          const dist = Math.hypot(dx, dy);
-          if (dist < 115) {
-            const alpha = ((115 - dist) / 115) * (isDark ? 0.16 : 0.13);
-            ctx.strokeStyle = getToneColor('moss', isDark, alpha);
-            ctx.beginPath();
-            ctx.moveTo(a.x, a.y);
-            ctx.lineTo(b.x, b.y);
-            ctx.stroke();
-          }
-        }
-
-        if (pointerActive && finePointerQuery.matches) {
-          const dx = a.x - currentX;
-          const dy = a.y - currentY;
-          const dist = Math.hypot(dx, dy);
-          if (dist < 130) {
-            const alpha = ((130 - dist) / 130) * (isDark ? 0.22 : 0.16);
-            ctx.strokeStyle = getToneColor('copper', isDark, alpha);
-            ctx.beginPath();
-            ctx.moveTo(a.x, a.y);
-            ctx.lineTo(currentX, currentY);
-            ctx.stroke();
-          }
-        }
-      }
-
-      // Draw botanical particles
+      // Draw luminous botanical motes
       for (let i = 0; i < particles.length; i++) {
         const p = particles[i];
         let boost = 0;
@@ -352,75 +317,7 @@ export function LivingBackdrop({ darkMode, routeKey }: LivingBackdropProps) {
         }}
       />
 
-      {/* Layer 4: Kinetic Topographic Pulse Traces & Rotating Foundry Astrolabe */}
-      <svg
-        viewBox="0 0 1440 900"
-        fill="none"
-        preserveAspectRatio="xMidYMid slice"
-        className="absolute inset-0 h-full w-full"
-        style={{
-          transform:
-            'translate3d(calc(var(--bg-px, 0px) * 0.4), calc(var(--bg-py, 0px) * 0.4 + var(--bg-scroll, 0px) * -0.06), 0)',
-        }}
-      >
-        <g className="text-ink opacity-[0.11] dark:opacity-[0.16]">
-          <path
-            d="M-120 180 C 240 60, 480 280, 860 150 C 1140 55, 1340 140, 1560 90"
-            stroke="currentColor"
-            strokeWidth="1.25"
-          />
-          <path
-            d="M-120 245 C 260 120, 510 340, 890 215 C 1170 120, 1370 205, 1560 155"
-            stroke="currentColor"
-            strokeWidth="1"
-            strokeDasharray="6 8"
-          />
-          <path
-            d="M-100 500 C 220 420, 560 590, 940 470 C 1200 390, 1380 460, 1560 420"
-            stroke="currentColor"
-            strokeWidth="0.9"
-            strokeDasharray="3 7"
-          />
-          <path
-            d="M-80 740 C 310 620, 620 820, 990 670 C 1230 570, 1410 640, 1560 590"
-            stroke="currentColor"
-            strokeWidth="1.25"
-          />
-        </g>
-
-        {/* Animated data-pulse traces along topographic contours */}
-        <path
-          d="M-120 180 C 240 60, 480 280, 860 150 C 1140 55, 1340 140, 1560 90"
-          stroke="currentColor"
-          strokeWidth="2"
-          strokeLinecap="round"
-          strokeDasharray="150 1590"
-          className="sd-trace-flow text-moss-text opacity-55 dark:opacity-70"
-        />
-        <path
-          d="M-80 740 C 310 620, 620 820, 990 670 C 1230 570, 1410 640, 1560 590"
-          stroke="currentColor"
-          strokeWidth="1.75"
-          strokeLinecap="round"
-          strokeDasharray="150 1590"
-          className="sd-trace-flow-alt text-copper-text opacity-45 dark:opacity-60"
-        />
-
-        {/* Dual opposing rotating calibration/astrolabe rings centered at (1190, 220) */}
-        <g transform="translate(1190 220)">
-          <g className="sd-orbit-cw text-moss-text opacity-25 dark:opacity-35">
-            <circle r="190" stroke="currentColor" strokeWidth="1.2" strokeDasharray="12 10" />
-            <circle cx="0" cy="-190" r="4" fill="currentColor" />
-            <circle cx="190" cy="0" r="3" fill="currentColor" />
-          </g>
-          <g className="sd-orbit-ccw text-copper-text opacity-20 dark:opacity-30">
-            <circle r="260" stroke="currentColor" strokeWidth="1" strokeDasharray="4 10" />
-            <path d="M-270 0 H-250 M250 0 H270 M0 -270 V-250 M0 250 V270" stroke="currentColor" strokeWidth="1.2" />
-          </g>
-        </g>
-      </svg>
-
-      {/* Layer 5: Interactive Canvas Botanical Particle Field */}
+      {/* Layer 4: Interactive Canvas Luminous Light Motes */}
       <canvas ref={canvasRef} className="absolute inset-0 h-full w-full" />
     </div>
   );

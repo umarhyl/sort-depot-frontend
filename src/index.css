@@ -311,33 +311,6 @@
     }
   }
 
-  @keyframes sd-orbit-cw {
-    from {
-      transform: rotate(0deg);
-    }
-    to {
-      transform: rotate(360deg);
-    }
-  }
-
-  @keyframes sd-orbit-ccw {
-    from {
-      transform: rotate(360deg);
-    }
-    to {
-      transform: rotate(0deg);
-    }
-  }
-
-  @keyframes sd-trace-flow {
-    from {
-      stroke-dashoffset: 1740;
-    }
-    to {
-      stroke-dashoffset: 0;
-    }
-  }
-
   .sd-aurora-a {
     animation: sd-aurora-a 18s ease-in-out infinite alternate;
     will-change: transform;
@@ -351,24 +324,6 @@
   .sd-aurora-c {
     animation: sd-aurora-c 27s ease-in-out infinite alternate;
     will-change: transform;
-  }
-
-  .sd-orbit-cw {
-    animation: sd-orbit-cw 68s linear infinite;
-    will-change: transform;
-  }
-
-  .sd-orbit-ccw {
-    animation: sd-orbit-ccw 96s linear infinite;
-    will-change: transform;
-  }
-
-  .sd-trace-flow {
-    animation: sd-trace-flow 12s linear infinite;
-  }
-
-  .sd-trace-flow-alt {
-    animation: sd-trace-flow 17s linear infinite reverse;
   }
 
   .sd-dot-grid {
@@ -437,11 +392,7 @@
 
   .sd-aurora-a,
   .sd-aurora-b,
-  .sd-aurora-c,
-  .sd-orbit-cw,
-  .sd-orbit-ccw,
-  .sd-trace-flow,
-  .sd-trace-flow-alt {
+  .sd-aurora-c {
     animation: none !important;
   }
 }

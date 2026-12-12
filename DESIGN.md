@@ -6,12 +6,11 @@ Reading this as: Operational web application (monitoring dashboard, deposit ledg
 ## Identity & Character
 Sort Depot tracks real physical materials (plastic bottles, cardboard, cooking oil, metal, glass, e-waste) moving into neighborhood waste banks with hard warehouse capacity limits. The interface combines editorial print craft with machined weigh-station hardware:
 - **Warm Stone Paper (`#F5F0E6`)** and **Crisp Parchment (`#FCFBF8`)** surfaces in Light mode, paired with **Deep Foundry Charcoal (`#111210`)** and **Elevated Slate-Moss (`#1A1D19`)** in Dark mode.
-- **5-Layer Dynamic Living Backdrop (`LivingBackdrop`):**
+- **4-Layer Dynamic Living Backdrop (`LivingBackdrop`):**
   1. **Shifting Botanical Aurora Orbs:** Three route-aware blurred radial pools (Forest Moss, Warm Copper, Mineral Steel) drifting with GPU `translate3d` keyframes and smooth route transitions.
   2. **Pointer-Reactive Botanical Spotlight & Parallax:** Fine-pointer spotlight following the cursor via lerped CSS custom properties (`--bg-mx`, `--bg-my`, `--bg-px`, `--bg-py`, `--bg-scroll`).
   3. **Architectural Drafting Dot Matrix:** Radial-masked micro-dot grid (`.sd-dot-grid`) with subtle inverse parallax.
-  4. **Kinetic Topographic Pulse Traces & Foundry Astrolabe:** Surabaya elevation contour arcs overlaid with animated `stroke-dashoffset` pulse traces and opposing rotating calibration rings.
-  5. **Interactive 2D Canvas Particle Field:** Deterministic botanical particle field with gentle upward drift, cursor deflection, and hairline filament links, honoring `prefers-reduced-motion: reduce` and `document.hidden`.
+  4. **Interactive 2D Canvas Luminous Light Motes:** Deterministic floating botanical motes with gentle upward drift and soft cursor deflection, honoring `prefers-reduced-motion: reduce` and `document.hidden`.
 - **Core Brand (Forest Moss `#1B5E42` / `#5FD19F` dark)** grounds recycling operations and anchors the editorial summary folio.
 - **One Deliberate Accent (Copper Amber `#9A4208` / `#F4B064` dark)** appears strictly for capacity warnings (`>=80%`), pending verification attention, and active triage highlights.
 - **Haptic Double-Bezel & Weigh-Slip Motif:** Nested machined card trays (`rounded-[1.35rem]` outer shell + concentric inner surface), perforated weigh-slip notches, tilted rubber status stamps, deterministic SVG barcodes, and vertical warehouse capacity silos.
