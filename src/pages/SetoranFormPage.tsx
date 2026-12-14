@@ -70,7 +70,7 @@ export default function SetoranFormPage() {
   const { id } = useParams();
   const isEdit = Boolean(id);
   const navigate = useNavigate();
-  const { role } = useOutletContext<AppOutletContext>();
+  const { role, user } = useOutletContext<AppOutletContext>();
   const errorBannerRef = useRef<HTMLDivElement | null>(null);
   const bankAbortRef = useRef<AbortController | null>(null);
 
@@ -146,6 +146,10 @@ export default function SetoranFormPage() {
           if (controller.signal.aborted) return;
           setWargaList(baseOptions.warga);
           setBankList(baseOptions.bankSampah);
+          if (role === 'WARGA') {
+            const ownId = user.wargaId ?? baseOptions.warga[0]?.id;
+            if (ownId) setWargaId(String(ownId));
+          }
         }
       } catch (err) {
         if ((err as Error)?.name === 'AbortError') return;
@@ -160,7 +164,7 @@ export default function SetoranFormPage() {
     return () => {
       controller.abort();
     };
-  }, [id, isEdit]);
+  }, [id, isEdit, role, user.wargaId]);
 
   const handleBankChange = async (newBankId: string) => {
     bankAbortRef.current?.abort();
@@ -396,21 +400,37 @@ export default function SetoranFormPage() {
             />
             <CardBody className="space-y-4">
               <div className="grid gap-4 sm:grid-cols-2">
-                <FormField label="Warga Penyetor" htmlFor="wargaId" required>
-                  <Select
-                    id="wargaId"
-                    value={wargaId}
-                    onChange={(e) => setWargaId(e.target.value)}
-                    required
-                  >
-                    <option value="">Pilih warga penyetor</option>
-                    {wargaList.map((w) => (
-                      <option key={w.id} value={String(w.id)}>
-                        {w.nama} ({w.noTelepon})
-                      </option>
-                    ))}
-                  </Select>
-                </FormField>
+                {role === 'WARGA' ? (
+                  <FormField label="Warga Penyetor" htmlFor="wargaIdReadonly">
+                    <div
+                      id="wargaIdReadonly"
+                      className="flex min-h-[42px] items-center justify-between rounded-lg border border-rule bg-inset/70 px-3 py-2 text-sm text-ink"
+                    >
+                      <span className="truncate font-semibold">
+                        {selectedWarga?.nama ?? user.warga?.nama ?? user.nama}
+                      </span>
+                      <span className="ml-2 shrink-0 font-mono text-xs text-ink-muted">
+                        {selectedWarga?.noTelepon ?? user.warga?.noTelepon ?? ''}
+                      </span>
+                    </div>
+                  </FormField>
+                ) : (
+                  <FormField label="Warga Penyetor" htmlFor="wargaId" required>
+                    <Select
+                      id="wargaId"
+                      value={wargaId}
+                      onChange={(e) => setWargaId(e.target.value)}
+                      required
+                    >
+                      <option value="">Pilih warga penyetor</option>
+                      {wargaList.map((w) => (
+                        <option key={w.id} value={String(w.id)}>
+                          {w.nama} ({w.noTelepon})
+                        </option>
+                      ))}
+                    </Select>
+                  </FormField>
+                )}
 
                 <FormField label="Bank Sampah Tujuan" htmlFor="bankSampahId" required>
                   <Select

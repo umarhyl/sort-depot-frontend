@@ -70,6 +70,7 @@ export async function apiFetch<T = unknown>(path: string, options: ApiFetchOptio
 
   const response = await fetch(`${API_BASE_URL}${path}`, {
     ...rest,
+    credentials: 'include',
     headers: {
       'X-Actor-Role': roleLabel,
       ...(body !== undefined ? { 'Content-Type': 'application/json' } : {}),

@@ -1,18 +1,19 @@
 import { useEffect, useRef, useState, type ReactNode } from 'react';
-import { Link, NavLink, Outlet, useLocation } from 'react-router';
+import { Link, NavLink, Outlet, useLocation, useNavigate } from 'react-router';
 import {
   ClipboardText,
   Gauge,
   Moon,
   NotePencil,
   ShieldCheck,
+  SignOut,
   Sun,
   User,
   Warehouse,
 } from '@phosphor-icons/react';
-import { getActiveRole, setActiveRole } from '../lib/api';
+import { useAuth } from '../lib/authContext';
 import { LivingBackdrop } from '../components/layout/LivingBackdrop';
-import type { ActorRole, AppOutletContext } from '../types/domain';
+import type { AppOutletContext } from '../types/domain';
 
 const THEME_STORAGE_KEY = 'sort_depot_theme';
 
@@ -54,8 +55,6 @@ const navItems: NavItem[] = [
     pengurusOnly: true,
   },
 ];
-
-const roles: ActorRole[] = ['WARGA', 'PENGURUS'];
 
 function getPageMeta(pathname: string): {
   titleLead: string;
@@ -131,8 +130,10 @@ function SortDepotMark() {
 }
 
 export default function AppLayout() {
-  const [role, setRoleState] = useState<ActorRole>(getActiveRole);
+  const { user, logout } = useAuth();
+  const navigate = useNavigate();
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+  const [loggingOut, setLoggingOut] = useState(false);
   const [darkMode, setDarkMode] = useState(() =>
     typeof document !== 'undefined' ? document.documentElement.classList.contains('dark') : false
   );
@@ -141,9 +142,14 @@ export default function AppLayout() {
   const mobileCloseRef = useRef<HTMLButtonElement | null>(null);
   const location = useLocation();
 
-  const setRole = (nextRole: ActorRole) => {
-    setActiveRole(nextRole);
-    setRoleState(nextRole);
+  const handleLogout = async () => {
+    setLoggingOut(true);
+    try {
+      await logout();
+      navigate('/login', { replace: true });
+    } finally {
+      setLoggingOut(false);
+    }
   };
 
   const toggleTheme = () => {
@@ -158,10 +164,6 @@ export default function AppLayout() {
       return next;
     });
   };
-
-  useEffect(() => {
-    setActiveRole(role);
-  }, [role]);
 
   useEffect(() => {
     setMobileMenuOpen(false);
@@ -185,8 +187,11 @@ export default function AppLayout() {
     mobileTriggerRef.current?.focus();
   };
 
+  const role = user?.role ?? 'WARGA';
   const visibleNav = navItems.filter((item) => !item.pengurusOnly || role === 'PENGURUS');
   const pageMeta = getPageMeta(location.pathname);
+
+  if (!user) return null;
 
   return (
     <div className="relative flex min-h-screen flex-col bg-canvas text-ink">
@@ -240,32 +245,35 @@ export default function AppLayout() {
           </div>
 
           <div className="flex shrink-0 items-center gap-1.5">
-            <div
-              className="hidden items-center gap-1 rounded-full border border-rule bg-inset/80 p-1 text-xs font-semibold sm:inline-flex"
-              role="group"
-              aria-label="Pengalih peran pengguna"
-            >
-              {roles.map((option) => (
-                <button
-                  key={option}
-                  type="button"
-                  onClick={() => setRole(option)}
-                  aria-pressed={role === option}
-                  className={`inline-flex min-h-[30px] items-center gap-1.5 rounded-full px-3 transition-[color,background-color,transform] duration-150 ease-[cubic-bezier(0.23,1,0.32,1)] active:scale-[0.97] ${
-                    role === option
-                      ? 'bg-moss text-white'
-                      : 'text-ink-secondary hover:bg-surface hover:text-ink'
-                  }`}
-                >
-                  {option === 'PENGURUS' ? (
-                    <ShieldCheck className="h-3.5 w-3.5" weight="bold" aria-hidden="true" />
-                  ) : (
-                    <User className="h-3.5 w-3.5" weight="bold" aria-hidden="true" />
-                  )}
-                  <span>{option === 'WARGA' ? 'Warga' : 'Pengurus'}</span>
-                </button>
-              ))}
+            <div className="hidden items-center gap-2 rounded-full border border-rule bg-inset/80 py-1 pl-2.5 pr-1 text-xs sm:inline-flex">
+              {role === 'PENGURUS' ? (
+                <ShieldCheck className="h-3.5 w-3.5 text-moss-text" weight="bold" aria-hidden="true" />
+              ) : (
+                <User className="h-3.5 w-3.5 text-steel-text" weight="bold" aria-hidden="true" />
+              )}
+              <span className="max-w-[130px] truncate font-semibold text-ink">{user.nama}</span>
+              <span
+                className={`rounded-full px-2 py-0.5 text-[10px] font-bold ${
+                  role === 'PENGURUS'
+                    ? 'bg-moss text-white'
+                    : 'bg-steel-tint text-steel-ink'
+                }`}
+              >
+                {role === 'PENGURUS' ? 'Pengurus' : 'Warga'}
+              </span>
             </div>
+
+            <button
+              type="button"
+              onClick={() => void handleLogout()}
+              disabled={loggingOut}
+              aria-label="Keluar dari akun"
+              title="Keluar"
+              className="hidden min-h-[38px] items-center gap-1.5 rounded-full border border-rule-strong/70 bg-surface px-3 text-xs font-semibold text-ink-secondary transition-colors hover:bg-terracotta-tint hover:text-terracotta-ink sm:inline-flex"
+            >
+              <SignOut className="h-3.5 w-3.5" weight="bold" aria-hidden="true" />
+              <span>Keluar</span>
+            </button>
 
             <button
               type="button"
@@ -361,25 +369,20 @@ export default function AppLayout() {
               </nav>
 
               <div className="space-y-3 border-t border-dashed border-rule pt-4">
-                <div>
-                  <p className="mb-2 text-xs font-semibold text-ink-muted">Ganti Peran Aktif</p>
-                  <div className="grid grid-cols-2 gap-2" role="group" aria-label="Pengalih peran">
-                    {roles.map((option) => (
-                      <button
-                        key={option}
-                        type="button"
-                        onClick={() => setRole(option)}
-                        aria-pressed={role === option}
-                        className={`inline-flex min-h-[44px] items-center justify-center gap-1.5 rounded-full border px-3 text-xs font-semibold transition-colors ${
-                          role === option
-                            ? 'border-moss bg-moss text-white'
-                            : 'border-rule-strong bg-inset text-ink-secondary hover:bg-surface'
-                        }`}
-                      >
-                        {option === 'WARGA' ? 'Warga' : 'Pengurus'}
-                      </button>
-                    ))}
+                <div className="flex items-center justify-between gap-2 rounded-2xl border border-rule bg-inset/60 px-3.5 py-2.5">
+                  <div className="min-w-0">
+                    <p className="truncate text-xs font-bold text-ink">{user.nama}</p>
+                    <p className="truncate font-mono text-[11px] text-ink-muted">{user.username}</p>
                   </div>
+                  <span
+                    className={`shrink-0 rounded-full px-2.5 py-0.5 text-[10px] font-bold ${
+                      role === 'PENGURUS'
+                        ? 'bg-moss text-white'
+                        : 'bg-steel-tint text-steel-ink'
+                    }`}
+                  >
+                    {role === 'PENGURUS' ? 'Pengurus' : 'Warga'}
+                  </span>
                 </div>
 
                 <button
@@ -394,6 +397,16 @@ export default function AppLayout() {
                   ) : (
                     <Moon className="h-4 w-4 text-ink-secondary" weight="duotone" aria-hidden="true" />
                   )}
+                </button>
+
+                <button
+                  type="button"
+                  onClick={() => void handleLogout()}
+                  disabled={loggingOut}
+                  className="flex min-h-[44px] w-full items-center justify-center gap-2 rounded-full border border-terracotta-border bg-terracotta-tint px-4 text-xs font-semibold text-terracotta-ink hover:opacity-90"
+                >
+                  <SignOut className="h-4 w-4" weight="bold" aria-hidden="true" />
+                  <span>Keluar dari Akun</span>
                 </button>
               </div>
             </div>
@@ -431,7 +444,7 @@ export default function AppLayout() {
         </div>
 
         <div key={location.pathname} className="sd-page-enter">
-          <Outlet context={{ role, setRole } satisfies AppOutletContext} />
+          <Outlet context={{ role, user } satisfies AppOutletContext} />
         </div>
       </main>
 

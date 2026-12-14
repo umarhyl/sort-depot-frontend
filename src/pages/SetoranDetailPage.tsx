@@ -51,7 +51,7 @@ interface ActionErrorState {
 export default function SetoranDetailPage() {
   const { id } = useParams();
   const navigate = useNavigate();
-  const { role, setRole } = useOutletContext<AppOutletContext>();
+  const { role } = useOutletContext<AppOutletContext>();
   const toast = useToast();
 
   const [detail, setDetail] = useState<SetoranDetail | null>(null);
@@ -440,19 +440,9 @@ export default function SetoranDetailPage() {
       </Card>
 
       {!isPengurus && (isDiajukan || isDisetujui) && (
-        <div className="flex flex-wrap items-center justify-between gap-3 rounded-lg border border-steel-border bg-steel-tint px-4 py-3 text-xs text-steel-ink">
-          <span>
-            Anda sedang berada di <strong>Mode Warga</strong>. Untuk menyetujui, menolak,
-            menyelesaikan, atau membatalkan setoran ini, beralih ke <strong>Mode Pengurus</strong>.
-          </span>
-          <Button
-            variant="outline"
-            size="sm"
-            onClick={() => setRole('PENGURUS')}
-            icon={<ShieldCheck className="h-3.5 w-3.5" weight="bold" aria-hidden="true" />}
-          >
-            Beralih ke Mode Pengurus
-          </Button>
+        <div className="rounded-lg border border-steel-border bg-steel-tint px-4 py-3 text-xs text-steel-ink">
+          Status tiket setoran diproses dan diverifikasi oleh{' '}
+          <strong>Pengurus Bank Sampah</strong>.
         </div>
       )}
 
