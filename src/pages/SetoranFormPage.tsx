@@ -113,14 +113,9 @@ export default function SetoranFormPage() {
       setLoadError(null);
       try {
         if (isEdit && id) {
-          const [baseOptions, detail] = await Promise.all([
-            fetchSetoranFormOptions(undefined, controller.signal),
-            fetchSetoranDetail(id, controller.signal),
-          ]);
+          const detail = await fetchSetoranDetail(id, controller.signal);
           if (controller.signal.aborted) return;
 
-          setWargaList(baseOptions.warga);
-          setBankList(baseOptions.bankSampah);
           setEditStatus(detail.status);
           setWargaId(String(detail.warga.id));
           setBankSampahId(String(detail.bankSampah.id));
@@ -130,6 +125,8 @@ export default function SetoranFormPage() {
 
           const bankOpts = await fetchSetoranFormOptions(detail.bankSampah.id, controller.signal);
           if (controller.signal.aborted) return;
+          setWargaList(bankOpts.warga);
+          setBankList(bankOpts.bankSampah);
           setJenisList(bankOpts.jenisSampah);
 
           const mappedRows = detail.detailSetoran.map((d, idx) => ({

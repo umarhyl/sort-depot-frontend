@@ -102,14 +102,15 @@ export function DashboardPage() {
         if (status) params.set('status', status);
         const query = params.toString();
 
-        const [bankList, summaryRes] = await Promise.all([
-          banks.length > 0 ? Promise.resolve(banks) : fetchBankSampahList(),
-          apiFetch<ApiResponse<DashboardSummaryData>>(
-            `/dashboard/summary${query ? `?${query}` : ''}`
-          ),
-        ]);
+        if (banks.length === 0) {
+          void fetchBankSampahList()
+            .then(setBanks)
+            .catch((err) => setError(extractApiError(err).message));
+        }
+        const summaryRes = await apiFetch<ApiResponse<DashboardSummaryData>>(
+          `/dashboard/summary${query ? `?${query}` : ''}`
+        );
 
-        if (banks.length === 0) setBanks(bankList);
         setSummary(summaryRes.data);
         setLastUpdated(new Date());
         setSecondsLeft(AUTO_REFRESH_SECONDS);
