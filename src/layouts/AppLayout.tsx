@@ -1,481 +1,334 @@
-import { useEffect, useRef, useState, type ReactNode } from 'react';
-import { Link, NavLink, Outlet, useLocation, useNavigate } from 'react-router';
+import { useEffect, useState } from 'react';
+import { NavLink, Outlet, useLocation, useNavigate } from 'react-router';
 import {
-  ClipboardText,
-  Gauge,
+  Database,
+  List,
   Moon,
-  NotePencil,
-  ShieldCheck,
+  PlusCircle,
+  Receipt,
   SignOut,
+  SquaresFour,
   Sun,
-  User,
-  Warehouse,
+  UserCircle,
+  X,
 } from '@phosphor-icons/react';
+import type { ActorRole, AppOutletContext, AuthUser } from '../types/domain';
 import { useAuth } from '../lib/authContext';
+import { useToast } from '../components/ui/Toast';
 import { LivingBackdrop } from '../components/layout/LivingBackdrop';
-import type { AppOutletContext } from '../types/domain';
+import {
+  SidebarLeavesAccent,
+  SortDepotRecycleMark,
+  SunburstAccent,
+} from '../components/illustrations/EcoIllustrations';
 
-const THEME_STORAGE_KEY = 'sort_depot_theme';
+export type { AppOutletContext, AuthUser };
 
-interface NavItem {
-  to: string;
-  label: string;
-  shortLabel: string;
-  icon: ReactNode;
-  end?: boolean;
-  pengurusOnly?: boolean;
-}
-
-const navItems: NavItem[] = [
-  {
-    to: '/',
-    label: 'Dashboard',
-    shortLabel: 'Pantau',
-    icon: <Gauge className="h-4 w-4 shrink-0" weight="duotone" />,
-    end: true,
-  },
-  {
-    to: '/setoran',
-    label: 'Daftar Setoran',
-    shortLabel: 'Setoran',
-    icon: <ClipboardText className="h-4 w-4 shrink-0" weight="duotone" />,
-    end: true,
-  },
-  {
-    to: '/setoran/baru',
-    label: 'Catat Setoran',
-    shortLabel: 'Catat',
-    icon: <NotePencil className="h-4 w-4 shrink-0" weight="duotone" />,
-  },
-  {
-    to: '/master',
-    label: 'Master & Gudang',
-    shortLabel: 'Gudang',
-    icon: <Warehouse className="h-4 w-4 shrink-0" weight="duotone" />,
-    pengurusOnly: true,
-  },
+const navItems = [
+  { to: '/', label: 'Dashboard', icon: SquaresFour, end: true, pengurusOnly: false },
+  { to: '/setoran', label: 'Setoran', icon: Receipt, end: true, pengurusOnly: false },
+  { to: '/setoran/baru', label: 'Input Setoran', icon: PlusCircle, end: true, pengurusOnly: false },
+  { to: '/master', label: 'Master Data', icon: Database, end: true, pengurusOnly: true },
 ];
 
-function getPageMeta(pathname: string): {
-  titleLead: string;
-  titleItalic: string;
-  subtitle: string;
-} {
+function getHeaderTitle(pathname: string, role: ActorRole): { title: string; showSunburst: boolean } {
   if (pathname === '/') {
     return {
-      titleLead: 'Pantauan Operasional',
-      titleItalic: 'Depot',
-      subtitle: 'Antrean verifikasi, level silo gudang, dan distribusi sampah terpilah',
-    };
-  }
-  if (pathname === '/setoran') {
-    return {
-      titleLead: 'Arsip & Daftar',
-      titleItalic: 'Setoran',
-      subtitle: 'Pencarian transaksi, filter status, dan tindak lanjut pengajuan warga',
+      title: role === 'PENGURUS' ? 'Halo, Pengurus!' : 'Halo, Warga!',
+      showSunburst: true,
     };
   }
   if (pathname === '/setoran/baru') {
-    return {
-      titleLead: 'Catat',
-      titleItalic: 'Setoran Baru',
-      subtitle: 'Formulir timbang sampah terpilah multi-kategori dengan estimasi real-time',
-    };
-  }
-  if (pathname.startsWith('/setoran/') && pathname.endsWith('/edit')) {
-    return {
-      titleLead: 'Ubah Pengajuan',
-      titleItalic: 'Setoran',
-      subtitle: 'Perbarui rincian item selama status tiket masih Diajukan',
-    };
+    return { title: 'Input Setoran', showSunburst: false };
   }
   if (pathname.startsWith('/setoran/')) {
-    return {
-      titleLead: 'Rincian',
-      titleItalic: 'Tiket Timbang',
-      subtitle: 'Rincian item sampah, kendali status, stempel, dan jejak log audit',
-    };
+    return { title: 'Detail Setoran', showSunburst: false };
   }
-  if (pathname === '/master') {
-    return {
-      titleLead: 'Master &',
-      titleItalic: 'Kapasitas Gudang',
-      subtitle: 'Kelola bank sampah, katalog tarif poin, data warga, dan pengangkutan',
-    };
+  if (pathname.startsWith('/setoran')) {
+    return { title: 'Daftar Setoran', showSunburst: false };
   }
-  return {
-    titleLead: 'Sort',
-    titleItalic: 'Depot',
-    subtitle: 'Sistem Operasional Bank Sampah',
-  };
+  if (pathname.startsWith('/master')) {
+    return { title: 'Master Data', showSunburst: false };
+  }
+  return { title: 'Sort Depot', showSunburst: false };
 }
 
-function SortDepotMark() {
-  return (
-    <svg
-      viewBox="0 0 32 32"
-      width="30"
-      height="30"
-      fill="none"
-      aria-hidden="true"
-      className="h-7 w-7 shrink-0"
-    >
-      <rect x="1" y="1" width="30" height="30" rx="8" className="fill-moss stroke-moss" strokeWidth="2" />
-      <rect x="6" y="13" width="5" height="12" rx="1" fill="#FCFBF8" />
-      <rect x="13.5" y="8" width="5" height="17" rx="1" fill="#FCFBF8" />
-      <rect x="21" y="16" width="5" height="9" rx="1" fill="#F4B064" />
-      <path d="M5 10.5H11" stroke="#FCFBF8" strokeWidth="1.75" strokeLinecap="round" />
-    </svg>
-  );
-}
-
-export default function AppLayout() {
+export function AppLayout() {
   const { user, logout } = useAuth();
+  const toast = useToast();
   const navigate = useNavigate();
-  const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
-  const [loggingOut, setLoggingOut] = useState(false);
-  const [darkMode, setDarkMode] = useState(() =>
-    typeof document !== 'undefined' ? document.documentElement.classList.contains('dark') : false
-  );
-
-  const mobileTriggerRef = useRef<HTMLButtonElement | null>(null);
-  const mobileCloseRef = useRef<HTMLButtonElement | null>(null);
   const location = useLocation();
+  const [dark, setDark] = useState(() => document.documentElement.classList.contains('dark'));
+  const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
 
-  const handleLogout = async () => {
-    setLoggingOut(true);
-    try {
-      await logout();
-      navigate('/login', { replace: true });
-    } finally {
-      setLoggingOut(false);
-    }
-  };
-
-  const toggleTheme = () => {
-    setDarkMode((prev) => {
-      const next = !prev;
-      document.documentElement.classList.toggle('dark', next);
-      try {
-        localStorage.setItem(THEME_STORAGE_KEY, next ? 'dark' : 'light');
-      } catch {
-        // Storage unavailable
-      }
-      return next;
-    });
-  };
+  const role: ActorRole = user?.role === 'PENGURUS' ? 'PENGURUS' : 'WARGA';
+  const visibleNavItems = navItems.filter((item) => !item.pengurusOnly || role === 'PENGURUS');
+  const headerMeta = getHeaderTitle(location.pathname, role);
+  const firstName = user?.nama?.split(' ')[0] || (role === 'PENGURUS' ? 'Pengurus' : 'Warga');
 
   useEffect(() => {
     setMobileMenuOpen(false);
   }, [location.pathname]);
 
-  useEffect(() => {
-    if (!mobileMenuOpen) return;
-    mobileCloseRef.current?.focus();
-    const onKeyDown = (event: KeyboardEvent) => {
-      if (event.key === 'Escape') {
-        setMobileMenuOpen(false);
-        mobileTriggerRef.current?.focus();
-      }
-    };
-    document.addEventListener('keydown', onKeyDown);
-    return () => document.removeEventListener('keydown', onKeyDown);
-  }, [mobileMenuOpen]);
+  function toggleTheme() {
+    const next = !dark;
+    setDark(next);
+    document.documentElement.classList.toggle('dark', next);
+    try {
+      localStorage.setItem('sort_depot_theme', next ? 'dark' : 'light');
+    } catch {
+      // ignore storage failure
+    }
+  }
 
-  const closeMobileMenu = () => {
-    setMobileMenuOpen(false);
-    mobileTriggerRef.current?.focus();
-  };
-
-  const role = user?.role ?? 'WARGA';
-  const visibleNav = navItems.filter((item) => !item.pengurusOnly || role === 'PENGURUS');
-  const pageMeta = getPageMeta(location.pathname);
-
-  if (!user) return null;
+  async function handleLogout() {
+    await logout();
+    toast.info('Berhasil keluar', 'Sesi Anda telah diakhiri.');
+    navigate('/login', { replace: true });
+  }
 
   return (
-    <div className="relative flex min-h-screen flex-col bg-canvas text-ink">
-      <LivingBackdrop darkMode={darkMode} routeKey={location.pathname} />
+    <div className="relative flex min-h-screen text-ink">
+      <LivingBackdrop pathname={location.pathname} />
 
       <a
         href="#main-content"
-        className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-3 focus:z-[60] focus:rounded-full focus:bg-moss focus:px-4 focus:py-2 focus:text-sm focus:font-semibold focus:text-white"
+        className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-50 focus:rounded-xl focus:bg-moss focus:px-4 focus:py-2 focus:text-sm focus:font-semibold focus:text-white"
       >
-        Lewati ke konten utama
+        Langsung ke konten utama
       </a>
 
-      {/* Floating Fluid Island Top Navigation */}
-      <header className="sticky top-0 z-30 px-3 pt-3 sm:px-6 lg:px-8">
-        <div className="mx-auto flex max-w-6xl items-center justify-between gap-3 rounded-full border border-rule/80 bg-surface/85 px-2.5 py-1.5 shadow-soft backdrop-blur-xl">
-          <div className="flex min-w-0 items-center gap-2.5 pl-1">
-            <Link
-              to="/"
-              className="flex items-center gap-2.5 rounded-full pr-2 transition-opacity hover:opacity-90"
-            >
-              <SortDepotMark />
-              <div className="min-w-0 leading-tight">
-                <span className="block font-display text-sm font-extrabold tracking-tight text-ink sm:text-base">
-                  Sort Depot
-                </span>
-                <span className="hidden font-mono text-[10px] font-medium text-ink-muted sm:block">
-                  Botanical Ledger
-                </span>
-              </div>
-            </Link>
+      {/* Persistent Rounded Forest Green Desktop Sidebar */}
+      <aside className="sticky top-0 hidden h-screen w-[232px] shrink-0 flex-col justify-between overflow-hidden rounded-r-[2rem] bg-[#294735] px-4 py-6 text-white shadow-[8px_0_32px_-16px_rgba(20,38,27,0.35)] lg:flex">
+        <div className="space-y-8">
+          <NavLink
+            to="/"
+            className="flex items-center gap-3 rounded-2xl px-2 py-1 transition-opacity hover:opacity-90"
+          >
+            <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-white/10 ring-1 ring-white/20">
+              <SortDepotRecycleMark className="h-8 w-8" />
+            </span>
+            <span className="min-w-0 leading-tight">
+              <span className="block font-display text-lg font-bold tracking-tight text-white">
+                Sort Depot
+              </span>
+              <span className="block text-[11px] font-medium text-[#CBE5C3]/85">
+                Botanical Ledger
+              </span>
+            </span>
+          </NavLink>
 
-            <nav aria-label="Navigasi utama" className="hidden items-center gap-1 pl-2 lg:flex">
-              {visibleNav.map((item) => (
+          <nav aria-label="Navigasi utama" className="space-y-1.5">
+            {visibleNavItems.map((item) => {
+              const Icon = item.icon;
+              return (
                 <NavLink
                   key={item.to}
                   to={item.to}
                   end={item.end}
-                  className={({ isActive }) =>
-                    `inline-flex min-h-[36px] items-center gap-2 rounded-full px-3.5 text-xs font-semibold transition-[color,background-color,transform] duration-150 ease-[cubic-bezier(0.23,1,0.32,1)] active:scale-[0.97] ${
+                  className={({ isActive }: { isActive: boolean }) =>
+                    `flex items-center gap-3 rounded-2xl px-3.5 py-2.5 text-sm font-semibold transition-colors ${
                       isActive
-                        ? 'bg-moss text-white'
-                        : 'text-ink-secondary hover:bg-inset hover:text-ink'
+                        ? 'bg-[#CBE5C3] text-[#1E3829] shadow-sm'
+                        : 'text-white/85 hover:bg-white/10 hover:text-white'
                     }`
                   }
                 >
-                  <span aria-hidden="true">{item.icon}</span>
-                  <span>{item.label}</span>
+                  {({ isActive }: { isActive: boolean }) => (
+                    <>
+                      <Icon
+                        className="h-4.5 w-4.5 shrink-0"
+                        weight={isActive ? 'fill' : 'bold'}
+                        aria-hidden="true"
+                      />
+                      <span className="truncate">{item.label}</span>
+                    </>
+                  )}
                 </NavLink>
-              ))}
-            </nav>
-          </div>
+              );
+            })}
+          </nav>
+        </div>
 
-          <div className="flex shrink-0 items-center gap-1.5">
-            <div className="hidden items-center gap-2 rounded-full border border-rule bg-inset/80 py-1 pl-2.5 pr-1 text-xs sm:inline-flex">
-              {role === 'PENGURUS' ? (
-                <ShieldCheck className="h-3.5 w-3.5 text-moss-text" weight="bold" aria-hidden="true" />
-              ) : (
-                <User className="h-3.5 w-3.5 text-steel-text" weight="bold" aria-hidden="true" />
+        {/* Bottom Eco Motto & Leaves */}
+        <div className="relative mt-6 overflow-hidden rounded-2xl bg-white/[0.06] pt-4 text-center ring-1 ring-white/10">
+          <p className="px-3 text-xs font-medium leading-relaxed text-[#E5F2DF]">
+            Kelola sampah untuk bumi yang lebih baik
+          </p>
+          <SidebarLeavesAccent className="mt-2 w-full" />
+        </div>
+      </aside>
+
+      {/* Main Column */}
+      <div className="flex min-w-0 flex-1 flex-col">
+        {/* Top Bar */}
+        <header className="sticky top-0 z-20 border-b border-rule/70 bg-canvas/90 px-4 py-3.5 backdrop-blur-sm sm:px-6 lg:border-b-0 lg:bg-transparent lg:px-8 lg:pt-6 lg:pb-2 lg:backdrop-blur-none">
+          <div className="mx-auto flex max-w-[1180px] items-center justify-between gap-3">
+            {/* Mobile Brand + Menu Button */}
+            <div className="flex items-center gap-2.5 lg:hidden">
+              <button
+                type="button"
+                onClick={() => setMobileMenuOpen((prev) => !prev)}
+                aria-label={mobileMenuOpen ? 'Tutup menu' : 'Buka menu'}
+                aria-expanded={mobileMenuOpen}
+                className="flex h-10 w-10 items-center justify-center rounded-xl border border-rule bg-surface text-ink"
+              >
+                {mobileMenuOpen ? (
+                  <X className="h-5 w-5" weight="bold" aria-hidden="true" />
+                ) : (
+                  <List className="h-5 w-5" weight="bold" aria-hidden="true" />
+                )}
+              </button>
+              <NavLink to="/" className="flex items-center gap-2">
+                <SortDepotRecycleMark className="h-8 w-8" />
+                <span className="font-display text-base font-bold text-ink">Sort Depot</span>
+              </NavLink>
+            </div>
+
+            {/* Desktop Greeting / Route Title */}
+            <div className="hidden items-center gap-2 lg:flex">
+              <h1 className="font-display text-2xl font-extrabold tracking-tight text-ink sm:text-[1.75rem]">
+                {headerMeta.title}
+              </h1>
+              {headerMeta.showSunburst && (
+                <SunburstAccent className="h-6 w-6 shrink-0" />
               )}
-              <span className="max-w-[130px] truncate font-semibold text-ink">{user.nama}</span>
+            </div>
+
+            {/* Right Controls */}
+            <div className="flex items-center gap-2 sm:gap-2.5">
               <span
-                className={`rounded-full px-2 py-0.5 text-[10px] font-bold ${
+                className={`hidden items-center gap-1.5 rounded-full border px-3 py-1 text-xs font-semibold sm:inline-flex ${
                   role === 'PENGURUS'
-                    ? 'bg-moss text-white'
-                    : 'bg-steel-tint text-steel-ink'
+                    ? 'border-moss-border bg-moss-tint text-moss-ink'
+                    : 'border-steel-border bg-steel-tint text-steel-ink'
                 }`}
               >
+                <span
+                  className={`h-2 w-2 rounded-full ${
+                    role === 'PENGURUS' ? 'bg-moss' : 'bg-steel'
+                  }`}
+                  aria-hidden="true"
+                />
                 {role === 'PENGURUS' ? 'Pengurus' : 'Warga'}
               </span>
-            </div>
 
-            <button
-              type="button"
-              onClick={() => void handleLogout()}
-              disabled={loggingOut}
-              aria-label="Keluar dari akun"
-              title="Keluar"
-              className="hidden min-h-[38px] items-center gap-1.5 rounded-full border border-rule-strong/70 bg-surface px-3 text-xs font-semibold text-ink-secondary transition-colors hover:bg-terracotta-tint hover:text-terracotta-ink sm:inline-flex"
-            >
-              <SignOut className="h-3.5 w-3.5" weight="bold" aria-hidden="true" />
-              <span>Keluar</span>
-            </button>
-
-            <button
-              type="button"
-              onClick={toggleTheme}
-              aria-pressed={darkMode}
-              aria-label={darkMode ? 'Beralih ke tema terang' : 'Beralih ke tema gelap'}
-              title={darkMode ? 'Tema terang' : 'Tema gelap'}
-              className="inline-flex min-h-[44px] min-w-[44px] sm:min-h-[38px] sm:min-w-[38px] items-center justify-center rounded-full border border-rule-strong/70 bg-surface text-ink transition-[background-color,transform] duration-150 hover:bg-inset active:scale-[0.96]"
-            >
-              {darkMode ? (
-                <Sun className="h-4 w-4 text-copper-text" weight="duotone" aria-hidden="true" />
-              ) : (
-                <Moon className="h-4 w-4 text-ink-secondary" weight="duotone" aria-hidden="true" />
-              )}
-            </button>
-
-            <button
-              ref={mobileTriggerRef}
-              type="button"
-              onClick={() => setMobileMenuOpen((v) => !v)}
-              className="relative inline-flex min-h-[44px] min-w-[44px] items-center justify-center rounded-full border border-rule-strong/70 bg-surface text-ink transition-colors hover:bg-inset lg:hidden"
-              aria-label="Buka menu navigasi dan peran"
-              aria-expanded={mobileMenuOpen}
-            >
-              <span className="relative flex h-4 w-4 flex-col items-center justify-center" aria-hidden="true">
-                <span
-                  className={`absolute h-0.5 w-4 rounded-full bg-current transition-transform duration-200 ease-[cubic-bezier(0.32,0.72,0,1)] ${
-                    mobileMenuOpen ? 'rotate-45' : '-translate-y-1.5'
-                  }`}
-                />
-                <span
-                  className={`absolute h-0.5 w-4 rounded-full bg-current transition-opacity duration-150 ${
-                    mobileMenuOpen ? 'opacity-0' : 'opacity-100'
-                  }`}
-                />
-                <span
-                  className={`absolute h-0.5 w-4 rounded-full bg-current transition-transform duration-200 ease-[cubic-bezier(0.32,0.72,0,1)] ${
-                    mobileMenuOpen ? '-rotate-45' : 'translate-y-1.5'
-                  }`}
-                />
-              </span>
-            </button>
-          </div>
-        </div>
-      </header>
-
-      {/* Mobile Frosted Overlay Drawer */}
-      {mobileMenuOpen && (
-        <div
-          className="fixed inset-0 z-50 flex flex-col justify-start p-3 pt-20 lg:hidden"
-          role="dialog"
-          aria-modal="true"
-          aria-label="Menu navigasi dan pengaturan"
-        >
-          <div
-            className="sd-backdrop-in fixed inset-0 bg-ink/50"
-            onClick={closeMobileMenu}
-            aria-hidden="true"
-          />
-          <div className="sd-drawer-in relative z-10 mx-auto w-full max-w-md rounded-[1.5rem] bg-ink/[0.06] p-1.5 shadow-overlay ring-1 ring-rule-strong/80 dark:bg-white/[0.08]">
-            <div className="space-y-5 rounded-[calc(1.5rem-0.375rem)] border border-rule/80 bg-surface p-5">
-              <div className="flex items-center justify-between border-b border-dashed border-rule pb-3">
-                <span className="font-display text-sm font-bold text-ink">Navigasi &amp; Peran</span>
-                <button
-                  ref={mobileCloseRef}
-                  type="button"
-                  onClick={closeMobileMenu}
-                  className="inline-flex min-h-[44px] min-w-[44px] items-center justify-center rounded-full border border-rule-strong bg-inset text-xs font-semibold text-ink hover:bg-surface"
-                  aria-label="Tutup menu navigasi"
-                >
-                  Tutup
-                </button>
-              </div>
-
-              <nav aria-label="Navigasi seluler" className="sd-reveal space-y-1.5">
-                {visibleNav.map((item) => (
-                  <NavLink
-                    key={item.to}
-                    to={item.to}
-                    end={item.end}
-                    className={({ isActive }) =>
-                      `flex min-h-[46px] items-center gap-3 rounded-full px-4 text-sm font-semibold transition-colors ${
-                        isActive
-                          ? 'bg-moss text-white'
-                          : 'text-ink-secondary hover:bg-inset hover:text-ink'
-                      }`
-                    }
-                  >
-                    <span aria-hidden="true">{item.icon}</span>
-                    <span>{item.label}</span>
-                  </NavLink>
-                ))}
-              </nav>
-
-              <div className="space-y-3 border-t border-dashed border-rule pt-4">
-                <div className="flex items-center justify-between gap-2 rounded-2xl border border-rule bg-inset/60 px-3.5 py-2.5">
-                  <div className="min-w-0">
-                    <p className="truncate text-xs font-bold text-ink">{user.nama}</p>
-                    <p className="truncate font-mono text-[11px] text-ink-muted">{user.username}</p>
-                  </div>
-                  <span
-                    className={`shrink-0 rounded-full px-2.5 py-0.5 text-[10px] font-bold ${
-                      role === 'PENGURUS'
-                        ? 'bg-moss text-white'
-                        : 'bg-steel-tint text-steel-ink'
-                    }`}
-                  >
-                    {role === 'PENGURUS' ? 'Pengurus' : 'Warga'}
+              {user && (
+                <div className="hidden items-center gap-2 rounded-full border border-rule bg-surface px-3 py-1.5 text-xs shadow-sm sm:flex">
+                  <UserCircle className="h-4 w-4 text-moss" weight="fill" aria-hidden="true" />
+                  <span className="max-w-[140px] truncate font-semibold text-ink">
+                    {user.nama}
                   </span>
                 </div>
+              )}
 
-                <button
-                  type="button"
-                  onClick={toggleTheme}
-                  aria-pressed={darkMode}
-                  className="flex min-h-[44px] w-full items-center justify-between rounded-full border border-rule-strong bg-inset px-4 text-xs font-semibold text-ink hover:bg-surface"
-                >
-                  <span>{darkMode ? 'Tema Gelap (Foundry)' : 'Tema Terang (Warm Stone)'}</span>
-                  {darkMode ? (
-                    <Sun className="h-4 w-4 text-copper-text" weight="duotone" aria-hidden="true" />
-                  ) : (
-                    <Moon className="h-4 w-4 text-ink-secondary" weight="duotone" aria-hidden="true" />
-                  )}
-                </button>
+              <button
+                type="button"
+                onClick={toggleTheme}
+                aria-label={dark ? 'Aktifkan mode terang' : 'Aktifkan mode gelap'}
+                className="flex h-10 w-10 items-center justify-center rounded-full border border-rule bg-surface text-ink-secondary shadow-sm transition-colors hover:border-moss-border hover:text-ink"
+              >
+                {dark ? (
+                  <Sun className="h-4.5 w-4.5" weight="bold" aria-hidden="true" />
+                ) : (
+                  <Moon className="h-4.5 w-4.5" weight="bold" aria-hidden="true" />
+                )}
+              </button>
 
-                <button
-                  type="button"
-                  onClick={() => void handleLogout()}
-                  disabled={loggingOut}
-                  className="flex min-h-[44px] w-full items-center justify-center gap-2 rounded-full border border-terracotta-border bg-terracotta-tint px-4 text-xs font-semibold text-terracotta-ink hover:opacity-90"
-                >
-                  <SignOut className="h-4 w-4" weight="bold" aria-hidden="true" />
-                  <span>Keluar dari Akun</span>
-                </button>
-              </div>
+              <button
+                type="button"
+                onClick={handleLogout}
+                aria-label="Keluar dari akun"
+                className="inline-flex h-10 items-center gap-1.5 rounded-full border border-rule bg-surface px-3.5 text-xs font-semibold text-ink-secondary shadow-sm transition-colors hover:border-terracotta-border hover:bg-terracotta-tint hover:text-terracotta-ink"
+              >
+                <SignOut className="h-4 w-4 shrink-0" weight="bold" aria-hidden="true" />
+                <span className="hidden sm:inline">Keluar</span>
+              </button>
             </div>
           </div>
-        </div>
-      )}
 
-      {/* Open-Canvas Editorial Masthead + Main Content */}
-      <main
-        id="main-content"
-        className="relative z-10 mx-auto w-full max-w-6xl flex-1 px-4 pb-28 pt-6 sm:px-6 lg:px-8 lg:pb-14 lg:pt-8"
-      >
-        <div className="mb-7 flex flex-wrap items-end justify-between gap-4 border-b border-dashed border-rule-strong/55 pb-5">
-          <div className="space-y-1.5">
-            <h1 className="font-display text-3xl font-extrabold tracking-tight text-ink sm:text-4xl">
-              {pageMeta.titleLead}{' '}
-              <span className="font-editorial font-normal italic text-moss-text">
-                {pageMeta.titleItalic}
-              </span>
+          {/* Mobile Drawer */}
+          {mobileMenuOpen && (
+            <div className="sd-drawer-in mt-3 rounded-2xl border border-rule bg-surface p-3 shadow-lg lg:hidden">
+              <div className="mb-2 flex items-center justify-between border-b border-rule/70 px-2 pb-2 text-xs">
+                <span className="font-semibold text-ink">
+                  {user?.nama || firstName}
+                </span>
+                <span className="rounded-full bg-moss-tint px-2.5 py-0.5 font-semibold text-moss-ink">
+                  {role === 'PENGURUS' ? 'Pengurus' : 'Warga'}
+                </span>
+              </div>
+              <div className="space-y-1">
+                {visibleNavItems.map((item) => {
+                  const Icon = item.icon;
+                  return (
+                    <NavLink
+                      key={item.to}
+                      to={item.to}
+                      end={item.end}
+                      className={({ isActive }: { isActive: boolean }) =>
+                        `flex items-center gap-2.5 rounded-xl px-3 py-2.5 text-sm font-semibold ${
+                          isActive
+                            ? 'bg-moss text-white'
+                            : 'text-ink-secondary hover:bg-inset hover:text-ink'
+                        }`
+                      }
+                    >
+                      <Icon className="h-4 w-4" weight="bold" aria-hidden="true" />
+                      <span>{item.label}</span>
+                    </NavLink>
+                  );
+                })}
+              </div>
+            </div>
+          )}
+        </header>
+
+        {/* Mobile Route Heading */}
+        <div className="px-4 pt-4 sm:px-6 lg:hidden">
+          <div className="flex items-center gap-2">
+            <h1 className="font-display text-2xl font-extrabold tracking-tight text-ink">
+              {headerMeta.title}
             </h1>
-            <p className="max-w-2xl text-sm leading-relaxed text-ink-secondary">
-              {pageMeta.subtitle}
-            </p>
-          </div>
-
-          <div className="flex items-center gap-2 rounded-full border border-rule bg-surface/80 px-3.5 py-1.5 text-xs font-semibold text-ink-secondary">
-            <span
-              className={`h-2 w-2 rounded-full ${
-                role === 'PENGURUS' ? 'bg-moss' : 'bg-steel'
-              }`}
-              aria-hidden="true"
-            />
-            <span>{role === 'PENGURUS' ? 'Mode Pengurus Bank' : 'Mode Warga Penyetor'}</span>
+            {headerMeta.showSunburst && <SunburstAccent className="h-6 w-6 shrink-0" />}
           </div>
         </div>
 
-        <div key={location.pathname} className="sd-page-enter">
-          <Outlet context={{ role, user } satisfies AppOutletContext} />
-        </div>
-      </main>
-
-      {/* Mobile Floating Pill Bottom Dock */}
-      <nav
-        aria-label="Navigasi cepat seluler"
-        className="fixed inset-x-3 bottom-3 z-30 rounded-2xl border border-rule/80 bg-surface/90 p-1 shadow-overlay backdrop-blur-xl pb-[calc(0.25rem+env(safe-area-inset-bottom))] lg:hidden"
-      >
-        <div
-          className="grid gap-1"
-          style={{ gridTemplateColumns: `repeat(${visibleNav.length}, minmax(0, 1fr))` }}
+        {/* Main Content */}
+        <main
+          id="main-content"
+          className="mx-auto w-full max-w-[1180px] flex-1 px-4 pb-24 pt-3 sm:px-6 lg:px-8 lg:pb-10 lg:pt-3"
         >
-          {visibleNav.map((item) => (
+          {user && <Outlet context={{ role, user } satisfies AppOutletContext} />}
+        </main>
+      </div>
+
+      {/* Mobile Bottom Dock */}
+      <nav
+        aria-label="Navigasi bawah mobile"
+        className="fixed inset-x-3 bottom-3 z-30 flex items-center justify-around rounded-2xl border border-rule bg-surface/95 p-1.5 shadow-lg lg:hidden"
+      >
+        {visibleNavItems.map((item) => {
+          const Icon = item.icon;
+          return (
             <NavLink
               key={item.to}
               to={item.to}
               end={item.end}
-              className={({ isActive }) =>
-                `flex min-h-[50px] flex-col items-center justify-center gap-1 rounded-xl px-1 py-1.5 text-[11px] font-semibold transition-colors ${
-                  isActive
-                    ? 'bg-moss text-white'
-                    : 'text-ink-secondary hover:bg-inset hover:text-ink'
+              className={({ isActive }: { isActive: boolean }) =>
+                `flex flex-1 flex-col items-center gap-0.5 rounded-xl py-1.5 text-[11px] font-semibold transition-colors ${
+                  isActive ? 'bg-moss text-white' : 'text-ink-muted hover:text-ink'
                 }`
               }
             >
-              <span aria-hidden="true">{item.icon}</span>
-              <span className="truncate">{item.shortLabel}</span>
+              <Icon className="h-4 w-4" weight="bold" aria-hidden="true" />
+              <span className="truncate">{item.label}</span>
             </NavLink>
-          ))}
-        </div>
+          );
+        })}
       </nav>
     </div>
   );
 }
+
+export default AppLayout;

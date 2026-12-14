@@ -10,11 +10,9 @@ interface CardProps {
 export function Card({ className = '', innerClassName = '', children }: CardProps) {
   return (
     <div
-      className={`rounded-[1.25rem] bg-ink/[0.035] p-1.5 ring-1 ring-rule/75 backdrop-blur-md dark:bg-white/[0.04] ${className}`}
+      className={`rounded-[1.5rem] border border-rule/80 bg-surface shadow-[0_6px_24px_-12px_rgba(41,71,53,0.1)] dark:shadow-none ${className}`}
     >
-      <div
-        className={`flex h-full flex-col rounded-[calc(1.25rem-0.375rem)] border border-rule/70 bg-surface/90 shadow-[inset_0_1px_0_rgba(255,255,255,0.65)] backdrop-blur-sm dark:bg-surface/85 dark:shadow-[inset_0_1px_0_rgba(255,255,255,0.06)] ${innerClassName}`}
-      >
+      <div className={`flex h-full flex-col rounded-[calc(1.5rem-1px)] ${innerClassName}`}>
         {children}
       </div>
     </div>

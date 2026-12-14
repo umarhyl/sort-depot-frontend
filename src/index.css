@@ -8,72 +8,72 @@
   --ease-in-out: cubic-bezier(0.77, 0, 0.175, 1);
   --ease-drawer: cubic-bezier(0.32, 0.72, 0, 1);
 
-  /* Light mode: Botanical Foundry & Warm Stone */
-  --sd-canvas: 245 240 230;        /* #F5F0E6 */
-  --sd-surface: 252 251 248;       /* #FCFBF8 */
-  --sd-inset: 234 228 215;         /* #EAE4D7 */
-  --sd-rule: 214 206 192;          /* #D6CEC0 */
-  --sd-rule-strong: 143 134 120;   /* #8F8678 - 3.47:1 on #FCFBF8 */
+  /* Light mode: Figma Botanical Ledger & Warm Eco Cream */
+  --sd-canvas: 247 245 238;        /* #F7F5EE */
+  --sd-surface: 255 255 255;       /* #FFFFFF */
+  --sd-inset: 238 235 224;         /* #EEEBE0 */
+  --sd-rule: 229 224 210;          /* #E5E0D2 */
+  --sd-rule-strong: 158 153 141;   /* #9E998D */
 
-  --sd-ink: 28 25 23;              /* #1C1917 - 16.90:1 */
-  --sd-ink-secondary: 79 74 66;    /* #4F4A42 - 8.49:1 */
-  --sd-ink-muted: 94 88 79;        /* #5E584F - 6.80:1 on card, 6.24:1 on canvas */
+  --sd-ink: 30 41 34;              /* #1E2922 */
+  --sd-ink-secondary: 74 87 79;    /* #4A574F */
+  --sd-ink-muted: 102 114 106;     /* #66726A */
 
-  --sd-moss: 27 94 66;             /* #1B5E42 - 7.70:1 with white */
-  --sd-moss-hover: 20 72 50;       /* #144832 */
-  --sd-moss-text: 27 94 66;        /* #1B5E42 - 7.44:1 on card */
-  --sd-moss-tint: 230 242 236;     /* #E6F2EC */
-  --sd-moss-border: 151 200 177;   /* #97C8B1 */
-  --sd-moss-ink: 20 72 50;         /* #144832 - 9.13:1 on tint */
+  --sd-moss: 41 71 53;             /* #294735 */
+  --sd-moss-hover: 31 56 41;       /* #1F3829 */
+  --sd-moss-text: 41 71 53;        /* #294735 */
+  --sd-moss-tint: 229 242 223;     /* #E5F2DF */
+  --sd-moss-border: 185 216 177;   /* #B9D8B1 */
+  --sd-moss-ink: 30 56 41;         /* #1E3829 */
 
-  --sd-copper: 154 66 8;           /* #9A4208 - 6.65:1 with white */
-  --sd-copper-hover: 124 52 6;     /* #7C3406 */
-  --sd-copper-text: 133 56 6;      /* #853806 */
-  --sd-copper-tint: 253 241 226;   /* #FDF1E2 */
-  --sd-copper-border: 229 178 124; /* #E5B27C */
-  --sd-copper-ink: 133 56 6;       /* #853806 - 7.35:1 on tint */
+  --sd-copper: 154 78 16;          /* #9A4E10 */
+  --sd-copper-hover: 124 62 11;    /* #7C3E0B */
+  --sd-copper-text: 138 68 12;     /* #8A440C */
+  --sd-copper-tint: 253 242 220;   /* #FDF2DC */
+  --sd-copper-border: 223 169 116; /* #DFA974 */
+  --sd-copper-ink: 122 58 8;       /* #7A3A08 */
 
-  --sd-terracotta: 185 28 28;      /* #B91C1C - 6.47:1 with white */
+  --sd-terracotta: 185 28 28;      /* #B91C1C */
   --sd-terracotta-hover: 153 27 27;/* #991B1B */
   --sd-terracotta-text: 153 27 27; /* #991B1B */
-  --sd-terracotta-tint: 252 235 233;/* #FCEBE9 */
-  --sd-terracotta-border: 235 162 158;/* #EBA29E */
-  --sd-terracotta-ink: 153 27 27;  /* #991B1B - 7.20:1 on tint */
+  --sd-terracotta-tint: 252 229 229;/* #FCE5E5 */
+  --sd-terracotta-border: 235 168 168;/* #EBA8A8 */
+  --sd-terracotta-ink: 153 27 27;  /* #991B1B */
 
   --sd-steel: 29 86 122;           /* #1D567A */
   --sd-steel-text: 23 70 99;       /* #174663 */
   --sd-steel-tint: 232 242 248;    /* #E8F2F8 */
   --sd-steel-border: 154 195 219;  /* #9AC3DB */
-  --sd-steel-ink: 23 70 99;        /* #174663 - 8.83:1 on tint */
+  --sd-steel-ink: 23 70 99;        /* #174663 */
 
-  --sd-focus: 27 94 66;
+  --sd-focus: 41 71 53;
 }
 
 .dark {
-  /* Dark mode: Shift Malam Foundry */
-  --sd-canvas: 17 18 16;           /* #111210 */
-  --sd-surface: 26 29 25;          /* #1A1D19 */
-  --sd-inset: 36 40 35;            /* #242823 */
-  --sd-rule: 53 58 50;             /* #353A32 */
-  --sd-rule-strong: 107 114 103;   /* #6B7267 - 3.34:1 on #1A1D19 */
+  /* Dark mode: Night Forest Ledger */
+  --sd-canvas: 17 23 20;           /* #111714 */
+  --sd-surface: 25 34 29;          /* #19221D */
+  --sd-inset: 34 46 39;            /* #222E27 */
+  --sd-rule: 49 64 55;             /* #314037 */
+  --sd-rule-strong: 102 117 108;   /* #66756C */
 
-  --sd-ink: 245 240 230;           /* #F5F0E6 */
-  --sd-ink-secondary: 200 194 182; /* #C8C2B6 */
-  --sd-ink-muted: 179 172 159;     /* #B3AC9F */
+  --sd-ink: 242 239 230;           /* #F2EFE6 */
+  --sd-ink-secondary: 199 208 201; /* #C7D0C9 */
+  --sd-ink-muted: 164 176 167;     /* #A4B0A7 */
 
-  --sd-moss: 27 94 66;             /* #1B5E42 */
-  --sd-moss-hover: 34 117 82;      /* #227552 */
-  --sd-moss-text: 95 209 159;      /* #5FD19F */
-  --sd-moss-tint: 21 48 36;        /* #153024 */
-  --sd-moss-border: 45 110 81;     /* #2D6E51 */
-  --sd-moss-ink: 134 239 190;      /* #86EFBE */
+  --sd-moss: 41 112 75;            /* #29704B */
+  --sd-moss-hover: 50 132 89;      /* #328459 */
+  --sd-moss-text: 120 218 168;     /* #78DAA8 */
+  --sd-moss-tint: 23 51 37;        /* #173325 */
+  --sd-moss-border: 52 112 80;     /* #347050 */
+  --sd-moss-ink: 158 238 197;      /* #9EEEC5 */
 
   --sd-copper: 180 83 9;           /* #B45309 */
   --sd-copper-hover: 202 98 15;    /* #CA620F */
-  --sd-copper-text: 244 176 100;   /* #F4B064 */
+  --sd-copper-text: 244 185 112;   /* #F4B970 */
   --sd-copper-tint: 51 34 17;      /* #332211 */
   --sd-copper-border: 138 82 28;   /* #8A521C */
-  --sd-copper-ink: 247 190 124;    /* #F7BE7C */
+  --sd-copper-ink: 247 198 134;    /* #F7C686 */
 
   --sd-terracotta: 185 28 28;      /* #B91C1C */
   --sd-terracotta-hover: 209 42 42;/* #D12A2A */
@@ -88,7 +88,7 @@
   --sd-steel-border: 52 96 128;    /* #346080 */
   --sd-steel-ink: 147 197 253;     /* #93C5FD */
 
-  --sd-focus: 95 209 159;
+  --sd-focus: 120 218 168;
 }
 
 @layer base {
@@ -107,16 +107,6 @@
     background-color: rgb(var(--sd-canvas));
     color: rgb(var(--sd-ink));
     overflow-x: clip;
-  }
-
-  body::before {
-    content: '';
-    position: fixed;
-    inset: 0;
-    pointer-events: none;
-    z-index: 40;
-    opacity: 0.025;
-    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='140' height='140'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
   }
 
   h1,
@@ -278,61 +268,6 @@
     animation: sd-toast-in 220ms var(--ease-out) both;
   }
 
-  @keyframes sd-aurora-a {
-    0% {
-      transform: translate3d(0, 0, 0) scale(1);
-    }
-    50% {
-      transform: translate3d(-48px, 36px, 0) scale(1.12);
-    }
-    100% {
-      transform: translate3d(28px, -22px, 0) scale(0.95);
-    }
-  }
-
-  @keyframes sd-aurora-b {
-    0% {
-      transform: translate3d(0, 0, 0) scale(1);
-    }
-    50% {
-      transform: translate3d(54px, -38px, 0) scale(1.14);
-    }
-    100% {
-      transform: translate3d(-24px, 26px, 0) scale(0.94);
-    }
-  }
-
-  @keyframes sd-aurora-c {
-    0% {
-      transform: translate3d(0, 0, 0) scale(1);
-    }
-    100% {
-      transform: translate3d(32px, 42px, 0) scale(1.1);
-    }
-  }
-
-  .sd-aurora-a {
-    animation: sd-aurora-a 18s ease-in-out infinite alternate;
-    will-change: transform;
-  }
-
-  .sd-aurora-b {
-    animation: sd-aurora-b 23s ease-in-out infinite alternate-reverse;
-    will-change: transform;
-  }
-
-  .sd-aurora-c {
-    animation: sd-aurora-c 27s ease-in-out infinite alternate;
-    will-change: transform;
-  }
-
-  .sd-dot-grid {
-    background-image: radial-gradient(circle, rgb(var(--sd-ink) / 0.15) 1px, transparent 1px);
-    background-size: 28px 28px;
-    mask-image: radial-gradient(ellipse 82% 74% at 50% 35%, black 32%, transparent 100%);
-    -webkit-mask-image: radial-gradient(ellipse 82% 74% at 50% 35%, black 32%, transparent 100%);
-  }
-
   .sd-bar-warning {
     background-image: repeating-linear-gradient(
       -45deg,
@@ -388,11 +323,5 @@
     animation-duration: 0.01ms !important;
     animation-iteration-count: 1 !important;
     transition-duration: 0.01ms !important;
-  }
-
-  .sd-aurora-a,
-  .sd-aurora-b,
-  .sd-aurora-c {
-    animation: none !important;
   }
 }
