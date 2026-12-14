@@ -11,7 +11,7 @@ import {
   Truck,
   X,
 } from '@phosphor-icons/react';
-import { Badge, StatusBadge } from '../components/ui/Badge';
+import { StatusBadge } from '../components/ui/Badge';
 import { Button } from '../components/ui/Button';
 import { Card, CardBody } from '../components/ui/Card';
 import { Input, Select } from '../components/ui/FormControls';
@@ -362,7 +362,9 @@ export default function SetoranListPage() {
           >
             <SlidersHorizontal className="h-4 w-4 text-moss-text" aria-hidden="true" />
             <span>{showAdvanced ? 'Sembunyikan Filter Lanjutan' : 'Filter Lanjutan'}</span>
-            {advancedCount > 0 && <Badge tone="moss">{advancedCount}</Badge>}
+            {advancedCount > 0 && (
+              <span className="font-mono text-xs font-bold text-moss-text">({advancedCount})</span>
+            )}
           </button>
 
           {hasActiveFilter && (

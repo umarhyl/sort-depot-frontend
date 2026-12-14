@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState, type FormEvent } from 'react';
 import {
   ArrowClockwise,
+  CheckCircle,
   PencilSimple,
   Plus,
   Warehouse,
@@ -253,18 +254,19 @@ export function KapasitasTab({
               <span className="text-sm font-normal text-ink-muted">/ {formatKg(totalMaksAll)}</span>
             </p>
           </div>
-          <div
-            className={`px-5 py-4 ${
-              warningCount > 0 ? 'bg-copper-tint/70' : 'bg-moss-tint/60'
-            }`}
-          >
+          <div className="px-5 py-4">
             <p className="text-xs font-semibold text-ink-secondary">Status Peringatan (&gt;=80%)</p>
             <p
-              className={`mt-1 font-display text-xl font-bold tabular-nums-strict ${
-                warningCount > 0 ? 'text-copper-ink' : 'text-moss-ink'
+              className={`mt-1 inline-flex items-center gap-1.5 font-display text-xl font-bold tabular-nums-strict ${
+                warningCount > 0 ? 'text-copper-text' : 'text-moss-text'
               }`}
             >
-              {warningCount > 0 ? `${warningCount} slot perlu angkut` : 'Semua slot aman'}
+              {warningCount > 0 ? (
+                <Warning className="h-5 w-5 shrink-0" weight="fill" aria-hidden="true" />
+              ) : (
+                <CheckCircle className="h-5 w-5 shrink-0" weight="fill" aria-hidden="true" />
+              )}
+              <span>{warningCount > 0 ? `${warningCount} slot perlu angkut` : 'Semua slot aman'}</span>
             </p>
           </div>
         </div>
@@ -376,11 +378,7 @@ export function KapasitasTab({
                     return (
                       <tr
                         key={slot.id}
-                        className={`transition-colors ${
-                          isWarning
-                            ? 'bg-copper-tint/45 hover:bg-copper-tint/70'
-                            : 'hover:bg-inset/45'
-                        }`}
+                        className="transition-colors hover:bg-inset/45"
                       >
                         <td className="px-4 py-3.5 font-semibold text-ink">
                           {slot.namaBank}
@@ -439,7 +437,7 @@ export function KapasitasTab({
                 return (
                   <div
                     key={slot.id}
-                    className={`space-y-3 p-4 ${isWarning ? 'bg-copper-tint/40' : ''}`}
+                    className="space-y-3 p-4"
                   >
                     <div className="flex items-start justify-between gap-2">
                       <div>

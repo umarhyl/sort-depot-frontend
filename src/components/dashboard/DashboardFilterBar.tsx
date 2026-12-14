@@ -35,7 +35,7 @@ export function DashboardFilterBar({
   const hasActiveFilter = Boolean(bankId || status);
 
   return (
-    <div className="relative z-10 rounded-[1.5rem] border border-rule/85 bg-surface px-4 py-3.5 shadow-[0_10px_28px_-16px_rgba(41,71,53,0.14)] dark:shadow-none sm:px-5">
+    <div className="rounded-2xl border border-rule bg-surface px-4 py-3">
       <div className="flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
         <div className="grid flex-1 gap-2.5 sm:grid-cols-2 lg:max-w-xl">
           <div>
@@ -91,25 +91,18 @@ export function DashboardFilterBar({
             type="button"
             onClick={onToggleAutoRefresh}
             aria-pressed={autoRefresh}
-            className={`inline-flex min-h-[36px] items-center gap-1.5 rounded-full border px-3 py-1.5 font-mono text-xs font-medium transition-colors ${
-              autoRefresh
-                ? 'border-moss-border bg-moss-tint text-moss-ink'
-                : 'border-rule bg-inset/60 text-ink-secondary hover:bg-inset'
-            }`}
+            className="inline-flex min-h-[40px] items-center gap-1.5 rounded-xl px-2.5 py-1.5 font-mono text-xs text-ink-secondary transition-colors hover:bg-inset hover:text-ink"
           >
             {autoRefresh ? (
               <Pause className="h-3.5 w-3.5 shrink-0" weight="fill" aria-hidden="true" />
             ) : (
               <Play className="h-3.5 w-3.5 shrink-0" weight="fill" aria-hidden="true" />
             )}
-            <span>
-              {autoRefresh ? `Sync ${secondsToNextSync}d` : 'Sync Jeda'}
-            </span>
+            <span>{autoRefresh ? `Auto ${secondsToNextSync}d` : 'Jeda'}</span>
           </button>
 
           {lastUpdated && (
-            <span className="hidden font-mono text-[11px] text-ink-muted sm:inline">
-              Terakhir{' '}
+            <span className="hidden font-mono text-xs text-ink-muted sm:inline">
               {lastUpdated.toLocaleTimeString('id-ID', {
                 hour: '2-digit',
                 minute: '2-digit',
@@ -120,7 +113,7 @@ export function DashboardFilterBar({
 
           <Button
             type="button"
-            variant="secondary"
+            variant="outline"
             size="sm"
             onClick={onRefresh}
             loading={refreshing}

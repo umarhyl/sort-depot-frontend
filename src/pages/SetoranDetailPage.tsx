@@ -3,11 +3,13 @@ import { Link, useNavigate, useOutletContext, useParams } from 'react-router';
 import {
   ArrowClockwise,
   ArrowLeft,
+  ArrowRight,
   Buildings,
   CalendarBlank,
   Check,
   CheckCircle,
   Clock,
+  Coins,
   Copy,
   PencilSimple,
   Prohibit,
@@ -46,6 +48,17 @@ interface ActionErrorState {
   code: string;
   message: string;
   details: CapacityExceededDetail[];
+}
+
+function formatAuditSummary(aktor: string, aksi: string): string {
+  const normalized = aksi.toUpperCase();
+  if (normalized === 'CREATE') return `${aktor} mengajukan setoran`;
+  if (normalized === 'APPROVE') return `${aktor} menyetujui setoran`;
+  if (normalized === 'COMPLETE') return `${aktor} menyelesaikan setoran`;
+  if (normalized === 'REJECT') return `${aktor} menolak setoran`;
+  if (normalized === 'CANCEL') return `${aktor} membatalkan setoran`;
+  if (normalized === 'UPDATE') return `${aktor} memperbarui setoran`;
+  return `${aktor} memperbarui status setoran`;
 }
 
 export default function SetoranDetailPage() {
@@ -393,44 +406,59 @@ export default function SetoranDetailPage() {
         </div>
 
         {/* 3-Stage Lifecycle */}
-        <div className="bg-inset/45 px-4 py-4 sm:px-6">
+        <div className="bg-inset/35 px-4 py-4 sm:px-6">
           <ol className="grid gap-3 sm:grid-cols-3">
             {lifecycleSteps.map((step, index) => {
               const Icon = step.icon;
-              const palette = !step.done
-                ? 'border-rule bg-surface text-ink-muted'
+              const accentBorder = !step.done
+                ? 'border-l-rule'
                 : step.tone === 'terracotta'
-                  ? 'border-terracotta-border bg-terracotta-tint text-terracotta-ink'
+                  ? 'border-l-terracotta'
                   : step.tone === 'neutral'
-                    ? 'border-rule-strong bg-inset text-ink'
+                    ? 'border-l-rule-strong'
                     : step.tone === 'steel'
-                      ? 'border-steel-border bg-steel-tint text-steel-ink'
+                      ? 'border-l-steel'
                       : step.tone === 'copper'
-                        ? 'border-copper-border bg-copper-tint text-copper-ink'
-                        : 'border-moss-border bg-moss-tint text-moss-ink';
+                        ? 'border-l-copper'
+                        : 'border-l-moss';
+
+              const iconTone = !step.done
+                ? 'text-ink-muted'
+                : step.tone === 'terracotta'
+                  ? 'text-terracotta-text'
+                  : step.tone === 'neutral'
+                    ? 'text-ink-secondary'
+                    : step.tone === 'steel'
+                      ? 'text-steel-text'
+                      : step.tone === 'copper'
+                        ? 'text-copper-text'
+                        : 'text-moss-text';
 
               return (
                 <li
                   key={step.key}
-                  className={`flex items-center gap-3 rounded-md border px-3.5 py-2.5 ${palette} ${
-                    step.active ? 'ring-2 ring-moss/40' : ''
+                  className={`flex items-center gap-3 rounded-xl border border-rule border-l-4 bg-surface px-3.5 py-2.5 ${accentBorder} ${
+                    !step.done ? 'opacity-70' : ''
                   }`}
                 >
-                  <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded border border-current/20 bg-surface/80">
-                    <Icon className="h-4 w-4" weight="duotone" aria-hidden="true" />
-                  </div>
+                  <Icon
+                    className={`h-5 w-5 shrink-0 ${iconTone}`}
+                    weight={step.done ? 'fill' : 'regular'}
+                    aria-hidden="true"
+                  />
                   <div className="min-w-0 flex-1">
                     <div className="flex items-center justify-between gap-2">
-                      <span className="text-xs font-bold">
+                      <span className="text-xs font-bold text-ink">
                         {index + 1}. {step.label}
                       </span>
                       {step.active && (
-                        <span className="rounded border border-current/25 bg-surface/85 px-1.5 py-0.5 font-mono text-[10px] font-semibold">
+                        <span className="inline-flex items-center gap-1 font-mono text-[10px] font-semibold text-moss-text">
+                          <span className="h-1.5 w-1.5 rounded-full bg-moss" aria-hidden="true" />
                           Aktif
                         </span>
                       )}
                     </div>
-                    <p className="truncate text-[11px] opacity-90">{step.sub}</p>
+                    <p className="truncate text-[11px] text-ink-muted">{step.sub}</p>
                   </div>
                 </li>
               );
@@ -440,16 +468,24 @@ export default function SetoranDetailPage() {
       </Card>
 
       {!isPengurus && (isDiajukan || isDisetujui) && (
-        <div className="rounded-lg border border-steel-border bg-steel-tint px-4 py-3 text-xs text-steel-ink">
-          Status tiket setoran diproses dan diverifikasi oleh{' '}
-          <strong>Pengurus Bank Sampah</strong>.
+        <div className="flex items-center gap-2.5 rounded-xl border border-rule border-l-4 border-l-moss bg-surface px-4 py-3 text-xs text-ink-secondary">
+          <ShieldCheck className="h-4 w-4 shrink-0 text-moss-text" weight="fill" aria-hidden="true" />
+          <span>
+            Status tiket setoran diproses dan diverifikasi oleh{' '}
+            <strong className="text-ink">Pengurus Bank Sampah</strong>.
+          </span>
         </div>
       )}
 
       {detail.alasanStatus && (detail.status === 'DITOLAK' || detail.status === 'DIBATALKAN') && (
-        <div className="rounded-lg border border-terracotta-border bg-terracotta-tint px-4 py-3.5 text-sm text-terracotta-ink">
-          <p className="text-xs font-bold">Alasan {formatStatusLabel(detail.status)}</p>
-          <p className="mt-1">{detail.alasanStatus}</p>
+        <div className="flex items-start gap-2.5 rounded-xl border border-rule border-l-4 border-l-terracotta bg-surface px-4 py-3.5 text-sm text-ink">
+          <XCircle className="mt-0.5 h-4 w-4 shrink-0 text-terracotta-text" weight="fill" aria-hidden="true" />
+          <div>
+            <p className="text-xs font-bold text-terracotta-text">
+              Alasan {formatStatusLabel(detail.status)}
+            </p>
+            <p className="mt-1 text-ink-secondary">{detail.alasanStatus}</p>
+          </div>
         </div>
       )}
 
@@ -495,14 +531,7 @@ export default function SetoranDetailPage() {
         <Card>
           <CardHeader
             title="Warga Penyetor"
-            action={
-              <div
-                className="flex h-8 w-8 items-center justify-center rounded-md border border-steel-border bg-steel-tint text-steel-ink"
-                aria-hidden="true"
-              >
-                <User className="h-4 w-4" weight="duotone" />
-              </div>
-            }
+            action={<User className="h-4 w-4 text-ink-muted" weight="duotone" aria-hidden="true" />}
           />
           <CardBody className="space-y-2.5 text-sm">
             <div className="flex justify-between gap-2">
@@ -518,6 +547,7 @@ export default function SetoranDetailPage() {
             <div className="flex items-center justify-between gap-2 border-t border-dashed border-rule pt-2.5">
               <span className="text-ink-muted">Saldo Poin Terkini</span>
               <Badge tone="moss" className="font-mono font-semibold tabular-nums-strict">
+                <Coins className="h-3.5 w-3.5 shrink-0" weight="fill" aria-hidden="true" />
                 {formatPoin(detail.warga.saldoPoin)}
               </Badge>
             </div>
@@ -527,14 +557,7 @@ export default function SetoranDetailPage() {
         <Card>
           <CardHeader
             title="Bank Sampah Tujuan"
-            action={
-              <div
-                className="flex h-8 w-8 items-center justify-center rounded-md border border-moss-border bg-moss-tint text-moss-ink"
-                aria-hidden="true"
-              >
-                <Buildings className="h-4 w-4" weight="duotone" />
-              </div>
-            }
+            action={<Buildings className="h-4 w-4 text-ink-muted" weight="duotone" aria-hidden="true" />}
           />
           <CardBody className="space-y-2.5 text-sm">
             <div className="flex justify-between gap-2">
@@ -543,9 +566,9 @@ export default function SetoranDetailPage() {
             </div>
             <div className="flex items-center justify-between gap-2">
               <span className="text-ink-muted">Kecamatan &amp; Status</span>
-              <span className="flex items-center gap-2 text-ink-secondary">
-                {detail.bankSampah.kecamatan}
-                <Badge tone={detail.bankSampah.aktif ? 'moss' : 'neutral'}>
+              <span className="flex items-center gap-2.5 text-ink-secondary">
+                <span>{detail.bankSampah.kecamatan}</span>
+                <Badge tone={detail.bankSampah.aktif ? 'moss' : 'neutral'} dot>
                   {detail.bankSampah.aktif ? 'Aktif' : 'Nonaktif'}
                 </Badge>
               </span>
@@ -580,7 +603,7 @@ export default function SetoranDetailPage() {
               {detail.detailSetoran.map((item) => {
                 const overCap = isDiajukan && item.beratKg > item.sisaKapasitasKg;
                 return (
-                  <tr key={item.id} className={overCap ? 'bg-terracotta-tint/40' : ''}>
+                  <tr key={item.id}>
                     <td className="px-5 py-3.5 font-semibold text-ink">{item.namaJenis}</td>
                     <td className="px-4 py-3.5">
                       <KategoriBadge kategori={item.kategori} />
@@ -599,9 +622,9 @@ export default function SetoranDetailPage() {
                         {formatKg(item.sisaKapasitasKg)}
                       </span>
                       {overCap && (
-                        <div className="mt-1 inline-flex items-center gap-1 rounded border border-terracotta-border bg-terracotta-tint px-1.5 py-0.5 font-sans text-[11px] font-semibold text-terracotta-ink">
-                          <Warning className="h-3 w-3" weight="fill" aria-hidden="true" />
-                          Kapasitas kurang
+                        <div className="mt-1 inline-flex items-center gap-1 font-sans text-[11px] font-semibold text-terracotta-text">
+                          <Warning className="h-3 w-3 shrink-0" weight="fill" aria-hidden="true" />
+                          <span>Kapasitas kurang</span>
                         </div>
                       )}
                     </td>
@@ -658,9 +681,9 @@ export default function SetoranDetailPage() {
                   </div>
                 </div>
                 {overCap && (
-                  <p className="inline-flex items-center gap-1 rounded border border-terracotta-border bg-terracotta-tint px-2 py-0.5 text-[11px] font-semibold text-terracotta-ink">
-                    <Warning className="h-3 w-3" weight="fill" aria-hidden="true" />
-                    Melebihi sisa kapasitas gudang
+                  <p className="inline-flex items-center gap-1 text-[11px] font-semibold text-terracotta-text">
+                    <Warning className="h-3 w-3 shrink-0" weight="fill" aria-hidden="true" />
+                    <span>Melebihi sisa kapasitas gudang</span>
                   </p>
                 )}
               </div>
@@ -675,10 +698,7 @@ export default function SetoranDetailPage() {
 
       {/* Audit Log Timeline */}
       <Card>
-        <CardHeader
-          title="Riwayat Log Audit"
-          description="Catatan kronologis perpindahan status dan aktor pelaksana."
-        />
+        <CardHeader title="Riwayat Log Audit" />
         <CardBody>
           {detail.logSetoran.length === 0 ? (
             <p className="text-xs text-ink-muted">Belum ada catatan log.</p>
@@ -689,43 +709,36 @@ export default function SetoranDetailPage() {
                 return (
                   <li key={log.id} className="relative flex items-start gap-4 pl-10">
                     <span
-                      className={`absolute left-0 top-0.5 flex h-7 w-7 items-center justify-center rounded-md border ${
-                        isPengurusActor
-                          ? 'border-moss-border bg-moss-tint text-moss-ink'
-                          : 'border-steel-border bg-steel-tint text-steel-ink'
-                      }`}
+                      className="absolute left-0 top-0.5 flex h-7 w-7 items-center justify-center rounded-full border border-rule bg-surface"
                       aria-hidden="true"
                     >
                       {isPengurusActor ? (
-                        <ShieldCheck className="h-3.5 w-3.5" weight="duotone" />
+                        <ShieldCheck className="h-3.5 w-3.5 text-moss-text" weight="fill" />
                       ) : (
-                        <User className="h-3.5 w-3.5" weight="duotone" />
+                        <User className="h-3.5 w-3.5 text-ink-secondary" weight="fill" />
                       )}
                     </span>
 
-                    <div className="min-w-0 flex-1 rounded-md border border-rule bg-inset/35 px-4 py-3">
-                      <div className="flex flex-wrap items-center justify-between gap-2">
-                        <div className="flex flex-wrap items-center gap-2 text-xs">
-                          <span className="rounded border border-rule-strong bg-surface px-1.5 py-0.5 font-mono text-[11px] font-semibold text-ink">
-                            {log.aksi}
-                          </span>
-                          {log.statusSebelumnya && (
-                            <>
-                              <StatusBadge status={log.statusSebelumnya} />
-                              <span className="text-ink-muted" aria-hidden="true">
-                                ke
-                              </span>
-                            </>
-                          )}
-                          <StatusBadge status={log.statusBaru} />
-                        </div>
-                        <span className="font-mono text-[11px] text-ink-muted tabular-nums-strict">
+                    <div className="min-w-0 flex-1 border-b border-rule/60 pb-4 last:border-b-0 last:pb-0">
+                      <div className="flex flex-wrap items-baseline justify-between gap-2">
+                        <p className="text-sm font-medium text-ink">
+                          {formatAuditSummary(log.aktor, log.aksi)}
+                        </p>
+                        <span className="font-mono text-xs text-ink-muted tabular-nums-strict">
                           {formatDateTime(log.createdAt)}
                         </span>
                       </div>
-                      <div className="mt-2 flex flex-wrap items-center gap-2 text-xs text-ink-secondary">
-                        <Badge tone={isPengurusActor ? 'moss' : 'steel'}>{log.aktor}</Badge>
-                        {log.keterangan && <span>{log.keterangan}</span>}
+                      <div className="mt-1.5 flex flex-wrap items-center gap-2">
+                        {log.statusSebelumnya && (
+                          <>
+                            <StatusBadge status={log.statusSebelumnya} />
+                            <ArrowRight className="h-3 w-3 text-ink-muted" aria-hidden="true" />
+                          </>
+                        )}
+                        <StatusBadge status={log.statusBaru} />
+                        {log.keterangan && (
+                          <span className="text-xs text-ink-secondary">{log.keterangan}</span>
+                        )}
                       </div>
                     </div>
                   </li>

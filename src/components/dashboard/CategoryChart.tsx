@@ -1,21 +1,11 @@
 import { Card, CardBody, CardHeader } from '../ui/Card';
-import { KategoriBadge } from '../ui/Badge';
 import { EmptyState } from '../ui/StateBlocks';
-import { formatKg, formatPercent, formatPoin } from '../../lib/format';
-import type { DashboardKategoriItem, KategoriSampah } from '../../types/domain';
+import { formatKategoriLabel, formatKg, formatPercent, formatPoin } from '../../lib/format';
+import type { DashboardKategoriItem } from '../../types/domain';
 
 interface CategoryChartProps {
   items: DashboardKategoriItem[];
 }
-
-const barColorByKategori: Record<KategoriSampah, string> = {
-  PLASTIK: 'bg-steel',
-  KERTAS: 'bg-copper',
-  LOGAM: 'bg-ink-secondary',
-  KACA: 'bg-moss',
-  MINYAK_JELANTAH: 'bg-terracotta',
-  ELEKTRONIK: 'bg-ink-muted',
-};
 
 export function CategoryChart({ items }: CategoryChartProps) {
   const sorted = [...items].sort((a, b) => b.totalBeratKg - a.totalBeratKg);
@@ -24,10 +14,7 @@ export function CategoryChart({ items }: CategoryChartProps) {
 
   return (
     <Card className="flex flex-col">
-      <CardHeader
-        title="Kategori sampah mana yang paling berat?"
-        description="Perbandingan akumulasi kilogram dan poin dari seluruh setoran terfilter."
-      />
+      <CardHeader title="Berat per Kategori" />
       <CardBody className="flex-1">
         {sorted.length === 0 || totalBerat === 0 ? (
           <EmptyState
@@ -42,8 +29,10 @@ export function CategoryChart({ items }: CategoryChartProps) {
               return (
                 <div key={row.kategori} className="space-y-1.5">
                   <div className="flex flex-wrap items-center justify-between gap-2">
-                    <div className="flex items-center gap-2">
-                      <KategoriBadge kategori={row.kategori} />
+                    <div className="flex items-baseline gap-2">
+                      <span className="text-sm font-semibold text-ink">
+                        {formatKategoriLabel(row.kategori)}
+                      </span>
                       <span className="font-mono text-xs text-ink-muted tabular-nums-strict">
                         {formatPercent(sharePct)}
                       </span>
@@ -55,11 +44,9 @@ export function CategoryChart({ items }: CategoryChartProps) {
                       <span className="text-xs text-ink-muted">{formatPoin(row.totalPoin)}</span>
                     </div>
                   </div>
-                  <div className="h-2.5 w-full overflow-hidden rounded-full border border-rule bg-inset">
+                  <div className="h-2 w-full overflow-hidden rounded-full border border-rule bg-inset">
                     <div
-                      className={`h-full w-full origin-left transition-transform duration-500 ease-[cubic-bezier(0.23,1,0.32,1)] ${
-                        barColorByKategori[row.kategori] ?? 'bg-moss'
-                      }`}
+                      className="h-full w-full origin-left bg-moss transition-transform duration-500 ease-[cubic-bezier(0.23,1,0.32,1)]"
                       style={{ transform: `scaleX(${Math.min(1, Math.max(0.04, widthPct / 100))})` }}
                     />
                   </div>

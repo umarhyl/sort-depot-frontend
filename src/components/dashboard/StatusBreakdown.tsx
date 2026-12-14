@@ -34,10 +34,7 @@ export function StatusBreakdown({ items, totalSetoran }: StatusBreakdownProps) {
 
   return (
     <Card className="flex flex-col">
-      <CardHeader
-        title="Sebaran status transaksi saat ini"
-        description="Agregasi seluruh halaman setoran sesuai filter aktif."
-      />
+      <CardHeader title="Status Transaksi" />
       <CardBody className="flex-1">
         {denominator === 0 ? (
           <EmptyState

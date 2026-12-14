@@ -4,7 +4,7 @@
 Operational web application (monitoring dashboard, deposit ledger, multi-item weigh-in form, detail audit, master capacity management, and role-based login/registration) for waste bank coordinators (Pengurus) and household depositors (Warga) in Indonesia, built around a warm Botanical Ledger aesthetic with crisp surfaces and lag-free motion.
 
 ## Identity & Character
-- **Warm Eco Cream (`#F7F5EE`)** canvas and **Crisp White (`#FFFFFF`)** elevated cards in Light mode, paired with **Night Forest Ledger (`#111714` / `#19221D`)** in Dark mode.
+- **Warm Eco Cream (`#F7F5EE`)** canvas and **Crisp White (`#FFFFFF`)** elevated cards in Light mode, paired with **Deep Pine & Warm Botanical (`#0D1511` / `#16231C` / `#3A7A51` / `#B9E2B0`)** in Dark mode.
 - **Zero-Lag Static Ambient Backdrop (`LivingBackdrop`):** Subtle CSS-only radial tint with zero `requestAnimationFrame` canvas loops, zero `pointermove`/`scroll` listeners, zero `blur-3xl` layers, and zero `backdrop-blur` on cards.
 - **Deep Forest Green (`#294735`)** anchors the persistent rounded left sidebar, primary CTAs, and the dark `Buku Timbang` folio card.
 - **Pastel KPI Surfaces:** Soft Mint (`#E5F2DF`), Soft Warm Amber (`#FDF2DC`), and Soft Rose (`#FCE5E5`) differentiate operational states clearly without visual clutter.

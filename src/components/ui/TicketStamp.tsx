@@ -1,23 +1,13 @@
-import { buildBarcodeBars, formatStatusLabel } from '../../lib/format';
+import { buildBarcodeBars } from '../../lib/format';
 import type { StatusSetoran } from '../../types/domain';
-
-const stampToneByStatus: Record<StatusSetoran, string> = {
-  DIAJUKAN: 'border-copper-border bg-copper-tint/80 text-copper-ink',
-  DISETUJUI: 'border-steel-border bg-steel-tint/80 text-steel-ink',
-  SELESAI: 'border-moss-border bg-moss-tint/80 text-moss-ink',
-  DITOLAK: 'border-terracotta-border bg-terracotta-tint/80 text-terracotta-ink',
-  DIBATALKAN: 'border-rule-strong bg-inset text-ink-secondary',
-};
+import { StatusBadge } from './Badge';
 
 export function TicketStamp({ status }: { status: StatusSetoran }) {
   return (
-    <span
-      className={`sd-stamp-in inline-flex items-center rounded border-2 border-double px-2.5 py-0.5 font-mono text-[11px] font-bold uppercase tracking-widest ${
-        stampToneByStatus[status] ?? stampToneByStatus.DIBATALKAN
-      }`}
-    >
-      {formatStatusLabel(status)}
-    </span>
+    <StatusBadge
+      status={status}
+      className="sd-stamp-in font-display text-xs font-bold tracking-wide"
+    />
   );
 }
 
