@@ -552,8 +552,8 @@ export function KapasitasTab({
             <Input
               id="cap-maks"
               type="number"
-              min={0.1}
-              step="0.1"
+              min={0.01}
+              step="0.01"
               value={createForm.kapasitasMaksKg}
               onChange={(e) =>
                 setCreateForm((prev) => ({ ...prev, kapasitasMaksKg: e.target.value }))
@@ -624,7 +624,7 @@ export function KapasitasTab({
                 id="edit-cap-maks"
                 type="number"
                 min={editTarget.terisiKg}
-                step="0.1"
+                step="0.01"
                 value={editMaksKg}
                 onChange={(e) => setEditMaksKg(e.target.value)}
                 hasError={Boolean(editError)}

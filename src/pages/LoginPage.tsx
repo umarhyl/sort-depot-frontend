@@ -1,14 +1,12 @@
 import { useEffect, useState, type FormEvent } from 'react';
 import { useLocation, useNavigate } from 'react-router';
 import {
-  ArrowRight,
   Eye,
   EyeSlash,
   Moon,
   ShieldCheck,
   SignIn,
   Sun,
-  User,
   UserPlus,
   WarningCircle,
 } from '@phosphor-icons/react';
@@ -83,13 +81,6 @@ export default function LoginPage() {
       }
       return next;
     });
-  };
-
-  const handleQuickFill = (demoUser: string, demoPass: string) => {
-    setMode('login');
-    setUsername(demoUser);
-    setPassword(demoPass);
-    setErrorMessage(null);
   };
 
   const handleLoginSubmit = async (e: FormEvent) => {
@@ -201,54 +192,6 @@ export default function LoginPage() {
                 poin pribadi, sedangkan Pengurus Bank Sampah mengelola verifikasi, master data, dan
                 kapasitas gudang.
               </p>
-            </div>
-
-            <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
-              <button
-                type="button"
-                onClick={() => handleQuickFill('pengurus@sortdepot.id', 'pengurus123')}
-                className="sd-hover-lift group rounded-2xl border border-rule bg-surface/85 p-4 text-left backdrop-blur-sm transition-colors hover:border-moss"
-              >
-                <div className="flex items-center justify-between gap-2">
-                  <span className="inline-flex items-center gap-1.5 rounded-full bg-moss-tint px-2.5 py-0.5 text-[11px] font-bold text-moss-ink">
-                    <ShieldCheck className="h-3 w-3" weight="bold" aria-hidden="true" />
-                    Pengurus Bank
-                  </span>
-                  <ArrowRight
-                    className="h-3.5 w-3.5 text-ink-muted transition-transform group-hover:translate-x-0.5"
-                    aria-hidden="true"
-                  />
-                </div>
-                <p className="mt-2.5 font-mono text-xs font-semibold text-ink">
-                  pengurus@sortdepot.id
-                </p>
-                <p className="mt-0.5 text-xs text-ink-muted">
-                  Sandi: <span className="font-mono">pengurus123</span> (Verifikasi &amp; Master)
-                </p>
-              </button>
-
-              <button
-                type="button"
-                onClick={() => handleQuickFill('budi@sortdepot.id', 'warga123')}
-                className="sd-hover-lift group rounded-2xl border border-rule bg-surface/85 p-4 text-left backdrop-blur-sm transition-colors hover:border-steel"
-              >
-                <div className="flex items-center justify-between gap-2">
-                  <span className="inline-flex items-center gap-1.5 rounded-full bg-steel-tint px-2.5 py-0.5 text-[11px] font-bold text-steel-ink">
-                    <User className="h-3 w-3" weight="bold" aria-hidden="true" />
-                    Warga Penyetor
-                  </span>
-                  <ArrowRight
-                    className="h-3.5 w-3.5 text-ink-muted transition-transform group-hover:translate-x-0.5"
-                    aria-hidden="true"
-                  />
-                </div>
-                <p className="mt-2.5 font-mono text-xs font-semibold text-ink">
-                  budi@sortdepot.id
-                </p>
-                <p className="mt-0.5 text-xs text-ink-muted">
-                  Sandi: <span className="font-mono">warga123</span> (Setoran &amp; Poin Pribadi)
-                </p>
-              </button>
             </div>
           </div>
 

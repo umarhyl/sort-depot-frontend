@@ -22,6 +22,7 @@ interface RawKapasitasItem {
   jenisSampah?: { id?: number; nama?: string; kategori?: KategoriSampah };
   kapasitasMaksKg: number | string;
   terisiKg: number | string;
+  reservasiKg?: number | string;
   sisaKg?: number | string;
   persenTerisi?: number | string;
   updatedAt?: string;
@@ -43,6 +44,7 @@ export function normalizeKapasitas(raw: RawKapasitasItem): KapasitasBankSampah {
     kategori: (raw.kategori || raw.jenisSampah?.kategori || 'PLASTIK') as KategoriSampah,
     kapasitasMaksKg,
     terisiKg,
+    reservasiKg: Number(raw.reservasiKg ?? 0),
     sisaKg,
     persenTerisi,
     updatedAt: raw.updatedAt,

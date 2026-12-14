@@ -91,6 +91,7 @@ export interface KapasitasBankSampah {
   kategori: KategoriSampah;
   kapasitasMaksKg: number;
   terisiKg: number;
+  reservasiKg: number;
   sisaKg: number;
   persenTerisi: number;
   updatedAt?: string;
@@ -237,7 +238,6 @@ export interface SetoranMutationPayload {
   metode: MetodeSetoran;
   jadwalTanggal: string;
   catatan?: string | null;
-  aktor?: 'Warga' | 'Pengurus';
   items: Array<{ jenisSampahId: number; beratKg: number }>;
 }
 

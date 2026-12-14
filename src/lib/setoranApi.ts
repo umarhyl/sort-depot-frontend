@@ -1,6 +1,5 @@
 import { apiFetch } from './api';
 import type {
-  ActorRole,
   ApiResponse,
   PaginationMeta,
   SetoranDetail,
@@ -9,10 +8,6 @@ import type {
   SetoranListQuery,
   SetoranMutationPayload,
 } from '../types/domain';
-
-function toActorLabel(role: ActorRole): 'Warga' | 'Pengurus' {
-  return role === 'WARGA' ? 'Warga' : 'Pengurus';
-}
 
 export async function fetchSetoranFormOptions(
   bankSampahId?: number | string,
@@ -62,24 +57,22 @@ export async function fetchSetoranDetail(
 }
 
 export async function createSetoran(
-  payload: SetoranMutationPayload,
-  role: ActorRole
+  payload: SetoranMutationPayload
 ): Promise<SetoranDetail> {
   const res = await apiFetch<ApiResponse<SetoranDetail>>('/setoran', {
     method: 'POST',
-    body: { ...payload, aktor: toActorLabel(role) },
+    body: payload,
   });
   return res.data;
 }
 
 export async function updateSetoran(
   id: number | string,
-  payload: SetoranMutationPayload,
-  role: ActorRole
+  payload: SetoranMutationPayload
 ): Promise<SetoranDetail> {
   const res = await apiFetch<ApiResponse<SetoranDetail>>(`/setoran/${id}`, {
     method: 'PUT',
-    body: { ...payload, aktor: toActorLabel(role) },
+    body: payload,
   });
   return res.data;
 }
@@ -91,15 +84,11 @@ export async function deleteSetoran(id: number | string): Promise<void> {
 export async function transitionSetoran(
   id: number | string,
   action: 'approve' | 'reject' | 'complete' | 'cancel',
-  role: ActorRole,
   alasan?: string
 ): Promise<SetoranDetail> {
   const res = await apiFetch<ApiResponse<SetoranDetail>>(`/setoran/${id}/${action}`, {
     method: 'POST',
-    body: {
-      aktor: toActorLabel(role),
-      ...(alasan !== undefined ? { alasan } : {}),
-    },
+    body: alasan === undefined ? undefined : { alasan },
   });
   return res.data;
 }

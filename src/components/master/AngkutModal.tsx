@@ -34,12 +34,13 @@ export function AngkutModal({ slot, onClose, onSuccess, notify }: AngkutModalPro
 
   if (!slot) return null;
 
+  const stokKg = Number((slot.terisiKg - slot.reservasiKg).toFixed(2));
   const parsedBerat = Number(beratAngkutKg);
   const isValidAmount =
     beratAngkutKg.trim() !== '' &&
     Number.isFinite(parsedBerat) &&
     parsedBerat > 0 &&
-    parsedBerat <= slot.terisiKg;
+    parsedBerat <= stokKg;
 
   const previewTerisiSetelah = isValidAmount
     ? Math.max(0, Number((slot.terisiKg - parsedBerat).toFixed(2)))
@@ -50,13 +51,13 @@ export function AngkutModal({ slot, onClose, onSuccess, notify }: AngkutModalPro
       setValidationError('Masukkan berat sampah yang diangkut dalam kilogram.');
       return false;
     }
-    if (parsedBerat <= 0) {
-      setValidationError('Berat angkut harus lebih besar dari 0 kg.');
+    if (parsedBerat <= 0 || Number(parsedBerat.toFixed(2)) !== parsedBerat) {
+      setValidationError('Berat angkut harus positif dengan maksimal dua desimal.');
       return false;
     }
-    if (parsedBerat > slot.terisiKg) {
+    if (parsedBerat > stokKg) {
       setValidationError(
-        `Berat angkut (${formatKg(parsedBerat)}) tidak boleh melebihi kapasitas terisi saat ini (${formatKg(slot.terisiKg)}).`
+        `Berat angkut (${formatKg(parsedBerat)}) tidak boleh melebihi stok fisik (${formatKg(stokKg)}).`
       );
       return false;
     }
@@ -132,7 +133,7 @@ export function AngkutModal({ slot, onClose, onSuccess, notify }: AngkutModalPro
               type="submit"
               form="angkut-form"
               variant="primary"
-              disabled={slot.terisiKg <= 0}
+              disabled={stokKg <= 0}
               icon={<Truck className="h-4 w-4" weight="bold" aria-hidden="true" />}
             >
               Lanjut Konfirmasi
@@ -145,8 +146,8 @@ export function AngkutModal({ slot, onClose, onSuccess, notify }: AngkutModalPro
         <div className="rounded-md border border-rule bg-inset/60 p-4">
           <div className="mb-3 grid grid-cols-3 gap-3 font-mono text-xs tabular-nums-strict">
             <div>
-              <p className="font-sans text-ink-muted">Terisi Kini</p>
-              <p className="mt-0.5 text-sm font-bold text-ink">{formatKg(slot.terisiKg)}</p>
+              <p className="font-sans text-ink-muted">Stok Fisik</p>
+              <p className="mt-0.5 text-sm font-bold text-ink">{formatKg(stokKg)}</p>
             </div>
             <div>
               <p className="font-sans text-ink-muted">Kapasitas Maks</p>
@@ -157,6 +158,7 @@ export function AngkutModal({ slot, onClose, onSuccess, notify }: AngkutModalPro
               <p className="mt-0.5 text-sm font-bold text-moss-text">{formatKg(slot.sisaKg)}</p>
             </div>
           </div>
+          <p className="mb-2 text-xs text-ink-muted">Direservasi {formatKg(slot.reservasiKg)}</p>
           <CapacityBar
             terisiKg={slot.terisiKg}
             kapasitasMaksKg={slot.kapasitasMaksKg}
@@ -181,7 +183,7 @@ export function AngkutModal({ slot, onClose, onSuccess, notify }: AngkutModalPro
               label="Berat Sampah Diangkut (kg)"
               htmlFor="berat-angkut-kg"
               required
-              hint={`Masukkan nilai antara 0,01 kg hingga ${formatKg(slot.terisiKg)}.`}
+              hint={`Masukkan nilai antara 0,01 kg hingga ${formatKg(stokKg)}.`}
               error={validationError ?? undefined}
             >
               <Input
@@ -189,39 +191,39 @@ export function AngkutModal({ slot, onClose, onSuccess, notify }: AngkutModalPro
                 type="number"
                 step="0.01"
                 min={0.01}
-                max={slot.terisiKg}
+                max={stokKg}
                 value={beratAngkutKg}
                 onChange={(e) => {
                   setBeratAngkutKg(e.target.value);
                   setValidationError(null);
                 }}
-                placeholder={`Maksimal ${slot.terisiKg} kg`}
+                placeholder={`Maksimal ${stokKg} kg`}
                 hasError={Boolean(validationError)}
               />
             </FormField>
 
-            {slot.terisiKg > 0 && (
+            {stokKg > 0 && (
               <div className="flex flex-wrap items-center gap-2">
                 <span className="text-xs font-medium text-ink-muted">Isi cepat:</span>
                 <Button
                   variant="outline"
                   size="sm"
                   onClick={() => {
-                    setBeratAngkutKg(String(Number((slot.terisiKg / 2).toFixed(2))));
+                    setBeratAngkutKg(String(Number((stokKg / 2).toFixed(2))));
                     setValidationError(null);
                   }}
                 >
-                  50% ({formatKg(Number((slot.terisiKg / 2).toFixed(2)))})
+                  50% ({formatKg(Number((stokKg / 2).toFixed(2)))})
                 </Button>
                 <Button
                   variant="outline"
                   size="sm"
                   onClick={() => {
-                    setBeratAngkutKg(String(slot.terisiKg));
+                    setBeratAngkutKg(String(stokKg));
                     setValidationError(null);
                   }}
                 >
-                  Kosongkan Semua ({formatKg(slot.terisiKg)})
+                  Angkut Semua Stok ({formatKg(stokKg)})
                 </Button>
               </div>
             )}

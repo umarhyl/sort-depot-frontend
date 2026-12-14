@@ -277,9 +277,9 @@ export default function SetoranFormPage() {
     for (let i = 0; i < items.length; i += 1) {
       const row = items[i];
       const berat = Number(row.beratKg);
-      if (!row.jenisSampahId || !Number.isFinite(berat) || berat <= 0) {
+      if (!row.jenisSampahId || !Number.isFinite(berat) || berat <= 0 || Number(berat.toFixed(2)) !== berat) {
         setSubmitError(
-          `Baris item #${i + 1} wajib memilih jenis sampah dan berat lebih dari 0 kg.`
+          `Baris item #${i + 1} wajib memilih jenis sampah dan berat positif dengan maksimal dua desimal.`
         );
         return;
       }
@@ -299,8 +299,8 @@ export default function SetoranFormPage() {
 
       const saved =
         isEdit && id
-          ? await updateSetoran(id, payload, role)
-          : await createSetoran(payload, role);
+          ? await updateSetoran(id, payload)
+          : await createSetoran(payload);
 
       navigate(`/setoran/${saved.id}`);
     } catch (err) {
@@ -625,8 +625,8 @@ export default function SetoranFormPage() {
                             <Input
                               id={`berat-${row.key}`}
                               type="number"
-                              step="0.1"
-                              min="0.1"
+                              step="0.01"
+                              min="0.01"
                               value={row.beratKg}
                               onChange={(e) => updateItemRow(row.key, { beratKg: e.target.value })}
                               placeholder="0.0"
