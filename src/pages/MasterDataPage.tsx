@@ -1,10 +1,10 @@
 import { useState, type ReactNode } from 'react';
-import { useOutletContext, useSearchParams } from 'react-router';
+import { Link, useOutletContext, useSearchParams } from 'react-router';
 import {
+  ArrowLeft,
   Buildings,
   LockSimple,
   Recycle,
-  ShieldCheck,
   Truck,
   Users,
   Warehouse,
@@ -16,6 +16,7 @@ import { WargaTab } from '../components/master/WargaTab';
 import { KapasitasTab } from '../components/master/KapasitasTab';
 import { AngkutModal } from '../components/master/AngkutModal';
 import { Button } from '../components/ui/Button';
+import { Card, CardBody } from '../components/ui/Card';
 import { ToastViewport, useToast } from '../components/ui/Toast';
 
 export type MasterTabKey = 'bank-sampah' | 'jenis-sampah' | 'warga' | 'kapasitas';
@@ -60,7 +61,7 @@ function parseTab(raw: string | null): MasterTabKey {
 }
 
 export default function MasterDataPage() {
-  const { role, setRole } = useOutletContext<AppOutletContext>();
+  const { role } = useOutletContext<AppOutletContext>();
   const [searchParams, setSearchParams] = useSearchParams();
   const [angkutSlot, setAngkutSlot] = useState<KapasitasBankSampah | null>(null);
   const [kapasitasRefreshKey, setKapasitasRefreshKey] = useState(0);
@@ -75,29 +76,30 @@ export default function MasterDataPage() {
   if (role !== 'PENGURUS') {
     return (
       <section className="mx-auto max-w-xl py-8">
-        <div className="rounded-lg border border-copper-border bg-surface p-6 text-center sm:p-8">
-          <div
-            className="mx-auto mb-4 flex h-12 w-12 items-center justify-center rounded-md border border-copper-border bg-copper-tint text-copper-text"
-            aria-hidden="true"
-          >
-            <LockSimple className="h-5 w-5" weight="duotone" />
-          </div>
-          <h2 className="font-display text-lg font-bold text-ink">Akses Khusus Mode Pengurus</h2>
-          <p className="mt-2 text-sm leading-relaxed text-ink-secondary">
-            Halaman <strong>Master &amp; Kapasitas Gudang</strong> dikelola oleh{' '}
-            <strong>Pengurus Bank Sampah</strong>. Alihkan peran melalui tombol di kanan atas atau
-            tekan tombol di bawah.
-          </p>
-          <div className="mt-6 flex justify-center">
-            <Button
-              variant="primary"
-              onClick={() => setRole('PENGURUS')}
-              icon={<ShieldCheck className="h-4 w-4" weight="bold" aria-hidden="true" />}
+        <Card>
+          <CardBody className="p-6 text-center sm:p-8">
+            <div
+              className="mx-auto mb-4 flex h-12 w-12 items-center justify-center rounded-full border border-copper-border bg-copper-tint text-copper-text"
+              aria-hidden="true"
             >
-              Beralih ke Mode Pengurus
-            </Button>
-          </div>
-        </div>
+              <LockSimple className="h-5 w-5" weight="duotone" />
+            </div>
+            <h2 className="font-display text-lg font-bold text-ink">Akses Khusus Pengurus</h2>
+            <p className="mt-2 text-sm leading-relaxed text-ink-secondary">
+              Halaman <strong>Master &amp; Kapasitas Gudang</strong> hanya dapat diakses oleh akun
+              dengan peran <strong>Pengurus Bank Sampah</strong>.
+            </p>
+            <div className="mt-6 flex justify-center">
+              <Link
+                to="/"
+                className="inline-flex min-h-[40px] items-center gap-2 rounded-full bg-moss px-5 text-xs font-semibold text-white transition-colors hover:bg-moss-hover"
+              >
+                <ArrowLeft className="h-4 w-4" aria-hidden="true" />
+                Kembali ke Dashboard
+              </Link>
+            </div>
+          </CardBody>
+        </Card>
       </section>
     );
   }

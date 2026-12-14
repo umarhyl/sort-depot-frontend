@@ -32,9 +32,26 @@ export interface ApiErrorPayload {
   };
 }
 
+export interface AuthWargaProfile {
+  id: number;
+  nama: string;
+  noTelepon: string;
+  alamat: string;
+  saldoPoin: number;
+}
+
+export interface AuthUser {
+  id: number;
+  username: string;
+  nama: string;
+  role: ActorRole;
+  wargaId: number | null;
+  warga?: AuthWargaProfile | null;
+}
+
 export interface AppOutletContext {
   role: ActorRole;
-  setRole: (role: ActorRole) => void;
+  user: AuthUser;
 }
 
 // --- Master Data Entities (sesuai prisma/schema.prisma & API_CONTRACT.md) ---

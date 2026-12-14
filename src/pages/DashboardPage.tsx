@@ -66,7 +66,7 @@ function useCountUp(target: number, durationMs = 420): number {
 }
 
 export default function DashboardPage() {
-  const { role } = useOutletContext<AppOutletContext>();
+  const { role, user } = useOutletContext<AppOutletContext>();
 
   const [bankSampahId, setBankSampahId] = useState<string>('');
   const [status, setStatus] = useState<StatusSetoran | ''>('');
@@ -326,7 +326,11 @@ export default function DashboardPage() {
                         weight="duotone"
                         aria-hidden="true"
                       />
-                      <span>Antrean Menunggu Verifikasi</span>
+                      <span>
+                        {role === 'PENGURUS'
+                          ? 'Antrean Menunggu Verifikasi'
+                          : 'Pengajuan Saya Menunggu Verifikasi'}
+                      </span>
                     </div>
                     <p className="font-mono text-5xl font-semibold tracking-tight text-ink tabular-nums-strict">
                       {formatNumber(summary.ringkasan.menungguVerifikasi, 0)}
@@ -395,7 +399,9 @@ export default function DashboardPage() {
                       </Link>
                     ) : (
                       <p className="text-xs font-medium text-ink-muted">
-                        Beralih ke Mode Pengurus untuk mencatat pengangkutan gudang.
+                        {user.warga
+                          ? `Saldo poin akun Anda: ${formatPoin(user.warga.saldoPoin)}`
+                          : 'Kapasitas gudang dikelola oleh Pengurus Bank Sampah.'}
                       </p>
                     )}
                   </div>
