@@ -149,7 +149,7 @@ export function LoginPage() {
         src={loginHeroScene}
         alt=""
         aria-hidden="true"
-        className="pointer-events-none fixed bottom-0 left-0 z-0 hidden h-auto max-h-[78vh] w-[72.3vw] max-w-[1060px] select-none object-contain object-left-bottom dark:opacity-85 lg:block"
+        className="pointer-events-none fixed -bottom-12 left-0 z-0 hidden h-auto w-[68vw] max-w-[1100px] select-none object-left-bottom dark:opacity-85 lg:block"
       />
       <img
         src={loginCornerLeaves}
