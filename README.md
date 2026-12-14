@@ -59,7 +59,7 @@ Antarmuka memakai sistem desain [DESIGN.md](./DESIGN.md) yang terinspirasi dari 
 | Styling | Tailwind CSS `3.4.17` + PostCSS + Autoprefixer |
 | Ikon | Phosphor Icons (`@phosphor-icons/react`) |
 | HTTP Client | Native Fetch API (`src/lib/api.ts`) |
-| Backend (Terpisah) | Express 4 + Prisma 6 + Neon PostgreSQL (`sort-depot-backend`) |
+| Backend (Terpisah) | Express 4 + Prisma 6 + PostgreSQL lokal (`sort-depot-backend`) |
 
 ---
 
@@ -112,7 +112,7 @@ sort-depot-frontend/
 
 ### Persyaratan
 - **Node.js** versi `22.18+` atau `24+`
-- **Backend `sort-depot-backend`** berjalan di `http://localhost:3000`, terhubung ke PostgreSQL lokal atau Neon dan sudah dimigrasi dengan `npm run db:setup`. Jika membutuhkan data demo, jalankan `npm run seed:demo` secara terpisah sesuai petunjuk README backend.
+- **Backend `sort-depot-backend`** berjalan di `http://localhost:3000`, terhubung ke PostgreSQL lokal dan sudah dimigrasi dengan `npm run db:setup`. Jika membutuhkan data demo, jalankan `npm run seed:demo` secara terpisah sesuai petunjuk README backend.
 
 ### Instalasi & Konfigurasi Environment
 
@@ -145,7 +145,7 @@ npm run dev
 npm run build
 ```
 
-Pastikan backend aktif di `http://localhost:3000/api/health` dan koneksi Neon aktif di `http://localhost:3000/api/health/db`.
+Pastikan backend aktif di `http://localhost:3000/api/health` dan koneksi PostgreSQL aktif di `http://localhost:3000/api/health/db`.
 
 Setelah seed demo, masuk sebagai pengurus dengan `pengurus@sortdepot.id` / `pengurus123`, atau sebagai warga dengan `budi@sortdepot.id` atau `siti@sortdepot.id` / `warga123`. Kredensial ini hanya untuk demo/tes. Warga juga dapat membuat akun melalui halaman login.
 
@@ -172,7 +172,7 @@ Seluruh request HTTP memakai Fetch API lewat `src/lib/api.ts` (base URL `VITE_AP
 
 | Nama | NRP | Peran | Tanggung Jawab Utama |
 | :--- | :--- | :---: | :--- |
-| Umar | 5027251005 | **BE 1** | Skema Prisma, migrasi + `CHECK` constraint, seed 20 setoran, transaksi atomik (`approve`, `reject`, `complete`, `cancel`, `angkut`), konfigurasi Neon, automated test |
+| Umar | 5027251005 | **BE 1** | Skema Prisma, migrasi + `CHECK` constraint, seed 20 setoran, transaksi atomik (`approve`, `reject`, `complete`, `cancel`, `angkut`), konfigurasi PostgreSQL, automated test |
 | Yovi Prayudya Rizky Ramadhani | 5027251107 | **BE 2** | CRUD master data, `GET /api/setoran` (search/filter/sort/pagination), dropdown options, `GET /api/dashboard/summary` |
 | Muhammad Satrio Utomo | 5027251022 | **FE 1** | Halaman Daftar Setoran (`/setoran`), Formulir Setoran multi-item (`/setoran/baru`, `/setoran/:id/edit`), Detail Setoran (`/setoran/:id`) |
 | Akhdan Hafiz Anugrah | 5027251094 | **FE 2** | Design system & layout, Dashboard Monitoring (filter & auto-refresh 30 dtk), Master Data & Kapasitas (+ fitur Angkut), QA & dokumentasi |
