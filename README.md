@@ -195,25 +195,34 @@ Hasil berikut adalah catatan pengujian sebelumnya, bukan jaminan kondisi lingkun
 
 ## Contoh Tangkapan Layar UI
 
-Tangkapan layar berikut merupakan dokumentasi sebelumnya dan dapat berbeda dari antarmuka saat ini.
+Seluruh tangkapan layar berikut diambil langsung dari antarmuka terbaru **Sort Depot** yang terhubung ke `sort-depot-backend` dan PostgreSQL (resolusi 2x Retina HD).
 
-### 1. Pantauan Operasional (Mode Terang: Kertas Timbang)
+### 1. Halaman Login — Mode Terang (`/login`)
+![Halaman Login Mode Terang](./docs/screenshots/00-login-light.png)
+
+### 2. Halaman Login — Mode Gelap (`/login`)
+![Halaman Login Mode Gelap](./docs/screenshots/00-login-dark.png)
+
+### 3. Pantauan Operasional — Mode Terang: Kertas Timbang (`/`)
 ![Pantauan Operasional Light Mode](./docs/screenshots/01-dashboard-monitoring.png)
 
-### 2. Pantauan Operasional (Mode Gelap: Shift Malam Gudang)
+### 4. Pantauan Operasional — Mode Gelap: Shift Malam Gudang (`/`)
 ![Pantauan Operasional Dark Mode](./docs/screenshots/02-dashboard-dark-mode.png)
 
-### 3. Daftar Setoran (Filter Status, Pencarian & Pagination)
+### 5. Daftar Setoran — Filter Status, Pencarian & Pagination (`/setoran`)
 ![Daftar Setoran](./docs/screenshots/03-daftar-setoran.png)
 
-### 4. Formulir Setoran Multi-Item & Tiket Timbang (Estimasi)
+### 6. Formulir Setoran Multi-Item & Tiket Timbang Estimasi (`/setoran/baru`)
 ![Formulir Setoran & Tiket Timbang](./docs/screenshots/04-form-setoran-tiket.png)
 
-### 5. Rincian Tiket Setoran, Siklus Status & Riwayat Log Audit
+### 7. Rincian Tiket Setoran, Siklus Status & Riwayat Log Audit (`/setoran/:id`)
 ![Detail Setoran & Log Audit](./docs/screenshots/05-detail-setoran-log.png)
 
-### 6. Master Data: Kapasitas Gudang & Pengangkutan
+### 8. Master Data — Daftar Bank Sampah (`/master`)
+![Master Data Bank Sampah](./docs/screenshots/06a-master-bank-sampah.png)
+
+### 9. Master Data — Kapasitas Gudang & Pengangkutan (`/master`)
 ![Master Kapasitas Gudang](./docs/screenshots/06-master-kapasitas-angkut.png)
 
-### 7. Tampilan Seluler Responsif (`390x844` + Bottom Dock)
+### 10. Tampilan Seluler Responsif (`390x844` + Bottom Dock)
 ![Tampilan Seluler Responsif](./docs/screenshots/07-mobile-responsive.png)
