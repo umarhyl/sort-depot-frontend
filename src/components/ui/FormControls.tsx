@@ -35,7 +35,7 @@ export function FormField({ label, htmlFor, required, hint, error, children }: F
 }
 
 const baseInputClasses =
-  'min-h-[44px] sm:min-h-[40px] w-full rounded-md border bg-surface px-3 py-2 text-sm text-ink placeholder:text-ink-muted transition-colors duration-150 hover:border-ink-muted disabled:bg-inset disabled:text-ink-muted';
+  'min-h-[44px] sm:min-h-[40px] w-full rounded-xl border bg-inset/45 px-3.5 py-2 text-sm text-ink placeholder:text-ink-muted transition-colors duration-150 hover:border-ink-muted focus:bg-surface disabled:bg-inset disabled:text-ink-muted';
 
 interface InputProps extends InputHTMLAttributes<HTMLInputElement> {
   hasError?: boolean;

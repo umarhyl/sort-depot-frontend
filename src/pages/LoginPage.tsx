@@ -1,10 +1,13 @@
 import { useEffect, useState, type FormEvent } from 'react';
 import { useLocation, useNavigate } from 'react-router';
 import {
-  ArrowRight,
+  EnvelopeSimple,
   Eye,
   EyeSlash,
+  LockSimple,
+  MapPin,
   Moon,
+  Phone,
   ShieldCheck,
   SignIn,
   Sun,
@@ -12,51 +15,40 @@ import {
   UserPlus,
   WarningCircle,
 } from '@phosphor-icons/react';
-import { LivingBackdrop } from '../components/layout/LivingBackdrop';
-import { Button } from '../components/ui/Button';
-import { Card, CardBody } from '../components/ui/Card';
-import { FormField, Input, Textarea } from '../components/ui/FormControls';
-import { extractApiError } from '../lib/api';
 import { useAuth } from '../lib/authContext';
+import { extractApiError } from '../lib/api';
+import { useToast } from '../components/ui/Toast';
+import loginBrandLogo from '../assets/figma/login-brand-logo.svg';
+import loginTwinLeaf from '../assets/figma/login-twin-leaf.svg';
+import loginSunburst from '../assets/figma/login-sunburst.svg';
+import loginHeroScene from '../assets/figma/login-hero-scene.svg';
+import loginHeroMobile from '../assets/figma/login-hero-mobile.svg';
+import loginCornerLeaves from '../assets/figma/login-corner-leaves.svg';
 
-const THEME_STORAGE_KEY = 'sort_depot_theme';
+type AuthTab = 'login' | 'register';
 
-function SortDepotMark() {
-  return (
-    <svg
-      viewBox="0 0 32 32"
-      width="32"
-      height="32"
-      fill="none"
-      aria-hidden="true"
-      className="h-8 w-8 shrink-0"
-    >
-      <rect x="1" y="1" width="30" height="30" rx="8" className="fill-moss stroke-moss" strokeWidth="2" />
-      <rect x="6" y="13" width="5" height="12" rx="1" fill="#FCFBF8" />
-      <rect x="13.5" y="8" width="5" height="17" rx="1" fill="#FCFBF8" />
-      <rect x="21" y="16" width="5" height="9" rx="1" fill="#F4B064" />
-      <path d="M5 10.5H11" stroke="#FCFBF8" strokeWidth="1.75" strokeLinecap="round" />
-    </svg>
-  );
+interface RedirectState {
+  from?: string;
 }
 
-export default function LoginPage() {
-  const { user, loading: authLoading, login, register } = useAuth();
+const inputClasses =
+  'min-h-[46px] w-full rounded-xl border border-[#ECE9D9] bg-[#F8F7EF] px-3.5 py-2 text-sm text-[#1F3E2B] placeholder:text-[#7E8881] transition-colors duration-150 hover:border-[#C9CEBF] focus:border-[#396145] focus:bg-white focus:outline-none dark:border-rule dark:bg-inset/60 dark:text-ink dark:placeholder:text-ink-muted dark:focus:border-moss-border dark:focus:bg-surface';
+
+export function LoginPage() {
+  const { user, login, register } = useAuth();
+  const toast = useToast();
   const navigate = useNavigate();
   const location = useLocation();
-  const redirectTo = (location.state as { from?: string } | null)?.from || '/';
+  const redirectTo = (location.state as RedirectState | null)?.from || '/';
 
-  const [mode, setMode] = useState<'login' | 'register'>('login');
-  const [darkMode, setDarkMode] = useState(() =>
-    typeof document !== 'undefined' ? document.documentElement.classList.contains('dark') : false
-  );
+  const [tab, setTab] = useState<AuthTab>('login');
+  const [dark, setDark] = useState(() => document.documentElement.classList.contains('dark'));
+  const [showDemoPicker, setShowDemoPicker] = useState(false);
 
-  // Login fields
   const [username, setUsername] = useState('');
   const [password, setPassword] = useState('');
   const [showPassword, setShowPassword] = useState(false);
 
-  // Register Warga fields
   const [regNama, setRegNama] = useState('');
   const [regTelepon, setRegTelepon] = useState('');
   const [regAlamat, setRegAlamat] = useState('');
@@ -64,103 +56,132 @@ export default function LoginPage() {
   const [regPassword, setRegPassword] = useState('');
 
   const [submitting, setSubmitting] = useState(false);
-  const [errorMessage, setErrorMessage] = useState<string | null>(null);
+  const [errorMsg, setErrorMsg] = useState<string | null>(null);
 
   useEffect(() => {
-    if (!authLoading && user) {
+    if (user) {
       navigate(redirectTo, { replace: true });
     }
-  }, [authLoading, user, navigate, redirectTo]);
+  }, [user, navigate, redirectTo]);
 
-  const toggleTheme = () => {
-    setDarkMode((prev) => {
-      const next = !prev;
-      document.documentElement.classList.toggle('dark', next);
-      try {
-        localStorage.setItem(THEME_STORAGE_KEY, next ? 'dark' : 'light');
-      } catch {
-        // Storage unavailable
-      }
-      return next;
-    });
-  };
+  function toggleTheme() {
+    const next = !dark;
+    setDark(next);
+    document.documentElement.classList.toggle('dark', next);
+    try {
+      localStorage.setItem('sort_depot_theme', next ? 'dark' : 'light');
+    } catch {
+      // ignore storage failure
+    }
+  }
 
-  const handleQuickFill = (demoUser: string, demoPass: string) => {
-    setMode('login');
-    setUsername(demoUser);
-    setPassword(demoPass);
-    setErrorMessage(null);
-  };
+  function handleTabChange(nextTab: AuthTab) {
+    setTab(nextTab);
+    setErrorMsg(null);
+  }
 
-  const handleLoginSubmit = async (e: FormEvent) => {
+  function fillDemoAccount(demoUsername: string, demoPassword: string) {
+    setTab('login');
+    setErrorMsg(null);
+    setUsername(demoUsername);
+    setPassword(demoPassword);
+    setShowDemoPicker(false);
+  }
+
+  async function handleLoginSubmit(e: FormEvent) {
     e.preventDefault();
-    setErrorMessage(null);
+    setErrorMsg(null);
 
     if (!username.trim() || !password) {
-      setErrorMessage('Email/username dan kata sandi wajib diisi.');
+      setErrorMsg('Email atau username dan kata sandi wajib diisi.');
       return;
     }
 
     setSubmitting(true);
     try {
-      await login({ username: username.trim(), password });
+      const loggedUser = await login({
+        username: username.trim(),
+        password,
+      });
+      toast.success(
+        `Selamat datang, ${loggedUser.nama}`,
+        loggedUser.role === 'PENGURUS'
+          ? 'Masuk sebagai Pengurus Bank Sampah.'
+          : 'Masuk sebagai Warga Penyetor.'
+      );
       navigate(redirectTo, { replace: true });
     } catch (err) {
-      setErrorMessage(extractApiError(err).message);
+      setErrorMsg(extractApiError(err).message);
     } finally {
       setSubmitting(false);
     }
-  };
+  }
 
-  const handleRegisterSubmit = async (e: FormEvent) => {
+  async function handleRegisterSubmit(e: FormEvent) {
     e.preventDefault();
-    setErrorMessage(null);
+    setErrorMsg(null);
 
-    if (
-      !regNama.trim() ||
-      !regTelepon.trim() ||
-      !regAlamat.trim() ||
-      !regUsername.trim() ||
-      !regPassword
-    ) {
-      setErrorMessage('Seluruh data pendaftaran warga wajib diisi.');
+    if (!regNama.trim() || !regTelepon.trim() || !regUsername.trim() || !regPassword) {
+      setErrorMsg('Nama lengkap, telepon, email/username, dan kata sandi wajib diisi.');
       return;
     }
 
     if (regPassword.length < 6) {
-      setErrorMessage('Kata sandi minimal 6 karakter.');
+      setErrorMsg('Kata sandi minimal 6 karakter.');
       return;
     }
 
     setSubmitting(true);
     try {
-      await register({
+      const registered = await register({
         nama: regNama.trim(),
         noTelepon: regTelepon.trim(),
-        alamat: regAlamat.trim(),
+        alamat: regAlamat.trim() || '-',
         username: regUsername.trim(),
         password: regPassword,
       });
+      toast.success(
+        'Pendaftaran berhasil',
+        `Akun warga untuk ${registered.nama} siap digunakan.`
+      );
       navigate(redirectTo, { replace: true });
     } catch (err) {
-      setErrorMessage(extractApiError(err).message);
+      setErrorMsg(extractApiError(err).message);
     } finally {
       setSubmitting(false);
     }
-  };
+  }
 
   return (
-    <div className="relative flex min-h-screen flex-col bg-canvas text-ink">
-      <LivingBackdrop darkMode={darkMode} routeKey="/login" />
+    <div className="relative flex min-h-screen flex-col overflow-x-clip bg-[#F8F7EF] text-[#1F3E2B] dark:bg-canvas dark:text-ink">
+      {/* Desktop Full-Bleed Figma Botanical Vector Scene (Zero-Lag Native SVG Images) */}
+      <img
+        src={loginHeroScene}
+        alt=""
+        aria-hidden="true"
+        className="pointer-events-none fixed bottom-0 left-0 z-0 hidden h-auto max-h-[78vh] w-[72.3vw] max-w-[1060px] select-none object-contain object-left-bottom dark:opacity-85 lg:block"
+      />
+      <img
+        src={loginCornerLeaves}
+        alt=""
+        aria-hidden="true"
+        className="pointer-events-none fixed bottom-0 right-0 z-0 hidden h-[58vh] max-h-[580px] w-auto select-none object-contain object-right-bottom dark:opacity-75 lg:block"
+      />
 
-      <header className="relative z-10 mx-auto flex w-full max-w-6xl items-center justify-between px-4 pt-5 sm:px-6 lg:px-8">
-        <div className="flex items-center gap-2.5">
-          <SortDepotMark />
+      {/* Top Navigation Bar */}
+      <header className="relative z-10 mx-auto flex w-full max-w-[1440px] items-center justify-between px-5 pt-5 sm:px-10 lg:px-16 lg:pt-7">
+        <div className="flex items-center gap-3">
+          <img
+            src={loginBrandLogo}
+            alt=""
+            aria-hidden="true"
+            className="h-10 w-10 shrink-0 select-none sm:h-11 sm:w-11"
+          />
           <div className="leading-tight">
-            <span className="block font-display text-base font-extrabold tracking-tight text-ink">
+            <span className="block font-display text-lg font-extrabold tracking-tight text-[#1B3024] dark:text-ink sm:text-[1.18rem]">
               Sort Depot
             </span>
-            <span className="block font-mono text-[10px] font-medium text-ink-muted">
+            <span className="block text-[11px] font-medium tracking-wide text-[#4B4E4D] dark:text-ink-muted">
               Botanical Ledger
             </span>
           </div>
@@ -169,270 +190,386 @@ export default function LoginPage() {
         <button
           type="button"
           onClick={toggleTheme}
-          aria-pressed={darkMode}
-          aria-label={darkMode ? 'Beralih ke tema terang' : 'Beralih ke tema gelap'}
-          className="inline-flex min-h-[40px] min-w-[40px] items-center justify-center rounded-full border border-rule-strong/70 bg-surface/90 text-ink transition-colors hover:bg-inset"
+          aria-label={dark ? 'Aktifkan mode terang' : 'Aktifkan mode gelap'}
+          className="flex h-10 w-10 items-center justify-center rounded-full text-[#1B3024] transition-colors hover:bg-[#396145]/10 dark:text-ink dark:hover:bg-white/10"
         >
-          {darkMode ? (
-            <Sun className="h-4 w-4 text-copper-text" weight="duotone" aria-hidden="true" />
+          {dark ? (
+            <Sun className="h-5 w-5" weight="regular" aria-hidden="true" />
           ) : (
-            <Moon className="h-4 w-4 text-ink-secondary" weight="duotone" aria-hidden="true" />
+            <Moon className="h-5 w-5" weight="regular" aria-hidden="true" />
           )}
         </button>
       </header>
 
-      <main className="relative z-10 mx-auto flex w-full max-w-6xl flex-1 items-center px-4 py-8 sm:px-6 lg:px-8">
-        <div className="sd-reveal grid w-full grid-cols-1 items-center gap-8 lg:grid-cols-12 lg:gap-10">
-          {/* Editorial Welcome & Role Separation Info */}
-          <div className="space-y-6 lg:col-span-7">
-            <div className="space-y-3">
-              <p className="inline-flex items-center gap-2 rounded-full border border-moss-border bg-moss-tint px-3 py-1 text-xs font-semibold text-moss-ink">
-                <ShieldCheck className="h-3.5 w-3.5" weight="bold" aria-hidden="true" />
-                Akses Terautentikasi Warga &amp; Pengurus
-              </p>
-              <h1 className="font-display text-3xl font-extrabold tracking-tight text-ink sm:text-5xl">
-                Timbang Sampah Terpilah,{' '}
-                <span className="font-editorial font-normal italic text-moss-text">
-                  Tercatat Rapi
-                </span>
-              </h1>
-              <p className="max-w-xl text-sm leading-relaxed text-ink-secondary sm:text-base">
-                Masuk sesuai peran akun Anda. Warga dapat mengajukan setoran dan memantau saldo
-                poin pribadi, sedangkan Pengurus Bank Sampah mengelola verifikasi, master data, dan
-                kapasitas gudang.
-              </p>
+      {/* Main Split Content */}
+      <main className="relative z-10 mx-auto flex w-full max-w-[1440px] flex-1 items-start px-5 pb-10 pt-6 sm:px-10 lg:items-center lg:px-14 lg:py-6">
+        <div className="grid w-full items-start gap-8 lg:grid-cols-[56.5%_43.5%] lg:items-center lg:gap-0">
+          {/* Left Hero Copy (Positioned Above Earth Mascot & Depot Scene) */}
+          <section className="sd-page-enter lg:self-start lg:pl-8 lg:pt-8 xl:pl-14 xl:pt-10">
+            <h1 className="max-w-[560px]">
+              <span className="inline-flex flex-wrap items-start font-display text-[2.2rem] font-extrabold leading-[1.08] tracking-tight text-[#1F3E2B] dark:text-ink sm:text-[2.85rem] xl:text-[3.35rem]">
+                Selamat Datang di
+                <img
+                  src={loginSunburst}
+                  alt=""
+                  aria-hidden="true"
+                  className="ml-1.5 -mt-2 inline-block h-8 w-8 select-none sm:h-10 sm:w-10"
+                />
+              </span>
+              <span className="mt-0.5 block font-serifHero text-[2.5rem] font-bold italic leading-[1.06] tracking-tight text-[#1F3E2B] dark:text-moss-text sm:text-[3.2rem] xl:text-[3.7rem]">
+                Sort Depot!
+              </span>
+            </h1>
+
+            <p className="mt-4 max-w-[440px] text-sm leading-relaxed text-[#4B4E4D] dark:text-ink-secondary sm:text-[15.5px]">
+              Kelola bank sampah dengan lebih mudah, transparan, dan berdampak untuk lingkungan
+            </p>
+
+            {/* Mobile/Tablet In-Flow Figma Illustration */}
+            <div className="mt-5 overflow-hidden rounded-2xl lg:hidden">
+              <img
+                src={loginHeroMobile}
+                alt="Ilustrasi maskot Bumi dan rumah bank sampah Sort Depot"
+                className="mx-auto w-full max-w-[420px] select-none"
+              />
             </div>
+          </section>
 
-            <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
-              <button
-                type="button"
-                onClick={() => handleQuickFill('pengurus@sortdepot.id', 'pengurus123')}
-                className="sd-hover-lift group rounded-2xl border border-rule bg-surface/85 p-4 text-left backdrop-blur-sm transition-colors hover:border-moss"
+          {/* Right Floating Login Card */}
+          <section className="sd-page-enter w-full lg:justify-self-start">
+            <div className="mx-auto w-full max-w-[496px] rounded-[2rem] border border-[#ECE9D9] bg-[#F8F7EF] px-6 py-7 shadow-[0_14px_38px_-24px_rgba(31,62,43,0.16)] dark:border-rule dark:bg-surface dark:shadow-none sm:px-9 sm:py-9 lg:mx-0">
+              {/* Card Brand Header */}
+              <div className="mb-5 flex flex-col items-center text-center">
+                <img
+                  src={loginTwinLeaf}
+                  alt=""
+                  aria-hidden="true"
+                  className="mb-2 h-11 w-auto select-none sm:h-12"
+                />
+                <h2 className="font-display text-[1.75rem] font-extrabold leading-tight tracking-tight text-[#1F3E2B] dark:text-ink">
+                  Sort Depot
+                </h2>
+                <p className="mt-1 text-xs font-medium text-[#5A675D] dark:text-ink-muted">
+                  Green Today, Better Tomorrow
+                </p>
+              </div>
+
+              {/* Segmented Pill Switcher */}
+              <div
+                role="tablist"
+                aria-label="Pilih mode autentikasi"
+                className="mb-6 grid grid-cols-2 gap-1 rounded-full border border-[#ECE9D9] bg-[#F3F3EC] p-1 dark:border-rule dark:bg-inset"
               >
-                <div className="flex items-center justify-between gap-2">
-                  <span className="inline-flex items-center gap-1.5 rounded-full bg-moss-tint px-2.5 py-0.5 text-[11px] font-bold text-moss-ink">
-                    <ShieldCheck className="h-3 w-3" weight="bold" aria-hidden="true" />
-                    Pengurus Bank
-                  </span>
-                  <ArrowRight
-                    className="h-3.5 w-3.5 text-ink-muted transition-transform group-hover:translate-x-0.5"
-                    aria-hidden="true"
-                  />
-                </div>
-                <p className="mt-2.5 font-mono text-xs font-semibold text-ink">
-                  pengurus@sortdepot.id
-                </p>
-                <p className="mt-0.5 text-xs text-ink-muted">
-                  Sandi: <span className="font-mono">pengurus123</span> (Verifikasi &amp; Master)
-                </p>
-              </button>
-
-              <button
-                type="button"
-                onClick={() => handleQuickFill('budi@sortdepot.id', 'warga123')}
-                className="sd-hover-lift group rounded-2xl border border-rule bg-surface/85 p-4 text-left backdrop-blur-sm transition-colors hover:border-steel"
-              >
-                <div className="flex items-center justify-between gap-2">
-                  <span className="inline-flex items-center gap-1.5 rounded-full bg-steel-tint px-2.5 py-0.5 text-[11px] font-bold text-steel-ink">
-                    <User className="h-3 w-3" weight="bold" aria-hidden="true" />
-                    Warga Penyetor
-                  </span>
-                  <ArrowRight
-                    className="h-3.5 w-3.5 text-ink-muted transition-transform group-hover:translate-x-0.5"
-                    aria-hidden="true"
-                  />
-                </div>
-                <p className="mt-2.5 font-mono text-xs font-semibold text-ink">
-                  budi@sortdepot.id
-                </p>
-                <p className="mt-0.5 text-xs text-ink-muted">
-                  Sandi: <span className="font-mono">warga123</span> (Setoran &amp; Poin Pribadi)
-                </p>
-              </button>
-            </div>
-          </div>
-
-          {/* Auth Card */}
-          <div className="lg:col-span-5">
-            <Card>
-              <CardBody className="space-y-5 p-5 sm:p-6">
-                <div
-                  role="tablist"
-                  aria-label="Pilihan autentikasi"
-                  className="grid grid-cols-2 gap-1 rounded-full border border-rule bg-inset/80 p-1"
+                <button
+                  type="button"
+                  role="tab"
+                  aria-selected={tab === 'login'}
+                  onClick={() => handleTabChange('login')}
+                  className={`inline-flex min-h-[42px] items-center justify-center gap-2 rounded-full px-4 text-sm font-semibold transition-colors ${
+                    tab === 'login'
+                      ? 'bg-[#396145] text-white shadow-sm'
+                      : 'text-[#1F3E2B] hover:bg-[#396145]/5 dark:text-ink-secondary dark:hover:text-ink'
+                  }`}
                 >
-                  <button
-                    type="button"
-                    role="tab"
-                    aria-selected={mode === 'login'}
-                    onClick={() => {
-                      setMode('login');
-                      setErrorMessage(null);
-                    }}
-                    className={`inline-flex min-h-[38px] items-center justify-center gap-1.5 rounded-full text-xs font-semibold transition-colors ${
-                      mode === 'login'
-                        ? 'bg-moss text-white'
-                        : 'text-ink-secondary hover:text-ink'
-                    }`}
-                  >
-                    <SignIn className="h-3.5 w-3.5" weight="bold" aria-hidden="true" />
-                    Masuk
-                  </button>
-                  <button
-                    type="button"
-                    role="tab"
-                    aria-selected={mode === 'register'}
-                    onClick={() => {
-                      setMode('register');
-                      setErrorMessage(null);
-                    }}
-                    className={`inline-flex min-h-[38px] items-center justify-center gap-1.5 rounded-full text-xs font-semibold transition-colors ${
-                      mode === 'register'
-                        ? 'bg-moss text-white'
-                        : 'text-ink-secondary hover:text-ink'
-                    }`}
-                  >
-                    <UserPlus className="h-3.5 w-3.5" weight="bold" aria-hidden="true" />
-                    Daftar Warga
-                  </button>
+                  <SignIn className="h-4 w-4 shrink-0" weight="bold" aria-hidden="true" />
+                  <span>Masuk</span>
+                </button>
+                <button
+                  type="button"
+                  role="tab"
+                  aria-selected={tab === 'register'}
+                  onClick={() => handleTabChange('register')}
+                  className={`inline-flex min-h-[42px] items-center justify-center gap-2 rounded-full px-4 text-sm font-semibold transition-colors ${
+                    tab === 'register'
+                      ? 'bg-[#396145] text-white shadow-sm'
+                      : 'text-[#1F3E2B] hover:bg-[#396145]/5 dark:text-ink-secondary dark:hover:text-ink'
+                  }`}
+                >
+                  <UserPlus className="h-4 w-4 shrink-0" weight="bold" aria-hidden="true" />
+                  <span>Daftar Warga</span>
+                </button>
+              </div>
+
+              {errorMsg && (
+                <div
+                  role="alert"
+                  className="mb-4 flex items-start gap-2.5 rounded-xl border border-terracotta-border bg-terracotta-tint px-3.5 py-2.5 text-xs text-terracotta-ink"
+                >
+                  <WarningCircle className="mt-0.5 h-4 w-4 shrink-0" weight="fill" aria-hidden="true" />
+                  <span>{errorMsg}</span>
                 </div>
+              )}
 
-                {errorMessage && (
-                  <div
-                    role="alert"
-                    className="flex items-start gap-2 rounded-xl border border-terracotta-border bg-terracotta-tint px-3.5 py-2.5 text-xs text-terracotta-ink"
-                  >
-                    <WarningCircle className="mt-0.5 h-4 w-4 shrink-0" weight="fill" aria-hidden="true" />
-                    <span>{errorMessage}</span>
-                  </div>
-                )}
-
-                {mode === 'login' ? (
-                  <form onSubmit={(e) => void handleLoginSubmit(e)} className="space-y-4">
-                    <FormField htmlFor="login-username" label="Email atau Username" required>
-                      <Input
+              {tab === 'login' ? (
+                <form onSubmit={handleLoginSubmit} className="space-y-4" noValidate>
+                  <div className="space-y-1.5">
+                    <label
+                      htmlFor="login-username"
+                      className="block text-[13px] font-bold text-[#1F3E2B] dark:text-ink"
+                    >
+                      Email atau Username
+                    </label>
+                    <div className="relative">
+                      <EnvelopeSimple
+                        className="pointer-events-none absolute left-3.5 top-1/2 h-4.5 w-4.5 -translate-y-1/2 text-[#4B5850] dark:text-ink-muted"
+                        weight="regular"
+                        aria-hidden="true"
+                      />
+                      <input
                         id="login-username"
+                        name="username"
                         type="text"
                         autoComplete="username"
+                        placeholder="contoh: budi@sortdepot.id"
                         value={username}
                         onChange={(e) => setUsername(e.target.value)}
-                        placeholder="contoh: budi@sortdepot.id"
+                        className={`${inputClasses} pl-10`}
+                        required
                       />
-                    </FormField>
+                    </div>
+                  </div>
 
-                    <FormField htmlFor="login-password" label="Kata Sandi" required>
-                      <div className="relative">
-                        <Input
-                          id="login-password"
-                          type={showPassword ? 'text' : 'password'}
-                          autoComplete="current-password"
-                          value={password}
-                          onChange={(e) => setPassword(e.target.value)}
-                          placeholder="Masukkan kata sandi"
-                          className="pr-11"
-                        />
-                        <button
-                          type="button"
-                          onClick={() => setShowPassword((prev) => !prev)}
-                          aria-label={showPassword ? 'Sembunyikan kata sandi' : 'Lihat kata sandi'}
-                          className="absolute right-1.5 top-1/2 inline-flex h-8 w-8 -translate-y-1/2 items-center justify-center rounded-md text-ink-muted hover:bg-inset hover:text-ink"
-                        >
-                          {showPassword ? (
-                            <EyeSlash className="h-4 w-4" aria-hidden="true" />
-                          ) : (
-                            <Eye className="h-4 w-4" aria-hidden="true" />
-                          )}
-                        </button>
-                      </div>
-                    </FormField>
-
-                    <Button
-                      type="submit"
-                      variant="primary"
-                      size="lg"
-                      loading={submitting}
-                      className="w-full"
-                      icon={<SignIn className="h-4 w-4" weight="bold" aria-hidden="true" />}
+                  <div className="space-y-1.5">
+                    <label
+                      htmlFor="login-password"
+                      className="block text-[13px] font-bold text-[#1F3E2B] dark:text-ink"
                     >
-                      Masuk ke Sort Depot
-                    </Button>
-                  </form>
-                ) : (
-                  <form onSubmit={(e) => void handleRegisterSubmit(e)} className="space-y-3.5">
-                    <FormField htmlFor="reg-nama" label="Nama Lengkap" required>
-                      <Input
-                        id="reg-nama"
-                        type="text"
-                        value={regNama}
-                        onChange={(e) => setRegNama(e.target.value)}
-                        placeholder="Contoh: Rina Wijaya"
+                      Kata Sandi
+                    </label>
+                    <div className="relative">
+                      <LockSimple
+                        className="pointer-events-none absolute left-3.5 top-1/2 h-4.5 w-4.5 -translate-y-1/2 text-[#4B5850] dark:text-ink-muted"
+                        weight="regular"
+                        aria-hidden="true"
                       />
-                    </FormField>
-
-                    <FormField htmlFor="reg-telepon" label="Nomor Telepon" required>
-                      <Input
-                        id="reg-telepon"
-                        type="tel"
-                        value={regTelepon}
-                        onChange={(e) => setRegTelepon(e.target.value)}
-                        placeholder="Contoh: 081234567890"
+                      <input
+                        id="login-password"
+                        name="password"
+                        type={showPassword ? 'text' : 'password'}
+                        autoComplete="current-password"
+                        placeholder="Masukkan kata sandi"
+                        value={password}
+                        onChange={(e) => setPassword(e.target.value)}
+                        className={`${inputClasses} pl-10 pr-11`}
+                        required
                       />
-                    </FormField>
+                      <button
+                        type="button"
+                        onClick={() => setShowPassword((prev) => !prev)}
+                        aria-label={showPassword ? 'Sembunyikan kata sandi' : 'Tampilkan kata sandi'}
+                        className="absolute right-2 top-1/2 flex h-8 w-8 -translate-y-1/2 items-center justify-center rounded-lg text-[#4B5850] transition-colors hover:bg-[#396145]/10 hover:text-[#1F3E2B] dark:text-ink-muted dark:hover:bg-inset dark:hover:text-ink"
+                      >
+                        {showPassword ? (
+                          <Eye className="h-4.5 w-4.5" aria-hidden="true" />
+                        ) : (
+                          <EyeSlash className="h-4.5 w-4.5" aria-hidden="true" />
+                        )}
+                      </button>
+                    </div>
+                  </div>
 
-                    <FormField htmlFor="reg-alamat" label="Alamat" required>
-                      <Textarea
-                        id="reg-alamat"
-                        rows={2}
-                        value={regAlamat}
-                        onChange={(e) => setRegAlamat(e.target.value)}
-                        placeholder="Alamat penjemputan / domisili"
+                  <button
+                    type="submit"
+                    disabled={submitting}
+                    className="mt-2 inline-flex min-h-[48px] w-full items-center justify-center gap-2 rounded-full bg-[#396145] px-5 text-sm font-semibold text-white transition-colors hover:bg-[#2E4F38] active:scale-[0.99] disabled:opacity-60"
+                  >
+                    <SignIn className="h-4.5 w-4.5 shrink-0" weight="bold" aria-hidden="true" />
+                    <span>{submitting ? 'Memproses...' : 'Masuk ke Sort Depot'}</span>
+                  </button>
+                </form>
+              ) : (
+                <form onSubmit={handleRegisterSubmit} className="space-y-3.5" noValidate>
+                  <div className="space-y-1">
+                    <label
+                      htmlFor="reg-nama"
+                      className="block text-[13px] font-bold text-[#1F3E2B] dark:text-ink"
+                    >
+                      Nama Lengkap
+                    </label>
+                    <input
+                      id="reg-nama"
+                      type="text"
+                      placeholder="Contoh: Siti Aminah"
+                      value={regNama}
+                      onChange={(e) => setRegNama(e.target.value)}
+                      className={inputClasses}
+                      required
+                    />
+                  </div>
+
+                  <div className="grid gap-3 sm:grid-cols-2">
+                    <div className="space-y-1">
+                      <label
+                        htmlFor="reg-telepon"
+                        className="block text-[13px] font-bold text-[#1F3E2B] dark:text-ink"
+                      >
+                        Nomor Telepon
+                      </label>
+                      <div className="relative">
+                        <Phone
+                          className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-[#4B5850] dark:text-ink-muted"
+                          aria-hidden="true"
+                        />
+                        <input
+                          id="reg-telepon"
+                          type="tel"
+                          placeholder="081234567890"
+                          value={regTelepon}
+                          onChange={(e) => setRegTelepon(e.target.value)}
+                          className={`${inputClasses} pl-9`}
+                          required
+                        />
+                      </div>
+                    </div>
+
+                    <div className="space-y-1">
+                      <label
+                        htmlFor="reg-alamat"
+                        className="block text-[13px] font-bold text-[#1F3E2B] dark:text-ink"
+                      >
+                        Alamat
+                      </label>
+                      <div className="relative">
+                        <MapPin
+                          className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-[#4B5850] dark:text-ink-muted"
+                          aria-hidden="true"
+                        />
+                        <input
+                          id="reg-alamat"
+                          type="text"
+                          placeholder="RT/RW atau Jalan"
+                          value={regAlamat}
+                          onChange={(e) => setRegAlamat(e.target.value)}
+                          className={`${inputClasses} pl-9`}
+                        />
+                      </div>
+                    </div>
+                  </div>
+
+                  <div className="space-y-1">
+                    <label
+                      htmlFor="reg-username"
+                      className="block text-[13px] font-bold text-[#1F3E2B] dark:text-ink"
+                    >
+                      Email atau Username
+                    </label>
+                    <div className="relative">
+                      <User
+                        className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-[#4B5850] dark:text-ink-muted"
+                        aria-hidden="true"
                       />
-                    </FormField>
-
-                    <FormField htmlFor="reg-username" label="Email atau Username" required>
-                      <Input
+                      <input
                         id="reg-username"
                         type="text"
                         autoComplete="username"
+                        placeholder="siti@sortdepot.id"
                         value={regUsername}
                         onChange={(e) => setRegUsername(e.target.value)}
-                        placeholder="contoh: rina@warga.id"
+                        className={`${inputClasses} pl-10`}
+                        required
                       />
-                    </FormField>
+                    </div>
+                  </div>
 
-                    <FormField
+                  <div className="space-y-1">
+                    <label
                       htmlFor="reg-password"
-                      label="Kata Sandi"
-                      hint="Minimal 6 karakter"
-                      required
+                      className="block text-[13px] font-bold text-[#1F3E2B] dark:text-ink"
                     >
-                      <Input
+                      Kata Sandi
+                    </label>
+                    <div className="relative">
+                      <LockSimple
+                        className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-[#4B5850] dark:text-ink-muted"
+                        aria-hidden="true"
+                      />
+                      <input
                         id="reg-password"
                         type={showPassword ? 'text' : 'password'}
                         autoComplete="new-password"
+                        placeholder="Minimal 6 karakter"
                         value={regPassword}
                         onChange={(e) => setRegPassword(e.target.value)}
-                        placeholder="Buat kata sandi"
+                        className={`${inputClasses} pl-10 pr-11`}
+                        required
                       />
-                    </FormField>
+                      <button
+                        type="button"
+                        onClick={() => setShowPassword((prev) => !prev)}
+                        aria-label={showPassword ? 'Sembunyikan kata sandi' : 'Tampilkan kata sandi'}
+                        className="absolute right-2 top-1/2 flex h-8 w-8 -translate-y-1/2 items-center justify-center rounded-lg text-[#4B5850] hover:bg-[#396145]/10 dark:text-ink-muted dark:hover:bg-inset"
+                      >
+                        {showPassword ? (
+                          <Eye className="h-4.5 w-4.5" aria-hidden="true" />
+                        ) : (
+                          <EyeSlash className="h-4.5 w-4.5" aria-hidden="true" />
+                        )}
+                      </button>
+                    </div>
+                  </div>
 
-                    <Button
-                      type="submit"
-                      variant="primary"
-                      size="lg"
-                      loading={submitting}
-                      className="w-full"
-                      icon={<UserPlus className="h-4 w-4" weight="bold" aria-hidden="true" />}
-                    >
-                      Daftar Akun Warga
-                    </Button>
-                  </form>
-                )}
-              </CardBody>
-            </Card>
-          </div>
+                  <button
+                    type="submit"
+                    disabled={submitting}
+                    className="mt-2 inline-flex min-h-[48px] w-full items-center justify-center gap-2 rounded-full bg-[#396145] px-5 text-sm font-semibold text-white transition-colors hover:bg-[#2E4F38] active:scale-[0.99] disabled:opacity-60"
+                  >
+                    <UserPlus className="h-4.5 w-4.5 shrink-0" weight="bold" aria-hidden="true" />
+                    <span>{submitting ? 'Memproses...' : 'Daftar sebagai Warga'}</span>
+                  </button>
+                </form>
+              )}
+
+              {/* Divider + Outlined Secondary Action (Matches Figma Card Silhouette) */}
+              <div className="my-5 flex items-center gap-3 text-xs font-medium text-[#707B73] dark:text-ink-muted">
+                <span className="h-px flex-1 bg-[#ECE9D9] dark:bg-rule" />
+                <span>atau</span>
+                <span className="h-px flex-1 bg-[#ECE9D9] dark:bg-rule" />
+              </div>
+
+              <button
+                type="button"
+                aria-expanded={showDemoPicker}
+                onClick={() => setShowDemoPicker((prev) => !prev)}
+                className="inline-flex min-h-[46px] w-full items-center justify-center gap-2 rounded-full border border-[#91A98F] bg-[#F8F7EF] px-5 text-sm font-semibold text-[#1F3E2B] transition-colors hover:bg-[#396145]/[0.06] dark:border-moss-border dark:bg-transparent dark:text-ink dark:hover:bg-white/5"
+              >
+                <ShieldCheck className="h-4.5 w-4.5 shrink-0 text-[#396145] dark:text-moss-text" weight="regular" aria-hidden="true" />
+                <span>Masuk dengan Akun Demo</span>
+              </button>
+
+              {showDemoPicker && (
+                <div className="mt-3 grid grid-cols-2 gap-2.5">
+                  <button
+                    type="button"
+                    onClick={() => fillDemoAccount('pengurus@sortdepot.id', 'pengurus123')}
+                    className="rounded-xl border border-[#C6DFBD] bg-[#E5F2DF]/75 px-3 py-2 text-left transition-colors hover:bg-[#E5F2DF] dark:border-moss-border dark:bg-moss-tint/70"
+                  >
+                    <span className="block text-xs font-bold text-[#1F3E2B] dark:text-moss-ink">
+                      Pengurus
+                    </span>
+                    <span className="block truncate font-mono text-[11px] text-[#4B5850] dark:text-ink-muted">
+                      pengurus@sortdepot.id
+                    </span>
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => fillDemoAccount('budi@sortdepot.id', 'warga123')}
+                    className="rounded-xl border border-[#ECE9D9] bg-[#F3F3EC] px-3 py-2 text-left transition-colors hover:bg-[#ECE9D9]/70 dark:border-rule dark:bg-inset"
+                  >
+                    <span className="block text-xs font-bold text-[#1F3E2B] dark:text-ink">
+                      Warga
+                    </span>
+                    <span className="block truncate font-mono text-[11px] text-[#4B5850] dark:text-ink-muted">
+                      budi@sortdepot.id
+                    </span>
+                  </button>
+                </div>
+              )}
+            </div>
+          </section>
         </div>
       </main>
     </div>
   );
 }
+
+export default LoginPage;

@@ -119,7 +119,7 @@ export function CapacitySilo({
 
   return (
     <div
-      className="relative h-20 w-9 shrink-0 overflow-hidden rounded-lg border border-rule-strong/60 bg-inset"
+      className="relative h-16 w-8 shrink-0 overflow-hidden rounded-xl border border-rule-strong/50 bg-inset/80"
       role="progressbar"
       aria-label="Level silo kapasitas gudang"
       aria-valuenow={Math.round(pct)}

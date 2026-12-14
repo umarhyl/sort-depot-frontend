@@ -7,6 +7,7 @@ export default {
       fontFamily: {
         display: ['"Bricolage Grotesque"', 'system-ui', 'sans-serif'],
         editorial: ['"Instrument Serif"', 'Georgia', 'serif'],
+        serifHero: ['"Playfair Display"', '"Instrument Serif"', 'Georgia', 'serif'],
         sans: ['"IBM Plex Sans"', 'system-ui', '-apple-system', 'Segoe UI', 'sans-serif'],
         mono: ['"IBM Plex Mono"', 'ui-monospace', 'SFMono-Regular', 'monospace'],
       },
