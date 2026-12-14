@@ -1,14 +1,16 @@
 import { useEffect, useState } from 'react';
 import { NavLink, Outlet, useLocation, useNavigate } from 'react-router';
 import {
-  Database,
+  ClipboardText,
+  Cube,
+  House,
   List,
   Moon,
-  PlusCircle,
-  Receipt,
+  NotePencil,
+  ShieldCheck,
   SignOut,
-  SquaresFour,
   Sun,
+  User,
   UserCircle,
   X,
 } from '@phosphor-icons/react';
@@ -16,41 +18,37 @@ import type { ActorRole, AppOutletContext, AuthUser } from '../types/domain';
 import { useAuth } from '../lib/authContext';
 import { useToast } from '../components/ui/Toast';
 import { LivingBackdrop } from '../components/layout/LivingBackdrop';
-import {
-  SidebarLeavesAccent,
-  SortDepotRecycleMark,
-  SunburstAccent,
-} from '../components/illustrations/EcoIllustrations';
+import loginBrandLogo from '../assets/figma/login-brand-logo.svg';
+import sidebarBrandLogo from '../assets/figma/sidebar-brand-logo.svg';
+import sidebarBotanicalBottom from '../assets/figma/sidebar-botanical-bottom.svg';
+import sidebarSprout from '../assets/figma/sidebar-sprout.svg';
 
 export type { AppOutletContext, AuthUser };
 
 const navItems = [
-  { to: '/', label: 'Dashboard', icon: SquaresFour, end: true, pengurusOnly: false },
-  { to: '/setoran', label: 'Setoran', icon: Receipt, end: true, pengurusOnly: false },
-  { to: '/setoran/baru', label: 'Input Setoran', icon: PlusCircle, end: true, pengurusOnly: false },
-  { to: '/master', label: 'Master Data', icon: Database, end: true, pengurusOnly: true },
+  { to: '/', label: 'Dashboard', icon: House, end: true, pengurusOnly: false },
+  { to: '/setoran', label: 'Daftar Setoran', icon: ClipboardText, end: true, pengurusOnly: false },
+  { to: '/setoran/baru', label: 'Catat Setoran', icon: NotePencil, end: true, pengurusOnly: false },
+  { to: '/master', label: 'Master & Gudang', icon: Cube, end: true, pengurusOnly: true },
 ];
 
-function getHeaderTitle(pathname: string, role: ActorRole): { title: string; showSunburst: boolean } {
+function getHeaderTitle(pathname: string, role: ActorRole): string {
   if (pathname === '/') {
-    return {
-      title: role === 'PENGURUS' ? 'Halo, Pengurus!' : 'Halo, Warga!',
-      showSunburst: true,
-    };
+    return role === 'PENGURUS' ? 'Halo, Pengurus!' : 'Halo, Warga!';
   }
   if (pathname === '/setoran/baru') {
-    return { title: 'Input Setoran', showSunburst: false };
+    return 'Input Setoran';
   }
   if (pathname.startsWith('/setoran/')) {
-    return { title: 'Detail Setoran', showSunburst: false };
+    return 'Detail Setoran';
   }
   if (pathname.startsWith('/setoran')) {
-    return { title: 'Daftar Setoran', showSunburst: false };
+    return 'Daftar Setoran';
   }
   if (pathname.startsWith('/master')) {
-    return { title: 'Master Data', showSunburst: false };
+    return 'Master Data';
   }
-  return { title: 'Sort Depot', showSunburst: false };
+  return 'Sort Depot';
 }
 
 export function AppLayout() {
@@ -63,7 +61,7 @@ export function AppLayout() {
 
   const role: ActorRole = user?.role === 'PENGURUS' ? 'PENGURUS' : 'WARGA';
   const visibleNavItems = navItems.filter((item) => !item.pengurusOnly || role === 'PENGURUS');
-  const headerMeta = getHeaderTitle(location.pathname, role);
+  const headerTitle = getHeaderTitle(location.pathname, role);
   const firstName = user?.nama?.split(' ')[0] || (role === 'PENGURUS' ? 'Pengurus' : 'Warga');
 
   useEffect(() => {
@@ -93,32 +91,32 @@ export function AppLayout() {
 
       <a
         href="#main-content"
-        className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-50 focus:rounded-xl focus:bg-moss focus:px-4 focus:py-2 focus:text-sm focus:font-semibold focus:text-white"
+        className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-50 focus:rounded-xl focus:bg-moss px-4 py-2 text-sm font-semibold text-white"
       >
         Langsung ke konten utama
       </a>
 
-      {/* Persistent Rounded Forest Green Desktop Sidebar */}
-      <aside className="sticky top-0 hidden h-screen w-[232px] shrink-0 flex-col justify-between overflow-hidden rounded-r-[2rem] bg-[#294735] px-4 py-6 text-white shadow-[8px_0_32px_-16px_rgba(20,38,27,0.35)] lg:flex">
-        <div className="space-y-8">
+      {/* Floating Rounded Forest Green Desktop Sidebar */}
+      <aside className="sticky top-3 my-3 ml-3 hidden h-[calc(100vh-1.5rem)] w-[228px] shrink-0 flex-col justify-between overflow-hidden rounded-tl-[56px] rounded-tr-[26px] rounded-bl-[44px] rounded-br-[26px] bg-[#2E4B32] text-white shadow-[0_16px_36px_-18px_rgba(20,38,27,0.45)] dark:border dark:border-rule dark:bg-[#132019] lg:flex">
+        <div>
           <NavLink
             to="/"
-            className="flex items-center gap-3 rounded-2xl px-2 py-1 transition-opacity hover:opacity-90"
+            className="flex flex-col items-center px-5 pt-7 text-center transition-opacity hover:opacity-90"
           >
-            <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-white/10 ring-1 ring-white/20">
-              <SortDepotRecycleMark className="h-8 w-8" />
-            </span>
-            <span className="min-w-0 leading-tight">
-              <span className="block font-display text-lg font-bold tracking-tight text-white">
-                Sort Depot
-              </span>
-              <span className="block text-[11px] font-medium text-[#CBE5C3]/85">
-                Botanical Ledger
-              </span>
+            <img
+              src={sidebarBrandLogo}
+              alt=""
+              aria-hidden="true"
+              className="h-[66px] w-auto object-contain"
+            />
+            <span className="mt-1.5 font-display text-[22px] font-extrabold leading-[1.08] tracking-tight text-white">
+              Sort
+              <br />
+              Depot
             </span>
           </NavLink>
 
-          <nav aria-label="Navigasi utama" className="space-y-1.5">
+          <nav aria-label="Navigasi utama" className="mt-7 space-y-1.5 px-3.5">
             {visibleNavItems.map((item) => {
               const Icon = item.icon;
               return (
@@ -127,10 +125,10 @@ export function AppLayout() {
                   to={item.to}
                   end={item.end}
                   className={({ isActive }: { isActive: boolean }) =>
-                    `flex items-center gap-3 rounded-2xl px-3.5 py-2.5 text-sm font-semibold transition-colors ${
+                    `flex min-h-[44px] items-center gap-3 rounded-full px-4 py-2.5 text-sm transition-colors ${
                       isActive
-                        ? 'bg-[#CBE5C3] text-[#1E3829] shadow-sm'
-                        : 'text-white/85 hover:bg-white/10 hover:text-white'
+                        ? 'bg-[#DCEACD] font-bold text-[#1D3523] shadow-[0_2px_10px_rgba(0,0,0,0.08)]'
+                        : 'font-normal text-[#EAF2E7] hover:bg-white/10 hover:text-white'
                     }`
                   }
                 >
@@ -138,7 +136,7 @@ export function AppLayout() {
                     <>
                       <Icon
                         className="h-4.5 w-4.5 shrink-0"
-                        weight={isActive ? 'fill' : 'bold'}
+                        weight={isActive ? 'fill' : 'regular'}
                         aria-hidden="true"
                       />
                       <span className="truncate">{item.label}</span>
@@ -150,19 +148,36 @@ export function AppLayout() {
           </nav>
         </div>
 
-        {/* Bottom Eco Motto & Leaves */}
-        <div className="relative mt-6 overflow-hidden rounded-2xl bg-white/[0.06] pt-4 text-center ring-1 ring-white/10">
-          <p className="px-3 text-xs font-medium leading-relaxed text-[#E5F2DF]">
-            Kelola sampah untuk bumi yang lebih baik
+        {/* Bottom Botanical Illustration & Tagline */}
+        <div className="relative mt-auto flex min-h-[210px] flex-col justify-end px-5 pb-7 pt-24">
+          <img
+            src={sidebarBotanicalBottom}
+            alt=""
+            aria-hidden="true"
+            className="pointer-events-none absolute inset-x-0 bottom-0 h-auto w-full select-none object-cover object-bottom"
+          />
+          <p className="relative z-10 text-center text-[13px] italic leading-[1.5] text-[#EEF6EB]">
+            Kelola sampah,
+            <br />
+            untuk bumi yang
+            <br />
+            <span className="inline-flex items-center justify-center gap-1 align-middle">
+              <span>lebih baik</span>
+              <img
+                src={sidebarSprout}
+                alt=""
+                aria-hidden="true"
+                className="inline-block h-4 w-4 object-contain"
+              />
+            </span>
           </p>
-          <SidebarLeavesAccent className="mt-2 w-full" />
         </div>
       </aside>
 
       {/* Main Column */}
       <div className="flex min-w-0 flex-1 flex-col">
-        {/* Top Bar */}
-        <header className="sticky top-0 z-20 border-b border-rule/70 bg-canvas/90 px-4 py-3.5 backdrop-blur-sm sm:px-6 lg:border-b-0 lg:bg-transparent lg:px-8 lg:pt-6 lg:pb-2 lg:backdrop-blur-none">
+        {/* Top Bar: sticky on mobile with solid canvas bg, static on desktop so scrolled content is never obscured */}
+        <header className="sticky top-0 z-20 border-b border-rule bg-canvas px-4 py-3.5 sm:px-6 lg:static lg:border-b-0 lg:bg-transparent lg:px-8 lg:pb-2 lg:pt-6">
           <div className="mx-auto flex max-w-[1180px] items-center justify-between gap-3">
             {/* Mobile Brand + Menu Button */}
             <div className="flex items-center gap-2.5 lg:hidden">
@@ -171,7 +186,7 @@ export function AppLayout() {
                 onClick={() => setMobileMenuOpen((prev) => !prev)}
                 aria-label={mobileMenuOpen ? 'Tutup menu' : 'Buka menu'}
                 aria-expanded={mobileMenuOpen}
-                className="flex h-10 w-10 items-center justify-center rounded-xl border border-rule bg-surface text-ink"
+                className="flex h-11 w-11 items-center justify-center rounded-xl border border-rule bg-surface text-ink"
               >
                 {mobileMenuOpen ? (
                   <X className="h-5 w-5" weight="bold" aria-hidden="true" />
@@ -180,45 +195,31 @@ export function AppLayout() {
                 )}
               </button>
               <NavLink to="/" className="flex items-center gap-2">
-                <SortDepotRecycleMark className="h-8 w-8" />
+                <img src={loginBrandLogo} alt="" aria-hidden="true" className="h-8 w-8 rounded-lg" />
                 <span className="font-display text-base font-bold text-ink">Sort Depot</span>
               </NavLink>
             </div>
 
-            {/* Desktop Greeting / Route Title */}
-            <div className="hidden items-center gap-2 lg:flex">
+            {/* Desktop Greeting / Route Title (Single H1 for the entire page) */}
+            <div className="hidden items-center lg:flex">
               <h1 className="font-display text-2xl font-extrabold tracking-tight text-ink sm:text-[1.75rem]">
-                {headerMeta.title}
+                {headerTitle}
               </h1>
-              {headerMeta.showSunburst && (
-                <SunburstAccent className="h-6 w-6 shrink-0" />
-              )}
             </div>
 
             {/* Right Controls */}
             <div className="flex items-center gap-2 sm:gap-2.5">
-              <span
-                className={`hidden items-center gap-1.5 rounded-full border px-3 py-1 text-xs font-semibold sm:inline-flex ${
-                  role === 'PENGURUS'
-                    ? 'border-moss-border bg-moss-tint text-moss-ink'
-                    : 'border-steel-border bg-steel-tint text-steel-ink'
-                }`}
-              >
-                <span
-                  className={`h-2 w-2 rounded-full ${
-                    role === 'PENGURUS' ? 'bg-moss' : 'bg-steel'
-                  }`}
-                  aria-hidden="true"
-                />
-                {role === 'PENGURUS' ? 'Pengurus' : 'Warga'}
-              </span>
-
               {user && (
-                <div className="hidden items-center gap-2 rounded-full border border-rule bg-surface px-3 py-1.5 text-xs shadow-sm sm:flex">
-                  <UserCircle className="h-4 w-4 text-moss" weight="fill" aria-hidden="true" />
-                  <span className="max-w-[140px] truncate font-semibold text-ink">
-                    {user.nama}
-                  </span>
+                <div className="hidden items-center gap-2.5 border-r border-rule pr-3 sm:flex">
+                  <UserCircle className="h-5 w-5 shrink-0 text-moss dark:text-moss-text" weight="fill" aria-hidden="true" />
+                  <div className="flex flex-col leading-tight">
+                    <span className="max-w-[160px] truncate text-xs font-semibold text-ink">
+                      {user.nama}
+                    </span>
+                    <span className="text-[11px] text-ink-muted">
+                      {role === 'PENGURUS' ? 'Pengurus' : 'Warga'}
+                    </span>
+                  </div>
                 </div>
               )}
 
@@ -226,7 +227,7 @@ export function AppLayout() {
                 type="button"
                 onClick={toggleTheme}
                 aria-label={dark ? 'Aktifkan mode terang' : 'Aktifkan mode gelap'}
-                className="flex h-10 w-10 items-center justify-center rounded-full border border-rule bg-surface text-ink-secondary shadow-sm transition-colors hover:border-moss-border hover:text-ink"
+                className="flex h-10 w-10 items-center justify-center rounded-xl text-ink-secondary transition-colors hover:bg-inset hover:text-ink"
               >
                 {dark ? (
                   <Sun className="h-4.5 w-4.5" weight="bold" aria-hidden="true" />
@@ -239,7 +240,7 @@ export function AppLayout() {
                 type="button"
                 onClick={handleLogout}
                 aria-label="Keluar dari akun"
-                className="inline-flex h-10 items-center gap-1.5 rounded-full border border-rule bg-surface px-3.5 text-xs font-semibold text-ink-secondary shadow-sm transition-colors hover:border-terracotta-border hover:bg-terracotta-tint hover:text-terracotta-ink"
+                className="inline-flex min-h-[40px] items-center gap-1.5 rounded-xl border border-rule bg-surface px-3 text-xs font-semibold text-ink-secondary transition-colors hover:border-terracotta-border hover:text-terracotta-text"
               >
                 <SignOut className="h-4 w-4 shrink-0" weight="bold" aria-hidden="true" />
                 <span className="hidden sm:inline">Keluar</span>
@@ -254,7 +255,12 @@ export function AppLayout() {
                 <span className="font-semibold text-ink">
                   {user?.nama || firstName}
                 </span>
-                <span className="rounded-full bg-moss-tint px-2.5 py-0.5 font-semibold text-moss-ink">
+                <span className="inline-flex items-center gap-1 font-semibold text-moss-text">
+                  {role === 'PENGURUS' ? (
+                    <ShieldCheck className="h-3.5 w-3.5 shrink-0" weight="fill" aria-hidden="true" />
+                  ) : (
+                    <User className="h-3.5 w-3.5 shrink-0" weight="fill" aria-hidden="true" />
+                  )}
                   {role === 'PENGURUS' ? 'Pengurus' : 'Warga'}
                 </span>
               </div>
@@ -267,7 +273,7 @@ export function AppLayout() {
                       to={item.to}
                       end={item.end}
                       className={({ isActive }: { isActive: boolean }) =>
-                        `flex items-center gap-2.5 rounded-xl px-3 py-2.5 text-sm font-semibold ${
+                        `flex min-h-[44px] items-center gap-2.5 rounded-xl px-3 py-2.5 text-sm font-semibold ${
                           isActive
                             ? 'bg-moss text-white'
                             : 'text-ink-secondary hover:bg-inset hover:text-ink'
@@ -284,14 +290,11 @@ export function AppLayout() {
           )}
         </header>
 
-        {/* Mobile Route Heading */}
+        {/* Mobile Route Heading (p-element so DOM keeps a single H1) */}
         <div className="px-4 pt-4 sm:px-6 lg:hidden">
-          <div className="flex items-center gap-2">
-            <h1 className="font-display text-2xl font-extrabold tracking-tight text-ink">
-              {headerMeta.title}
-            </h1>
-            {headerMeta.showSunburst && <SunburstAccent className="h-6 w-6 shrink-0" />}
-          </div>
+          <p className="font-display text-2xl font-extrabold tracking-tight text-ink">
+            {headerTitle}
+          </p>
         </div>
 
         {/* Main Content */}
@@ -306,7 +309,7 @@ export function AppLayout() {
       {/* Mobile Bottom Dock */}
       <nav
         aria-label="Navigasi bawah mobile"
-        className="fixed inset-x-3 bottom-3 z-30 flex items-center justify-around rounded-2xl border border-rule bg-surface/95 p-1.5 shadow-lg lg:hidden"
+        className="fixed inset-x-3 bottom-3 z-30 flex items-center justify-around rounded-2xl border border-rule bg-surface p-1.5 shadow-lg lg:hidden"
       >
         {visibleNavItems.map((item) => {
           const Icon = item.icon;
@@ -316,7 +319,7 @@ export function AppLayout() {
               to={item.to}
               end={item.end}
               className={({ isActive }: { isActive: boolean }) =>
-                `flex flex-1 flex-col items-center gap-0.5 rounded-xl py-1.5 text-[11px] font-semibold transition-colors ${
+                `flex min-h-[44px] flex-1 flex-col items-center justify-center gap-0.5 rounded-xl py-1.5 text-[11px] font-semibold transition-colors ${
                   isActive ? 'bg-moss text-white' : 'text-ink-muted hover:text-ink'
                 }`
               }

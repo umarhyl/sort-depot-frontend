@@ -21,8 +21,11 @@ import loginBrandLogo from '../assets/figma/login-brand-logo.svg';
 import loginTwinLeaf from '../assets/figma/login-twin-leaf.svg';
 import loginSunburst from '../assets/figma/login-sunburst.svg';
 import loginHeroScene from '../assets/figma/login-hero-scene.svg';
+import loginHeroSceneDark from '../assets/figma/login-hero-scene-dark.svg';
 import loginHeroMobile from '../assets/figma/login-hero-mobile.svg';
+import loginHeroMobileDark from '../assets/figma/login-hero-mobile-dark.svg';
 import loginCornerLeaves from '../assets/figma/login-corner-leaves.svg';
+import loginCornerLeavesDark from '../assets/figma/login-corner-leaves-dark.svg';
 
 type AuthTab = 'login' | 'register';
 
@@ -31,7 +34,7 @@ interface RedirectState {
 }
 
 const inputClasses =
-  'min-h-[46px] w-full rounded-xl border border-[#ECE9D9] bg-[#F8F7EF] px-3.5 py-2 text-sm text-[#1F3E2B] placeholder:text-[#7E8881] transition-colors duration-150 hover:border-[#C9CEBF] focus:border-[#396145] focus:bg-white focus:outline-none dark:border-rule dark:bg-inset/60 dark:text-ink dark:placeholder:text-ink-muted dark:focus:border-moss-border dark:focus:bg-surface';
+  'min-h-[46px] w-full rounded-xl border border-[#D5D2C3] bg-[#F8F7EF] px-3.5 py-2 text-sm text-[#1F3E2B] placeholder:text-[#5B6760] transition-colors duration-150 hover:border-[#A8B2A4] focus:border-[#396145] focus:bg-white focus:outline-none dark:border-rule dark:bg-inset dark:text-ink dark:placeholder:text-ink-muted dark:hover:border-rule-strong dark:focus:border-moss-text dark:focus:bg-[#1A2A22]';
 
 export function LoginPage() {
   const { user, login, register } = useAuth();
@@ -149,13 +152,25 @@ export function LoginPage() {
         src={loginHeroScene}
         alt=""
         aria-hidden="true"
-        className="pointer-events-none fixed -bottom-12 left-0 z-0 hidden h-auto w-[68vw] max-w-[1100px] select-none object-left-bottom dark:opacity-85 lg:block"
+        className="pointer-events-none fixed bottom-0 left-0 z-0 hidden h-auto max-h-[78vh] w-[57.6vw] max-w-[880px] select-none object-contain object-left-bottom dark:hidden lg:block"
+      />
+      <img
+        src={loginHeroSceneDark}
+        alt=""
+        aria-hidden="true"
+        className="pointer-events-none fixed bottom-0 left-0 z-0 hidden h-auto max-h-[78vh] w-[57.6vw] max-w-[880px] select-none object-contain object-left-bottom brightness-[0.9] contrast-[1.03] dark:lg:block"
       />
       <img
         src={loginCornerLeaves}
         alt=""
         aria-hidden="true"
-        className="pointer-events-none fixed bottom-0 right-0 z-0 hidden h-[58vh] max-h-[580px] w-auto select-none object-contain object-right-bottom dark:opacity-75 lg:block"
+        className="pointer-events-none fixed bottom-0 right-0 z-0 hidden h-[58vh] max-h-[580px] w-auto select-none object-contain object-right-bottom dark:hidden lg:block"
+      />
+      <img
+        src={loginCornerLeavesDark}
+        alt=""
+        aria-hidden="true"
+        className="pointer-events-none fixed bottom-0 right-0 z-0 hidden h-[28vh] max-h-[260px] w-auto select-none object-contain object-right-bottom opacity-90 dark:lg:block"
       />
 
       {/* Top Navigation Bar */}
@@ -220,14 +235,19 @@ export function LoginPage() {
               <img
                 src={loginHeroMobile}
                 alt="Ilustrasi maskot Bumi dan rumah bank sampah Sort Depot"
-                className="mx-auto w-full max-w-[420px] select-none"
+                className="mx-auto w-full max-w-[420px] select-none dark:hidden"
+              />
+              <img
+                src={loginHeroMobileDark}
+                alt="Ilustrasi maskot Bumi dan rumah bank sampah Sort Depot"
+                className="mx-auto hidden w-full max-w-[420px] select-none brightness-[0.9] contrast-[1.03] dark:block"
               />
             </div>
           </section>
 
           {/* Right Floating Login Card */}
           <section className="sd-page-enter w-full lg:justify-self-start">
-            <div className="mx-auto w-full max-w-[496px] rounded-[2rem] border border-[#ECE9D9] bg-[#F8F7EF] px-6 py-7 shadow-[0_14px_38px_-24px_rgba(31,62,43,0.16)] dark:border-rule dark:bg-surface dark:shadow-none sm:px-9 sm:py-9 lg:mx-0">
+            <div className="mx-auto w-full max-w-[496px] rounded-[2rem] border border-[#ECE9D9] bg-[#F8F7EF] px-6 py-7 shadow-[0_14px_38px_-24px_rgba(31,62,43,0.16)] dark:border-rule dark:bg-surface dark:shadow-[0_24px_56px_-24px_rgba(0,0,0,0.65)] sm:px-9 sm:py-9 lg:mx-0">
               {/* Card Brand Header */}
               <div className="mb-5 flex flex-col items-center text-center">
                 <img
@@ -251,13 +271,15 @@ export function LoginPage() {
                 className="mb-6 grid grid-cols-2 gap-1 rounded-full border border-[#ECE9D9] bg-[#F3F3EC] p-1 dark:border-rule dark:bg-inset"
               >
                 <button
+                  id="tab-login"
                   type="button"
                   role="tab"
+                  aria-controls="panel-login"
                   aria-selected={tab === 'login'}
                   onClick={() => handleTabChange('login')}
                   className={`inline-flex min-h-[42px] items-center justify-center gap-2 rounded-full px-4 text-sm font-semibold transition-colors ${
                     tab === 'login'
-                      ? 'bg-[#396145] text-white shadow-sm'
+                      ? 'bg-[#396145] text-white shadow-sm dark:bg-moss'
                       : 'text-[#1F3E2B] hover:bg-[#396145]/5 dark:text-ink-secondary dark:hover:text-ink'
                   }`}
                 >
@@ -265,13 +287,15 @@ export function LoginPage() {
                   <span>Masuk</span>
                 </button>
                 <button
+                  id="tab-register"
                   type="button"
                   role="tab"
+                  aria-controls="panel-register"
                   aria-selected={tab === 'register'}
                   onClick={() => handleTabChange('register')}
                   className={`inline-flex min-h-[42px] items-center justify-center gap-2 rounded-full px-4 text-sm font-semibold transition-colors ${
                     tab === 'register'
-                      ? 'bg-[#396145] text-white shadow-sm'
+                      ? 'bg-[#396145] text-white shadow-sm dark:bg-moss'
                       : 'text-[#1F3E2B] hover:bg-[#396145]/5 dark:text-ink-secondary dark:hover:text-ink'
                   }`}
                 >
@@ -282,6 +306,7 @@ export function LoginPage() {
 
               {errorMsg && (
                 <div
+                  id="auth-error"
                   role="alert"
                   className="mb-4 flex items-start gap-2.5 rounded-xl border border-terracotta-border bg-terracotta-tint px-3.5 py-2.5 text-xs text-terracotta-ink"
                 >
@@ -291,6 +316,7 @@ export function LoginPage() {
               )}
 
               {tab === 'login' ? (
+                <div id="panel-login" role="tabpanel" aria-labelledby="tab-login">
                 <form onSubmit={handleLoginSubmit} className="space-y-4" noValidate>
                   <div className="space-y-1.5">
                     <label
@@ -313,6 +339,8 @@ export function LoginPage() {
                         placeholder="contoh: budi@sortdepot.id"
                         value={username}
                         onChange={(e) => setUsername(e.target.value)}
+                        aria-invalid={Boolean(errorMsg)}
+                        aria-describedby={errorMsg ? 'auth-error' : undefined}
                         className={`${inputClasses} pl-10`}
                         required
                       />
@@ -340,14 +368,16 @@ export function LoginPage() {
                         placeholder="Masukkan kata sandi"
                         value={password}
                         onChange={(e) => setPassword(e.target.value)}
-                        className={`${inputClasses} pl-10 pr-11`}
+                        aria-invalid={Boolean(errorMsg)}
+                        aria-describedby={errorMsg ? 'auth-error' : undefined}
+                        className={`${inputClasses} pl-10 pr-12`}
                         required
                       />
                       <button
                         type="button"
                         onClick={() => setShowPassword((prev) => !prev)}
                         aria-label={showPassword ? 'Sembunyikan kata sandi' : 'Tampilkan kata sandi'}
-                        className="absolute right-2 top-1/2 flex h-8 w-8 -translate-y-1/2 items-center justify-center rounded-lg text-[#4B5850] transition-colors hover:bg-[#396145]/10 hover:text-[#1F3E2B] dark:text-ink-muted dark:hover:bg-inset dark:hover:text-ink"
+                        className="absolute right-0.5 top-1/2 flex h-11 w-11 -translate-y-1/2 items-center justify-center rounded-xl text-[#4B5850] transition-colors hover:bg-[#396145]/10 hover:text-[#1F3E2B] dark:text-ink-muted dark:hover:bg-inset dark:hover:text-ink"
                       >
                         {showPassword ? (
                           <Eye className="h-4.5 w-4.5" aria-hidden="true" />
@@ -361,13 +391,15 @@ export function LoginPage() {
                   <button
                     type="submit"
                     disabled={submitting}
-                    className="mt-2 inline-flex min-h-[48px] w-full items-center justify-center gap-2 rounded-full bg-[#396145] px-5 text-sm font-semibold text-white transition-colors hover:bg-[#2E4F38] active:scale-[0.99] disabled:opacity-60"
+                    className="mt-2 inline-flex min-h-[48px] w-full items-center justify-center gap-2 rounded-full bg-[#396145] px-5 text-sm font-semibold text-white transition-colors hover:bg-[#2E4F38] active:scale-[0.99] disabled:opacity-60 dark:bg-moss dark:hover:bg-moss-hover"
                   >
                     <SignIn className="h-4.5 w-4.5 shrink-0" weight="bold" aria-hidden="true" />
                     <span>{submitting ? 'Memproses...' : 'Masuk ke Sort Depot'}</span>
                   </button>
                 </form>
+                </div>
               ) : (
+                <div id="panel-register" role="tabpanel" aria-labelledby="tab-register">
                 <form onSubmit={handleRegisterSubmit} className="space-y-3.5" noValidate>
                   <div className="space-y-1">
                     <label
@@ -406,6 +438,8 @@ export function LoginPage() {
                           placeholder="081234567890"
                           value={regTelepon}
                           onChange={(e) => setRegTelepon(e.target.value)}
+                          aria-invalid={Boolean(errorMsg)}
+                          aria-describedby={errorMsg ? 'auth-error' : undefined}
                           className={`${inputClasses} pl-9`}
                           required
                         />
@@ -455,6 +489,8 @@ export function LoginPage() {
                         placeholder="siti@sortdepot.id"
                         value={regUsername}
                         onChange={(e) => setRegUsername(e.target.value)}
+                        aria-invalid={Boolean(errorMsg)}
+                        aria-describedby={errorMsg ? 'auth-error' : undefined}
                         className={`${inputClasses} pl-10`}
                         required
                       />
@@ -480,14 +516,16 @@ export function LoginPage() {
                         placeholder="Minimal 6 karakter"
                         value={regPassword}
                         onChange={(e) => setRegPassword(e.target.value)}
-                        className={`${inputClasses} pl-10 pr-11`}
+                        aria-invalid={Boolean(errorMsg)}
+                        aria-describedby={errorMsg ? 'auth-error' : undefined}
+                        className={`${inputClasses} pl-10 pr-12`}
                         required
                       />
                       <button
                         type="button"
                         onClick={() => setShowPassword((prev) => !prev)}
                         aria-label={showPassword ? 'Sembunyikan kata sandi' : 'Tampilkan kata sandi'}
-                        className="absolute right-2 top-1/2 flex h-8 w-8 -translate-y-1/2 items-center justify-center rounded-lg text-[#4B5850] hover:bg-[#396145]/10 dark:text-ink-muted dark:hover:bg-inset"
+                        className="absolute right-0.5 top-1/2 flex h-11 w-11 -translate-y-1/2 items-center justify-center rounded-xl text-[#4B5850] hover:bg-[#396145]/10 dark:text-ink-muted dark:hover:bg-inset"
                       >
                         {showPassword ? (
                           <Eye className="h-4.5 w-4.5" aria-hidden="true" />
@@ -501,12 +539,13 @@ export function LoginPage() {
                   <button
                     type="submit"
                     disabled={submitting}
-                    className="mt-2 inline-flex min-h-[48px] w-full items-center justify-center gap-2 rounded-full bg-[#396145] px-5 text-sm font-semibold text-white transition-colors hover:bg-[#2E4F38] active:scale-[0.99] disabled:opacity-60"
+                    className="mt-2 inline-flex min-h-[48px] w-full items-center justify-center gap-2 rounded-full bg-[#396145] px-5 text-sm font-semibold text-white transition-colors hover:bg-[#2E4F38] active:scale-[0.99] disabled:opacity-60 dark:bg-moss dark:hover:bg-moss-hover"
                   >
                     <UserPlus className="h-4.5 w-4.5 shrink-0" weight="bold" aria-hidden="true" />
                     <span>{submitting ? 'Memproses...' : 'Daftar sebagai Warga'}</span>
                   </button>
                 </form>
+                </div>
               )}
 
               {/* Divider + Outlined Secondary Action (Matches Figma Card Silhouette) */}
@@ -519,7 +558,7 @@ export function LoginPage() {
               <button
                 type="button"
                 onClick={() => handleTabChange(tab === 'login' ? 'register' : 'login')}
-                className="inline-flex min-h-[46px] w-full items-center justify-center gap-2 rounded-full border border-[#91A98F] bg-[#F8F7EF] px-5 text-sm font-semibold text-[#1F3E2B] transition-colors hover:bg-[#396145]/[0.06] dark:border-moss-border dark:bg-transparent dark:text-ink dark:hover:bg-white/5"
+                className="inline-flex min-h-[46px] w-full items-center justify-center gap-2 rounded-full border border-[#91A98F] bg-[#F8F7EF] px-5 text-sm font-semibold text-[#1F3E2B] transition-colors hover:bg-[#396145]/[0.06] dark:border-moss-border dark:bg-transparent dark:text-ink dark:hover:bg-moss-tint/60"
               >
                 {tab === 'login' ? (
                   <>

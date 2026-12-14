@@ -35,13 +35,11 @@ export function CapacityBar({
         </span>
         {isWarning ? (
           <span
-            className={`inline-flex items-center gap-1 rounded-md border px-1.5 py-0.5 text-[11px] font-semibold ${
-              isCritical
-                ? 'border-terracotta-border bg-terracotta-tint text-terracotta-ink'
-                : 'border-copper-border bg-copper-tint text-copper-ink'
+            className={`inline-flex items-center gap-1 text-[11px] font-semibold ${
+              isCritical ? 'text-terracotta-text' : 'text-copper-text'
             }`}
           >
-            <Warning className="h-3 w-3 shrink-0" weight="fill" aria-hidden="true" />
+            <Warning className="h-3.5 w-3.5 shrink-0" weight="fill" aria-hidden="true" />
             {isCritical ? 'Hampir Penuh' : 'Perlu Angkut (>=80%)'}
           </span>
         ) : (
