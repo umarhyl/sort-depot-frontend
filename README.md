@@ -33,11 +33,11 @@ Antarmuka memakai sistem desain [DESIGN.md](./DESIGN.md) yang terinspirasi dari 
 - **Tindak Lanjut Operasional & Buku Timbang (tata letak asimetris 8/4):** menyoroti dua keputusan utama terlebih dahulu (jumlah antrean `DIAJUKAN` dan jumlah silo gudang `>=80%`), berdampingan dengan panel Forest Moss **Buku Timbang Terfilter** berisi rekap total transaksi, total berat (kg), dan total poin lintas halaman.
 - **Denah Silo & Kapasitas Gudang:** pengelompokan per bank sampah dengan indikator silo vertikal yang diurutkan dari keterisian tertinggi, peringatan visual saat terisi `>=80%` atau kritis (`>=95%`), dan tautan langsung ke pengangkutan.
 - **Analitik Transaksi:** sebaran 5 status (`DIAJUKAN`, `DISETUJUI`, `SELESAI`, `DITOLAK`, `DIBATALKAN`) dan perbandingan berat per 6 kategori sampah.
-- **Sinkronisasi Berkala:** filter `bankSampahId` dan `status`, tombol `Reset`, `Perbarui`, dan **auto-refresh setiap 15 detik** lengkap dengan tombol jeda/lanjutkan (`Pause`/`Play`).
+- **Sinkronisasi Berkala:** filter `bankSampahId` dan `status`, tombol `Reset`, `Perbarui`, dan **auto-refresh setiap 30 detik** dengan tombol jeda/lanjutkan. Pembaruan otomatis dilewati saat tab tersembunyi.
 
 ### Alur Setoran (`/setoran`, `/setoran/baru`, `/setoran/:id/edit`, `/setoran/:id`)
 - **Daftar Setoran (`/setoran`):** tab filter cepat status, pencarian debounce (`q`), filter lanjutan (metode, kategori, rentang tanggal), pengurutan, pagination, dan reflow kartu pada layar kecil.
-- **Formulir Setoran (`/setoran/baru` & `/setoran/:id/edit`):** input multi-item sampah dinamis dengan sisa kapasitas real-time dari API, validasi duplikat item, serta panel sticky **Tiket Timbang (Estimasi)** dengan rumus pembulatan identik backend (`Math.round`).
+- **Formulir Setoran (`/setoran/baru` & `/setoran/:id/edit`):** input multi-item sampah dinamis dengan sisa kapasitas dari API, validasi duplikat item, serta panel sticky **Tiket Timbang (Estimasi)** dengan rumus pembulatan identik backend (`Math.round`).
 - **Rincian Tiket Setoran (`/setoran/:id`):** kode tiket + barcode deterministik + stempel status (`TicketStamp`), progres siklus 3 tahap, tombol transisi status sesuai peran (`Setujui`, `Tolak`, `Selesaikan`, `Batalkan`, `Ubah`, `Hapus`), modal alasan wajib untuk Tolak/Batal, dan timeline `LogSetoran`.
 
 ### Master Data & Kapasitas (`/master`, Khusus Mode Pengurus)
@@ -45,7 +45,7 @@ Antarmuka memakai sistem desain [DESIGN.md](./DESIGN.md) yang terinspirasi dari 
 - **Bank Sampah:** CRUD lengkap, pencarian, filter aktif/nonaktif, dan quick toggle `aktif`.
 - **Jenis Sampah:** CRUD lengkap, filter kategori, dan tarif `poinPerKg` (snapshot pada transaksi baru).
 - **Warga:** CRUD lengkap, validasi nomor telepon unik, dan tampilan `saldoPoin` otomatis dari backend.
-- **Kapasitas Gudang & Pengangkutan:** ringkasan slot, filter bank sampah & filter peringatan `>=80%`, tambah slot kapasitas, atur batas maksimum (`kapasitasMaksKg >= terisiKg`), dan modal **Angkut / Kosongkan** dua tahap (`POST /api/kapasitas/:id/angkut`).
+- **Kapasitas Gudang & Pengangkutan:** ringkasan slot, filter bank sampah & filter peringatan `>=80%`, tambah slot kapasitas, atur batas maksimum (`kapasitasMaksKg >= terisiKg`), dan catat pengangkutan stok fisik (`terisiKg - reservasiKg`) melalui `POST /api/kapasitas/:id/angkut`.
 
 ---
 
@@ -86,6 +86,7 @@ sort-depot-frontend/
     │   └── domain.ts                       # Tipe domain bersama, entity master, & dashboard
     ├── lib/
     │   ├── api.ts                          # Helper Fetch API terpusat dengan cookie sesi
+    │   ├── authContext.tsx                 # Status akun dan sesi
     │   ├── fe2Api.ts                       # Service API Dashboard, Master, Kapasitas, Angkut
     │   ├── setoranApi.ts                   # Service API Setoran CRUD & transisi status
     │   └── format.ts                       # Formatter kg, poin, persen, tanggal, label
@@ -97,6 +98,7 @@ sort-depot-frontend/
     │   ├── dashboard/                      # DashboardFilterBar, CapacityMonitor, StatusBreakdown, CategoryChart
     │   └── master/                         # BankSampahTab, JenisSampahTab, WargaTab, KapasitasTab, AngkutModal
     └── pages/
+        ├── LoginPage.tsx                   # Route /login, login & daftar warga
         ├── DashboardPage.tsx               # Route /
         ├── SetoranListPage.tsx             # Route /setoran
         ├── SetoranFormPage.tsx             # Route /setoran/baru & /setoran/:id/edit
@@ -110,7 +112,7 @@ sort-depot-frontend/
 
 ### Persyaratan
 - **Node.js** versi `22.18+` atau `24+`
-- **Backend `sort-depot-backend`** berjalan di `http://localhost:3000` terhubung ke database **Neon PostgreSQL** (sudah dimigrasi & di-seed lewat `npm run db:setup`)
+- **Backend `sort-depot-backend`** berjalan di `http://localhost:3000`, terhubung ke PostgreSQL lokal atau Neon dan sudah dimigrasi dengan `npm run db:setup`. Jika membutuhkan data demo, jalankan `npm run seed:demo` secara terpisah sesuai petunjuk README backend.
 
 ### Instalasi & Konfigurasi Environment
 
@@ -145,6 +147,8 @@ npm run build
 
 Pastikan backend aktif di `http://localhost:3000/api/health` dan koneksi Neon aktif di `http://localhost:3000/api/health/db`.
 
+Setelah seed demo, masuk sebagai pengurus dengan `pengurus@sortdepot.id` / `pengurus123`, atau sebagai warga dengan `budi@sortdepot.id` atau `siti@sortdepot.id` / `warga123`. Kredensial ini hanya untuk demo/tes. Warga juga dapat membuat akun melalui halaman login.
+
 ---
 
 ## Integrasi API
@@ -155,6 +159,7 @@ Seluruh request HTTP memakai Fetch API lewat `src/lib/api.ts` (base URL `VITE_AP
 
 | Fitur | Method & Endpoint | Keterangan |
 | :--- | :--- | :--- |
+| Akun | `POST /api/auth/{login,register,logout}`, `GET /api/auth/me` | Registrasi warga, login, logout, dan pemeriksaan sesi. |
 | Dashboard Monitoring | `GET /api/dashboard/summary` | Query `?bankSampahId=...&status=...`; agregasi lintas halaman. |
 | Setoran & Transisi | `GET/POST/PUT/DELETE /api/setoran`, `POST /api/setoran/:id/{approve,reject,complete,cancel}` | Pencarian, filter, pagination, dan transisi atomik dengan rollback kapasitas. |
 | Opsi Formulir | `GET /api/options/setoran-form` | Daftar warga, bank aktif, dan jenis sampah beserta sisa kapasitas gudang. |
@@ -170,15 +175,17 @@ Seluruh request HTTP memakai Fetch API lewat `src/lib/api.ts` (base URL `VITE_AP
 | Umar | 5027251005 | **BE 1** | Skema Prisma, migrasi + `CHECK` constraint, seed 20 setoran, transaksi atomik (`approve`, `reject`, `complete`, `cancel`, `angkut`), konfigurasi Neon, automated test |
 | Yovi Prayudya Rizky Ramadhani | 5027251107 | **BE 2** | CRUD master data, `GET /api/setoran` (search/filter/sort/pagination), dropdown options, `GET /api/dashboard/summary` |
 | Muhammad Satrio Utomo | 5027251022 | **FE 1** | Halaman Daftar Setoran (`/setoran`), Formulir Setoran multi-item (`/setoran/baru`, `/setoran/:id/edit`), Detail Setoran (`/setoran/:id`) |
-| Akhdan Hafiz Anugrah | 5027251094 | **FE 2** | Design system & layout, Dashboard Monitoring (filter & auto-refresh 15 dtk), Master Data & Kapasitas (+ fitur Angkut), QA & dokumentasi |
+| Akhdan Hafiz Anugrah | 5027251094 | **FE 2** | Design system & layout, Dashboard Monitoring (filter & auto-refresh 30 dtk), Master Data & Kapasitas (+ fitur Angkut), QA & dokumentasi |
 
 ---
 
-## Status Pengujian Terkini (Integrasi Neon PostgreSQL)
+## Catatan Pengujian
+
+Hasil berikut adalah catatan pengujian sebelumnya, bukan jaminan kondisi lingkungan saat ini. Jalankan `npm test` dan `npm run build` di frontend serta tes backend sesuai README backend untuk memverifikasi ulang.
 
 | Kelompok Uji | Status | Hasil Aktual |
 | :--- | :---: | :--- |
-| **Frontend Typecheck & Production Build (`npm run build`)** | **PASS** | `tsc --noEmit` 0 error; bundle produksi Vite berhasil dibangun (`dist/assets/index-*.js` 452.30 kB, CSS 31.69 kB). |
+| **Frontend Typecheck & Production Build (`npm run build`)** | **PASS** | Pemeriksaan TypeScript dan build Vite pernah berhasil. |
 | **Kontras WCAG AA (Light & Dark Mode)** | **PASS** | Seluruh 23 pasangan teks terverifikasi >= 6.24:1 dan batas kontrol >= 3.34:1 melalui `contrast-check.py`. |
 | **Skenario 1: Positive Case (`DIAJUKAN` -> `DISETUJUI` -> `SELESAI`)** | **PASS** | Terverifikasi pada automated test backend (`npm test`) langsung terhadap Neon PostgreSQL; kapasitas & saldo poin sinkron dengan 3 log audit. |
 | **Skenario 2a & 2b: Negative Case (Rollback, Idempotency, Race Condition, Cancel & Angkut)** | **PASS** | Terverifikasi di Neon: kapasitas kurang rollback penuh (`400 CAPACITY_EXCEEDED`), aksi ganda & transisi ilegal ditolak (`409`), pembatalan mengembalikan kapasitas, dan pengangkutan mengurangi `terisiKg`. |
@@ -186,9 +193,9 @@ Seluruh request HTTP memakai Fetch API lewat `src/lib/api.ts` (base URL `VITE_AP
 
 ---
 
-## Tangkapan Layar UI Terbaru
+## Contoh Tangkapan Layar UI
 
-Seluruh tangkapan layar di bawah diambil langsung dari aplikasi yang berjalan di `http://localhost:5173` terhubung ke `sort-depot-backend` (`http://localhost:3000`) dengan data live dari **Neon PostgreSQL**.
+Tangkapan layar berikut merupakan dokumentasi sebelumnya dan dapat berbeda dari antarmuka saat ini.
 
 ### 1. Pantauan Operasional (Mode Terang: Kertas Timbang)
 ![Pantauan Operasional Light Mode](./docs/screenshots/01-dashboard-monitoring.png)
@@ -210,9 +217,3 @@ Seluruh tangkapan layar di bawah diambil langsung dari aplikasi yang berjalan di
 
 ### 7. Tampilan Seluler Responsif (`390x844` + Bottom Dock)
 ![Tampilan Seluler Responsif](./docs/screenshots/07-mobile-responsive.png)
-
-### 8. Bukti Uji Skenario 2 — Negative Case Rollback (`CAPACITY_EXCEEDED`)
-![Bukti Rollback Kapasitas Kurang](./docs/screenshots/08-negative-case-rollback.png)
-
-### 9. Bukti Uji Skenario 3 — Rekap Dashboard vs Daftar Terfilter Lintas Halaman
-![Bukti Agregasi Lintas Halaman](./docs/screenshots/09-dashboard-lintas-halaman.png)
