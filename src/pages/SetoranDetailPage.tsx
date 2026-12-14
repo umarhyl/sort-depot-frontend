@@ -116,7 +116,7 @@ export default function SetoranDetailPage() {
     setActionLoading(true);
     setActionError(null);
     try {
-      const updated = await transitionSetoran(detail.id, action, role, reason);
+      const updated = await transitionSetoran(detail.id, action, reason);
       setDetail(updated);
       setReasonAction(null);
       setAlasan('');

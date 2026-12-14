@@ -28,43 +28,32 @@ export function Modal({
   footer,
 }: ModalProps) {
   const titleId = useId();
-  const dialogRef = useRef<HTMLDivElement | null>(null);
-  const previousFocusRef = useRef<HTMLElement | null>(null);
+  const dialogRef = useRef<HTMLDialogElement>(null);
 
   useEffect(() => {
-    if (!open) return;
-
-    previousFocusRef.current = document.activeElement as HTMLElement | null;
-    dialogRef.current?.focus();
-
-    const handleKeyDown = (event: KeyboardEvent) => {
-      if (event.key === 'Escape') onClose();
-    };
-    document.addEventListener('keydown', handleKeyDown);
-    return () => {
-      document.removeEventListener('keydown', handleKeyDown);
-      previousFocusRef.current?.focus?.();
-    };
-  }, [open, onClose]);
+    const dialog = dialogRef.current;
+    if (!open || !dialog) return;
+    dialog.showModal();
+    return () => dialog.close();
+  }, [open]);
 
   if (!open) return null;
 
   return (
-    <div
-      className="fixed inset-0 z-50 flex items-center justify-center p-4"
-      role="dialog"
-      aria-modal="true"
+    <dialog
+      ref={dialogRef}
       aria-labelledby={titleId}
+      onCancel={(event) => {
+        event.preventDefault();
+        onClose();
+      }}
+      onClick={(event) => {
+        if (event.target === event.currentTarget) onClose();
+      }}
+      className="m-auto w-full max-w-none bg-transparent p-4 text-ink backdrop:bg-ink/55"
     >
       <div
-        className="sd-backdrop-in fixed inset-0 bg-ink/55 transition-opacity"
-        onClick={onClose}
-        aria-hidden="true"
-      />
-      <div
-        ref={dialogRef}
-        tabIndex={-1}
-        className={`sd-modal-in relative z-10 w-full ${sizeClasses[size]} rounded-[1.35rem] bg-ink/[0.06] p-1.5 shadow-overlay ring-1 ring-rule-strong/80 dark:bg-white/[0.06]`}
+        className={`sd-modal-in relative mx-auto z-10 w-full ${sizeClasses[size]} rounded-[1.35rem] bg-ink/[0.06] p-1.5 shadow-overlay ring-1 ring-rule-strong/80 dark:bg-white/[0.06]`}
       >
         <div className="overflow-hidden rounded-[calc(1.35rem-0.375rem)] border border-rule/80 bg-surface">
           <div className="flex items-start justify-between gap-4 border-b border-dashed border-rule px-5 py-4">
@@ -93,7 +82,7 @@ export function Modal({
           )}
         </div>
       </div>
-    </div>
+    </dialog>
   );
 }
 

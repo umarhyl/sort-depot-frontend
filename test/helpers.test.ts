@@ -10,8 +10,6 @@ import {
 import {
   ApiError,
   extractApiError,
-  getActiveRole,
-  setActiveRole,
 } from '../src/lib/api.ts';
 
 test('calcSubtotalPoin membulatkan poin sesuai rumus backend', () => {
@@ -76,44 +74,6 @@ test('extractApiError menormalkan ApiError, network TypeError, Error, dan unknow
   assert.deepEqual(extractApiError('raw'), {
     message: 'Terjadi kesalahan yang tidak diketahui.',
   });
-});
-
-test('getActiveRole & setActiveRole aman saat localStorage normal maupun diblokir', () => {
-  const originalStorage = globalThis.localStorage;
-  try {
-    const store = new Map<string, string>();
-    Object.defineProperty(globalThis, 'localStorage', {
-      configurable: true,
-      value: {
-        getItem: (k: string) => store.get(k) ?? null,
-        setItem: (k: string, v: string) => {
-          store.set(k, v);
-        },
-      },
-    });
-    assert.equal(getActiveRole(), 'PENGURUS');
-    setActiveRole('WARGA');
-    assert.equal(getActiveRole(), 'WARGA');
-
-    Object.defineProperty(globalThis, 'localStorage', {
-      configurable: true,
-      value: {
-        getItem: () => {
-          throw new Error('SecurityError');
-        },
-        setItem: () => {
-          throw new Error('SecurityError');
-        },
-      },
-    });
-    assert.doesNotThrow(() => setActiveRole('WARGA'));
-    assert.equal(getActiveRole(), 'PENGURUS');
-  } finally {
-    Object.defineProperty(globalThis, 'localStorage', {
-      configurable: true,
-      value: originalStorage,
-    });
-  }
 });
 
 test('buildBarcodeBars menghasilkan pola batang deterministik dengan offset x meningkat', () => {

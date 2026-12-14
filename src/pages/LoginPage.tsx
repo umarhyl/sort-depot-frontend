@@ -8,7 +8,6 @@ import {
   MapPin,
   Moon,
   Phone,
-  ShieldCheck,
   SignIn,
   Sun,
   User,
@@ -43,7 +42,6 @@ export function LoginPage() {
 
   const [tab, setTab] = useState<AuthTab>('login');
   const [dark, setDark] = useState(() => document.documentElement.classList.contains('dark'));
-  const [showDemoPicker, setShowDemoPicker] = useState(false);
 
   const [username, setUsername] = useState('');
   const [password, setPassword] = useState('');
@@ -78,14 +76,6 @@ export function LoginPage() {
   function handleTabChange(nextTab: AuthTab) {
     setTab(nextTab);
     setErrorMsg(null);
-  }
-
-  function fillDemoAccount(demoUsername: string, demoPassword: string) {
-    setTab('login');
-    setErrorMsg(null);
-    setUsername(demoUsername);
-    setPassword(demoPassword);
-    setShowDemoPicker(false);
   }
 
   async function handleLoginSubmit(e: FormEvent) {
@@ -528,42 +518,29 @@ export function LoginPage() {
 
               <button
                 type="button"
-                aria-expanded={showDemoPicker}
-                onClick={() => setShowDemoPicker((prev) => !prev)}
+                onClick={() => handleTabChange(tab === 'login' ? 'register' : 'login')}
                 className="inline-flex min-h-[46px] w-full items-center justify-center gap-2 rounded-full border border-[#91A98F] bg-[#F8F7EF] px-5 text-sm font-semibold text-[#1F3E2B] transition-colors hover:bg-[#396145]/[0.06] dark:border-moss-border dark:bg-transparent dark:text-ink dark:hover:bg-white/5"
               >
-                <ShieldCheck className="h-4.5 w-4.5 shrink-0 text-[#396145] dark:text-moss-text" weight="regular" aria-hidden="true" />
-                <span>Masuk dengan Akun Demo</span>
+                {tab === 'login' ? (
+                  <>
+                    <UserPlus
+                      className="h-4.5 w-4.5 shrink-0 text-[#396145] dark:text-moss-text"
+                      weight="regular"
+                      aria-hidden="true"
+                    />
+                    <span>Daftar Akun Warga Baru</span>
+                  </>
+                ) : (
+                  <>
+                    <SignIn
+                      className="h-4.5 w-4.5 shrink-0 text-[#396145] dark:text-moss-text"
+                      weight="regular"
+                      aria-hidden="true"
+                    />
+                    <span>Sudah punya akun? Masuk</span>
+                  </>
+                )}
               </button>
-
-              {showDemoPicker && (
-                <div className="mt-3 grid grid-cols-2 gap-2.5">
-                  <button
-                    type="button"
-                    onClick={() => fillDemoAccount('pengurus@sortdepot.id', 'pengurus123')}
-                    className="rounded-xl border border-[#C6DFBD] bg-[#E5F2DF]/75 px-3 py-2 text-left transition-colors hover:bg-[#E5F2DF] dark:border-moss-border dark:bg-moss-tint/70"
-                  >
-                    <span className="block text-xs font-bold text-[#1F3E2B] dark:text-moss-ink">
-                      Pengurus
-                    </span>
-                    <span className="block truncate font-mono text-[11px] text-[#4B5850] dark:text-ink-muted">
-                      pengurus@sortdepot.id
-                    </span>
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => fillDemoAccount('budi@sortdepot.id', 'warga123')}
-                    className="rounded-xl border border-[#ECE9D9] bg-[#F3F3EC] px-3 py-2 text-left transition-colors hover:bg-[#ECE9D9]/70 dark:border-rule dark:bg-inset"
-                  >
-                    <span className="block text-xs font-bold text-[#1F3E2B] dark:text-ink">
-                      Warga
-                    </span>
-                    <span className="block truncate font-mono text-[11px] text-[#4B5850] dark:text-ink-muted">
-                      budi@sortdepot.id
-                    </span>
-                  </button>
-                </div>
-              )}
             </div>
           </section>
         </div>

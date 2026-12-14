@@ -7,6 +7,8 @@
 
 ---
 
+> Arsip pengujian 2 Desember 2026. Role Switcher dan header X-Actor-Role telah diganti autentikasi akun. Lihat README untuk alur saat ini.
+
 ## 1. Ringkasan Eksekutif & Status Hambatan
 
 | Kategori Pengujian | Status | Ringkasan |

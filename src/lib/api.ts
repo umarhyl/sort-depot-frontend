@@ -1,10 +1,9 @@
-import type { ActorRole, ApiErrorPayload } from '../types/domain';
+import type { ApiErrorPayload } from '../types/domain';
 
 const API_BASE_URL = (
   (typeof import.meta.env !== 'undefined' ? import.meta.env.VITE_API_URL : undefined) ||
-  'http://localhost:3000/api'
+    (import.meta.env?.PROD ? '/api' : 'http://localhost:3000/api')
 ).replace(/\/$/, '');
-export const ROLE_STORAGE_KEY = 'sortDepotRole';
 
 export class ApiError extends Error {
   status: number;
@@ -21,26 +20,6 @@ export class ApiError extends Error {
 
 export interface ApiFetchOptions extends Omit<RequestInit, 'body'> {
   body?: unknown;
-}
-
-export function getActiveRole(): ActorRole {
-  try {
-    if (typeof localStorage === 'undefined') return 'PENGURUS';
-    const stored = localStorage.getItem(ROLE_STORAGE_KEY);
-    return stored === 'WARGA' ? 'WARGA' : 'PENGURUS';
-  } catch {
-    return 'PENGURUS';
-  }
-}
-
-export function setActiveRole(role: ActorRole): void {
-  try {
-    if (typeof localStorage !== 'undefined') {
-      localStorage.setItem(ROLE_STORAGE_KEY, role);
-    }
-  } catch {
-    // Storage unavailable
-  }
 }
 
 export function extractApiError(err: unknown): { message: string; code?: string; status?: number } {
@@ -66,13 +45,11 @@ export function extractApiError(err: unknown): { message: string; code?: string;
 
 export async function apiFetch<T = unknown>(path: string, options: ApiFetchOptions = {}): Promise<T> {
   const { body, headers, ...rest } = options;
-  const roleLabel = getActiveRole() === 'WARGA' ? 'Warga' : 'Pengurus';
 
   const response = await fetch(`${API_BASE_URL}${path}`, {
     ...rest,
     credentials: 'include',
     headers: {
-      'X-Actor-Role': roleLabel,
       ...(body !== undefined ? { 'Content-Type': 'application/json' } : {}),
       ...headers,
     },
